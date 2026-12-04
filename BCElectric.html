@@ -3889,6 +3889,27 @@ Object.assign(DT, {
 "cf_no_worker": ["عنوان الـ Worker غير مضبوط (إعدادات المكالمات)", "Worker URL is not set (call settings)", "L'adresse du Worker n'est pas définie (paramètres des appels)"],
 "cf_c_dash": ["فتح لوحة Cloudinary", "Open Cloudinary dashboard", "Ouvrir le tableau de bord Cloudinary"]
 });
+Object.assign(DT, {
+    ma_btn: ['تسجيل عدة أيام دفعة واحدة','Record several days at once','Enregistrer plusieurs jours'],
+    ma_title: ['تسجيل الحضور لعدة أيام','Record attendance for several days','Présence sur plusieurs jours'],
+    ma_from: ['من','From','Du'], ma_to: ['إلى','To','Au'],
+    ma_status: ['الحالة','Status','Statut'],
+    ma_full: ['يوم كامل','Full day','Journée complète'], ma_half: ['نصف يوم','Half day','Demi-journée'], ma_abs: ['غائب','Absent','Absent'],
+    ma_hol: ['عطلة','Holiday','Congé'],
+    ma_holday: ['يوم العطلة الأسبوعية','Weekly holiday','Jour de congé hebdo'],
+    ma_none: ['بدون','None','Aucun'],
+    ma_days: ['الأيام التي ستُسجَّل','Days to record','Jours à enregistrer'],
+    ma_exists: ['مسجّل','Recorded','Enregistré'],
+    ma_save: ['حفظ {n} يوم','Save {n} days','Enregistrer {n} jours'],
+    ma_nothing: ['لا توجد أيام للحفظ','No days to save','Aucun jour à enregistrer'],
+    ma_done: ['تم حفظ {n} يوم','{n} days saved','{n} jours enregistrés'],
+    ma_auto: ['التسجيل التلقائي','Automatic recording','Enregistrement automatique'],
+    ma_auto_on: ['تفعيل التسجيل التلقائي لهذا الموظف (يوميًا، حتى لو لم يُفتح التطبيق)','Enable automatic daily recording for this employee (even if the app is closed)','Activer l\'enregistrement quotidien automatique (même app fermée)'],
+    ma_auto_days: ['أيام العمل المسجّلة تلقائيًا','Days recorded automatically','Jours enregistrés automatiquement'],
+    ma_auto_note: ['يُسجَّل يوم العطلة كعطلة، والأيام غير المحددة لا تُسجَّل. لا يُستبدل أي سجل موجود.','The holiday is recorded as a holiday; unticked days are skipped. Existing records are never replaced.','Le jour de congé est enregistré comme congé ; les jours non cochés sont ignorés. Aucun enregistrement existant n\'est remplacé.'],
+    ma_auto_btn: ['حفظ إعداد التسجيل التلقائي','Save automatic recording','Enregistrer l\'enregistrement auto'],
+    ma_auto_saved: ['تم حفظ إعداد التسجيل التلقائي','Automatic recording saved','Enregistrement automatique enregistré']
+});
 Object.assign(localization.ar, { set_cloud_row: 'تخزين ملفات المحادثات (Cloudinary)', set_call_row: 'إعدادات المكالمات (النغمة وخادم TURN)', set_size_row: 'تشخيص حجم البيانات' });
 Object.assign(localization.en, { set_cloud_row: 'Chat file storage (Cloudinary)', set_call_row: 'Call settings (ringtone & TURN)', set_size_row: 'Data size diagnostics' });
 Object.assign(localization.fr, { set_cloud_row: 'Stockage des fichiers (Cloudinary)', set_call_row: 'Paramètres des appels (sonnerie & TURN)', set_size_row: 'Diagnostic de la taille des données' });
@@ -4420,6 +4441,115 @@ async function cloudUpload(blob, name, cfg) {
     if (!res.ok || !j.secure_url) throw new Error((j.error && j.error.message) || 'upload failed');
     return j.secure_url;
 }
+// ═══ تسجيل الحضور لعدة أيام + التسجيل التلقائي ═══
+const _ymd = dt0 => dt0.getFullYear() + '-' + String(dt0.getMonth() + 1).padStart(2, '0') + '-' + String(dt0.getDate()).padStart(2, '0');
+const _parseYmd = s => { const [y, m, dd] = s.split('-').map(Number); return new Date(y, m - 1, dd); };
+function _wdName(dt0) { try { return dt0.toLocaleDateString(({ ar: 'ar-DZ', en: 'en-GB', fr: 'fr-FR' })[currentLang] || 'ar-DZ', { weekday: 'long' }); } catch (e) { return ''; } }
+function _maDays(emp) {
+    const f = document.getElementById('maFrom').value, t2 = document.getElementById('maTo').value;
+    const hol = document.getElementById('maHoliday').value;       // '' أو 0..6
+    const out = [];
+    if (!f || !t2 || f > t2) return out;
+    for (let c = _parseYmd(f), n = 0; _ymd(c) <= t2 && n < 62; c.setDate(c.getDate() + 1), n++) {
+        const k = _ymd(c), isHol = hol !== '' && c.getDay() === Number(hol);
+        out.push({ k, wd: _wdName(c), hol: isHol, exists: !!(emp.attendance && emp.attendance[k] && emp.attendance[k].s) });
+    }
+    return out;
+}
+window.maRender = function() {
+    const emp = employees.find(e => e.id == window._maEmp); if (!emp) return;
+    const days = _maDays(emp);
+    const box = document.getElementById('maList');
+    box.innerHTML = days.map(x => `<label style="display:flex;align-items:center;gap:8px;padding:7px 10px;border:1.5px solid var(--border-light);border-radius:var(--r-sm);margin-bottom:6px;font-size:0.82rem;${x.exists ? 'opacity:.55;' : ''}">
+        <input type="checkbox" class="maChk" data-k="${x.k}" data-hol="${x.hol ? 1 : 0}" ${x.exists ? 'disabled' : 'checked'} onchange="maCount()">
+        <span style="flex:1;">${x.wd} <span dir="ltr" style="color:var(--text-secondary);">${x.k}</span></span>
+        ${x.exists ? `<small style="color:var(--text-secondary);">${dt('ma_exists')}</small>` : x.hol ? `<small style="color:var(--warning);font-weight:700;">${dt('ma_hol')}</small>` : ''}
+    </label>`).join('');
+    maCount();
+};
+window.maCount = function() {
+    const n = document.querySelectorAll('#maList .maChk:checked').length;
+    const b = document.getElementById('maSaveBtn'); if (b) { b.innerHTML = '<i class="fas fa-save"></i> ' + dt('ma_save', { n }); b.disabled = !n; }
+};
+window.openMultiAtt = function(id) {
+    const emp = employees.find(e => e.id == id); if (!emp) return;
+    window._maEmp = id;
+    document.getElementById('maModal')?.remove();
+    // أول يوم بعد آخر يوم مسجّل (حتى 30 يومًا للخلف)
+    let last = '';
+    Object.keys(emp.attendance || {}).forEach(k => { const r = emp.attendance[k]; if (/^\d{4}-\d{2}-\d{2}$/.test(k) && r && r.s && k <= today && k > last) last = k; });
+    const lim = new Date(); lim.setDate(lim.getDate() - 30);
+    let from = today;
+    if (last) { const n = _parseYmd(last); n.setDate(n.getDate() + 1); from = _ymd(n); }
+    if (from < _ymd(lim)) from = _ymd(lim);
+    if (from > today) from = today;
+    const au = emp.autoAtt || {};
+    const workDays = Array.isArray(au.work) ? au.work : [0, 1, 2, 3, 4, 6];
+    const holV = au.holiday != null ? String(au.holiday) : '5';
+    const wdn = i => _wdName(new Date(2024, 0, 7 + i));   // 7 يناير 2024 = الأحد
+    const m = document.createElement('div');
+    m.className = 'modal modal-center'; m.id = 'maModal'; m.style.display = 'flex'; m.style.zIndex = '3000';
+    m.innerHTML = `<div class="modal-dialog" style="max-height:92vh;overflow-y:auto;">
+        <div class="modal-header"><div class="modal-icon"><i class="fas fa-calendar-check"></i></div><h2>${dt('ma_title')} — ${puEsc(emp.name)}</h2>
+            <button class="close-btn" onclick="this.closest('.modal').remove()"><i class="fas fa-times"></i></button></div>
+        <div style="display:flex;gap:8px;">
+            <div class="form-row" style="flex:1;"><label>${dt('ma_from')}</label><input id="maFrom" type="date" class="input" value="${from}" max="${today}" onchange="maRender()"></div>
+            <div class="form-row" style="flex:1;"><label>${dt('ma_to')}</label><input id="maTo" type="date" class="input" value="${today}" max="${today}" onchange="maRender()"></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+            <div class="form-row" style="flex:1;"><label>${dt('ma_status')}</label><select id="maStatus" class="select"><option value="1">${dt('ma_full')}</option><option value="0.5">${dt('ma_half')}</option><option value="0">${dt('ma_abs')}</option></select></div>
+            <div class="form-row" style="flex:1;"><label>${dt('ma_holday')}</label><select id="maHoliday" class="select" onchange="maRender()"><option value="">${dt('ma_none')}</option>${[0,1,2,3,4,5,6].map(i => `<option value="${i}" ${String(i) === holV ? 'selected' : ''}>${wdn(i)}</option>`).join('')}</select></div>
+        </div>
+        <div style="font-weight:700;font-size:0.82rem;margin:4px 0 6px;">${dt('ma_days')}</div>
+        <div id="maList" style="max-height:30vh;overflow-y:auto;margin-bottom:10px;"></div>
+        <button id="maSaveBtn" class="btn btn-primary btn-block" onclick="maSave()"></button>
+        <div style="border-top:1.5px solid var(--border-light);margin:14px 0 10px;"></div>
+        <div style="font-weight:800;font-size:0.88rem;margin-bottom:8px;"><i class="fas fa-robot"></i> ${dt('ma_auto')}</div>
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:0.8rem;margin-bottom:10px;line-height:1.6;"><input id="maAutoOn" type="checkbox" ${au.on ? 'checked' : ''}> <span>${dt('ma_auto_on')}</span></label>
+        <div style="font-size:0.78rem;font-weight:700;margin-bottom:6px;">${dt('ma_auto_days')}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">${[0,1,2,3,4,5,6].map(i => `<label style="display:flex;align-items:center;gap:4px;padding:5px 9px;border:1.5px solid var(--border-light);border-radius:999px;font-size:0.78rem;"><input type="checkbox" class="maWork" value="${i}" ${workDays.includes(i) ? 'checked' : ''}> ${wdn(i)}</label>`).join('')}</div>
+        <div class="form-row"><label>${dt('ma_status')}</label><select id="maAutoStatus" class="select"><option value="1" ${au.status !== '0.5' ? 'selected' : ''}>${dt('ma_full')}</option><option value="0.5" ${au.status === '0.5' ? 'selected' : ''}>${dt('ma_half')}</option></select></div>
+        <p style="font-size:0.74rem;color:var(--text-secondary);line-height:1.7;margin-bottom:10px;">${dt('ma_auto_note')}</p>
+        <button class="btn btn-outline btn-block" onclick="maSaveAuto()"><i class="fas fa-save"></i> ${dt('ma_auto_btn')}</button>
+    </div>`;
+    document.body.appendChild(m);
+    maRender();
+};
+window.maSave = async function() {
+    const id = window._maEmp, emp = employees.find(e => e.id == id); if (!emp) return;
+    const sel = [...document.querySelectorAll('#maList .maChk:checked')];
+    if (!sel.length) { showToast(dt('ma_nothing'), 'warning'); return; }
+    const status = document.getElementById('maStatus').value;
+    const up = {};
+    sel.forEach(c => {
+        const k = c.dataset.k, hol = c.dataset.hol === '1';
+        const s = hol ? 'h' : status;
+        const rating = hol ? 0 : (calculateAverageRating(emp, k) || 0);
+        up[`employees/${id}/attendance/${k}`] = { s, ot: 0, ex: 0, rating, date: k };
+    });
+    await database.ref().update(up);
+    const keys = sel.map(c => c.dataset.k).sort();
+    updateEmployeePoints(id);
+    database.ref('notifications').push({ type: 'attendance_recorded', employeeId: id, employeeName: emp.name, status, overtime: 0, expense: 0, ratingNote: '', date: keys[0] === keys[keys.length - 1] ? keys[0] : keys[0] + ' → ' + keys[keys.length - 1], time: new Date().toLocaleTimeString('en-GB'), read: false, timestamp: Date.now(), forEmployee: true });
+    showToast(dt('ma_done', { n: keys.length }), 'success');
+    document.getElementById('maModal')?.remove();
+    updateNotificationBadge(); renderUI();
+};
+window.maSaveAuto = async function() {
+    const id = window._maEmp;
+    const hv = document.getElementById('maHoliday').value;
+    const v = {
+        on: !!document.getElementById('maAutoOn').checked,
+        status: document.getElementById('maAutoStatus').value,
+        holiday: hv === '' ? null : Number(hv),
+        work: [...document.querySelectorAll('.maWork:checked')].map(c => Number(c.value)),
+        since: today
+    };
+    const old = (employees.find(e => e.id == id) || {}).autoAtt || {};
+    if (old.on && old.since && v.on) v.since = old.since;
+    await database.ref(`employees/${id}/autoAtt`).set(v);
+    showToast(dt('ma_auto_saved'), 'success');
+};
 window.openCloudinarySettings = function() {
     if (!isDirector) return;
     document.getElementById('cloudSettingsModal')?.remove();
@@ -6798,6 +6928,9 @@ function renderUI() {
                     <button class="btn btn-primary btn-block" onclick="addAttendance(${emp.id})">
                         <i class="fas fa-save"></i> ${t('save_attendance')}
                     </button>
+                    <button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="openMultiAtt(${emp.id})">
+                        <i class="fas fa-calendar-check"></i> <span data-i18n="ma_btn">${dt('ma_btn')}</span>
+                    </button>
                 </div>
             </div>
             <div class="action-buttons">
@@ -8412,7 +8545,7 @@ function sendMessage() {
     ]).then(() => { document.getElementById('chatInput').value = ''; });
 }
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261127-1400';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261204-0700';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
