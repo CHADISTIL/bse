@@ -654,6 +654,8 @@
             display: flex; align-items: center; justify-content: center;
             cursor: pointer; transition: var(--transition);
         }
+        .att-multi-btn { background: var(--info-bg); border-color: var(--info); color: var(--info); }
+        .att-multi-btn:hover { background: var(--info); color: white; border-color: var(--info); }
         .att-history-btn:hover { background: var(--primary-mid); color: white; border-color: var(--primary-mid); }
 
         .admin-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
@@ -3890,7 +3892,7 @@ Object.assign(DT, {
 "cf_c_dash": ["فتح لوحة Cloudinary", "Open Cloudinary dashboard", "Ouvrir le tableau de bord Cloudinary"]
 });
 Object.assign(DT, {
-    ma_btn: ['تسجيل عدة أيام دفعة واحدة','Record several days at once','Enregistrer plusieurs jours'],
+    ma_btn: ['تسجيل عدة أيام','Several days','Plusieurs jours'],
     ma_title: ['تسجيل الحضور لعدة أيام','Record attendance for several days','Présence sur plusieurs jours'],
     ma_from: ['من','From','Du'], ma_to: ['إلى','To','Au'],
     ma_status: ['الحالة','Status','Statut'],
@@ -6923,13 +6925,11 @@ function renderUI() {
                     <div class="att-section-label" style="margin-top:12px;"><i class="fas fa-calendar-alt"></i> ${t('table_date')}</div>
                     <div class="att-date-row">
                         <input type="date" id="attDate-${emp.id}" class="date-input" value="${today}">
+                        <button class="att-history-btn att-multi-btn" onclick="openMultiAtt(${emp.id})" title="${dt('ma_btn')}" aria-label="${dt('ma_btn')}"><i class="fas fa-calendar-plus"></i></button>
                         <button class="att-history-btn" onclick="openEditAttendanceModalForAdmin(${emp.id})" title="${t('edit_record')}"><i class="fas fa-history"></i></button>
                     </div>
                     <button class="btn btn-primary btn-block" onclick="addAttendance(${emp.id})">
                         <i class="fas fa-save"></i> ${t('save_attendance')}
-                    </button>
-                    <button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="openMultiAtt(${emp.id})">
-                        <i class="fas fa-calendar-check"></i> <span data-i18n="ma_btn">${dt('ma_btn')}</span>
                     </button>
                 </div>
             </div>
@@ -8545,7 +8545,7 @@ function sendMessage() {
     ]).then(() => { document.getElementById('chatInput').value = ''; });
 }
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261204-0700';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261204-0740';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
