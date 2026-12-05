@@ -1918,6 +1918,15 @@
                 </div>
                 <i class="fas fa-chevron-left" style="color:var(--text-secondary);font-size:0.8rem;"></i>
             </div>
+            <div id="adminSettingsDevBtn" style="display:none;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg2);border-radius:var(--r);margin-bottom:10px;cursor:pointer;border:1.5px solid var(--border-light);" onclick="closeAdminSettings();openDevices()">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="width:36px;height:36px;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--info-bg),#bae6fd);display:flex;align-items:center;justify-content:center;">
+                        <i class="fas fa-mobile-screen-button" style="color:var(--info);font-size:1rem;"></i>
+                    </div>
+                    <span style="font-weight:700;font-size:0.88rem;color:var(--text);" data-i18n="set_dev_row">أجهزة الإشعارات</span>
+                </div>
+                <i class="fas fa-chevron-left" style="color:var(--text-secondary);font-size:0.8rem;"></i>
+            </div>
             <div id="adminSettingsCallBtn" style="display:none;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg2);border-radius:var(--r);margin-bottom:10px;cursor:pointer;border:1.5px solid var(--border-light);" onclick="closeAdminSettings();openCallSettings()">
                 <div style="display:flex;align-items:center;gap:10px;">
                     <div style="width:36px;height:36px;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--success-bg),#a7f3d0);display:flex;align-items:center;justify-content:center;">
@@ -3936,6 +3945,21 @@ Object.assign(DT, {
 Object.assign(DT, {
     av2_h: ['س','h','h']
 });
+Object.assign(DT, {
+    dev_title: ['أجهزة الإشعارات (المدير)','Notification devices (admin)','Appareils de notification (admin)'],
+    dev_info: ['الأجهزة التي تصلها إشعارات الإدارة. أوقف أي جهاز لا تعرفه أو لم تعد تستخدمه. تُحذف تلقائيًا الأجهزة غير النشطة منذ 30 يومًا.','Devices that receive admin notifications. Remove any you do not recognise or no longer use. Devices inactive for 30 days are removed automatically.','Appareils recevant les notifications admin. Supprimez ceux que vous ne reconnaissez pas. Les appareils inactifs depuis 30 jours sont supprimés automatiquement.'],
+    dev_this: ['هذا الجهاز','This device','Cet appareil'],
+    dev_unknown: ['جهاز غير معروف','Unknown device','Appareil inconnu'],
+    dev_last: ['آخر نشاط','Last active','Dernière activité'],
+    dev_remove: ['إيقاف','Remove','Retirer'],
+    dev_confirm: ['إيقاف الإشعارات على هذا الجهاز؟','Stop notifications on this device?','Arrêter les notifications sur cet appareil ?'],
+    dev_empty: ['لا توجد أجهزة','No devices','Aucun appareil'],
+    dev_loading: ['جارٍ التحميل…','Loading…','Chargement…'],
+    dev_removed: ['تم الإيقاف','Removed','Retiré']
+});
+Object.assign(localization.ar, { set_dev_row: 'أجهزة الإشعارات' });
+Object.assign(localization.en, { set_dev_row: 'Notification devices' });
+Object.assign(localization.fr, { set_dev_row: 'Appareils de notification' });
 Object.assign(localization.ar, { set_cloud_row: 'تخزين ملفات المحادثات (Cloudinary)', set_call_row: 'إعدادات المكالمات (النغمة وخادم TURN)', set_size_row: 'تشخيص حجم البيانات' });
 Object.assign(localization.en, { set_cloud_row: 'Chat file storage (Cloudinary)', set_call_row: 'Call settings (ringtone & TURN)', set_size_row: 'Data size diagnostics' });
 Object.assign(localization.fr, { set_cloud_row: 'Stockage des fichiers (Cloudinary)', set_call_row: 'Paramètres des appels (sonnerie & TURN)', set_size_row: 'Diagnostic de la taille des données' });
@@ -4590,6 +4614,57 @@ window.attStep = function(id, k, delta) {
     const h = document.getElementById(`${k}-${id}`); if (!h) return;
     h.value = String(Math.max(0, Math.round(((parseFloat(h.value) || 0) + delta) * 100) / 100));
     attSync(id);
+};
+// ═══ أجهزة الإشعارات (المدير) ═══
+function deviceLabel() {
+    const ua = navigator.userAgent || '';
+    let os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '';
+    const m = ua.match(/Android[^;]*;\s*([^;)]+?)(?:\s+Build|;|\))/);
+    if (m && m[1] && !/^(K|Mobile)$/i.test(m[1].trim())) os += ' · ' + m[1].trim();
+    const br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : '';
+    const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+    return [os, standalone ? 'PWA' : br].filter(Boolean).join(' · ').slice(0, 60);
+}
+window.openDevices = function() {
+    if (!isDirector) return;
+    document.getElementById('devModal')?.remove();
+    const m = document.createElement('div');
+    m.className = 'modal modal-center'; m.id = 'devModal'; m.style.display = 'flex'; m.style.zIndex = '3000';
+    m.innerHTML = `<div class="modal-dialog" style="max-height:90vh;overflow-y:auto;">
+        <div class="modal-header"><div class="modal-icon"><i class="fas fa-mobile-screen-button"></i></div><h2>${dt('dev_title')}</h2>
+            <button class="close-btn" onclick="this.closest('.modal').remove()"><i class="fas fa-times"></i></button></div>
+        <p style="font-size:0.76rem;color:var(--text-secondary);line-height:1.8;margin-bottom:12px;">${dt('dev_info')}</p>
+        <div id="devList" style="font-size:.85rem;">${dt('dev_loading')}</div></div>`;
+    document.body.appendChild(m);
+    devRender();
+};
+async function devRender() {
+    const box = document.getElementById('devList'); if (!box) return;
+    let rows = [];
+    try {
+        const s = await database.ref('fcm_tokens').once('value');
+        s.forEach(c => { const v = c.val() || {}; if (v.role === 'admin' || String(c.key).startsWith('admin_')) rows.push({ key: c.key, ...v }); });
+    } catch (e) { box.textContent = String(e && e.message || e); return; }
+    rows.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+    const me = window._fcmToken || localStorage.getItem('fcm_token');
+    if (!rows.length) { box.textContent = dt('dev_empty'); return; }
+    box.innerHTML = rows.map(r => {
+        const mine = me && r.token === me;
+        let when = ''; try { when = r.updatedAt ? new Date(r.updatedAt).toLocaleString(({ ar: 'ar-DZ', en: 'en-GB', fr: 'fr-FR' })[currentLang] || 'ar-DZ', { dateStyle: 'medium', timeStyle: 'short' }) : ''; } catch (e) {}
+        return `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid ${mine ? 'var(--success)' : 'var(--border-light)'};border-radius:var(--r);margin-bottom:8px;background:var(--card2);">
+            <i class="fas fa-mobile-screen-button" style="font-size:1.3rem;color:${mine ? 'var(--success)' : 'var(--text-secondary)'};"></i>
+            <div style="flex:1;min-width:0;">
+                <div style="font-weight:800;font-size:.82rem;">${puEsc(r.device || dt('dev_unknown'))}${mine ? ` <span style="color:var(--success);font-size:.68rem;">● ${dt('dev_this')}</span>` : ''}</div>
+                <div style="font-size:.68rem;color:var(--text-secondary);margin-top:2px;">${dt('dev_last')}: ${when || '—'}</div>
+            </div>
+            ${mine ? '' : `<button class="btn btn-sm btn-danger" onclick="devRemove('${puEsc(r.key)}')">${dt('dev_remove')}</button>`}
+        </div>`;
+    }).join('');
+}
+window.devRemove = async function(key) {
+    if (!confirm(dt('dev_confirm'))) return;
+    try { await database.ref('fcm_tokens/' + key).remove(); showToast(dt('dev_removed'), 'success'); } catch (e) { showToast(String(e && e.message || e), 'danger'); }
+    devRender();
 };
 window.openCloudinarySettings = function() {
     if (!isDirector) return;
@@ -6985,7 +7060,7 @@ function renderUI() {
             <div class="action-buttons">
                 <button class="action-btn" onclick="openEmployeeDetails(${emp.id})"><i class="fas fa-user"></i> ${t('details')}</button>
                 ${isDirector ? `<button class="action-btn" onclick="editEmployee(${emp.id})"><i class="fas fa-edit"></i> ${t('edit')}</button>` : ''}
-                <button class="action-btn" style="position:relative;" onclick="openChatAsAdmin(${emp.id})"><i class="fas fa-comment${unreadMsgs(emp, 'employee') ? ' msg-ring' : ''}"></i> ${t('chat')}${unreadMsgs(emp, 'employee') ? `<b class="msg-badge">${unreadMsgs(emp, 'employee')}</b>` : ''}</button>
+                <button class="action-btn" style="position:relative;" onclick="openChatAsAdmin(${emp.id})"><span style="position:relative;display:inline-flex;justify-content:center;min-width:1.2em;"><i class="fas fa-comment${unreadMsgs(emp, 'employee') ? ' msg-ring' : ''}"></i>${unreadMsgs(emp, 'employee') ? `<b class="msg-badge" style="top:-9px;inset-inline-end:-12px;min-width:17px;height:17px;font-size:.6rem;padding:0 4px;">${unreadMsgs(emp, 'employee')}</b>` : ''}</span> ${t('chat')}</button>
                 <button class="action-btn" onclick="openSendPopupModal(${emp.id})"><i class="fas fa-bullhorn"></i> ${pu('send_btn')}</button>
                 ${isDirector ? `<button class="action-btn" onclick="showEmployeeFinancialStatus(${emp.id})"><i class="fas fa-wallet"></i> ${t('financial')}</button>` : ''}
             </div>`;
@@ -7806,17 +7881,32 @@ function finishAdminLogin(pin, SUPERVISOR_PIN) {
         localStorage.setItem('adminRole', 'director');
         showAdminUI(); closeModal('adminModal');
         showToast(t('welcome_director'), 'success');
+        setTimeout(() => { try { getFCMToken(); } catch (e) {} }, 800);
     } else if (currentAdminRole === 'supervisor' && pin === SUPERVISOR_PIN) {
         isAdmin = true; isSupervisor = true; isDirector = false;
         localStorage.setItem('isAdmin', 'true');
         localStorage.setItem('adminRole', 'supervisor');
         showAdminUI(); closeModal('adminModal');
         showToast(t('welcome_supervisor'), 'success');
+        setTimeout(() => { try { getFCMToken(); } catch (e) {} }, 800);
     } else {
         showToast(t('alert_wrong_pin'), 'danger');
     }
 }
-function logout() { try { stopPresence(); } catch (e) {} try { localStorage.removeItem('emp_cache_v1'); } catch (e) {} try { database.ref('calls').off(); } catch (e) {} try { stopEmpPopupListener(); } catch (e) {} window._topThreeShown = false; window._callListenerOn = false; isAdmin = false; isDirector = false; isSupervisor = false; localStorage.removeItem('isAdmin'); localStorage.removeItem('adminRole'); localStorage.removeItem('employeeId'); currentEmpId = null; currentEmpData = null; showWelcomeUI(); }
+// إزالة توكن إشعارات هذا الجهاز من القاعدة عند الخروج (لكل خانة تحمل نفس التوكن: مدير أو موظف)
+function removeDeviceToken() {
+    try {
+        const tok = window._fcmToken || localStorage.getItem('fcm_token');
+        const uid = localStorage.getItem('fcm_uid');
+        if (uid) database.ref('fcm_tokens/' + uid).remove().catch(() => {});
+        if (tok) database.ref('fcm_tokens').orderByChild('token').equalTo(tok).once('value').then(s => {
+            s.forEach(c => { c.ref.remove().catch(() => {}); });
+        }).catch(() => {});
+        localStorage.removeItem('fcm_token'); localStorage.removeItem('fcm_uid');
+        window._fcmToken = null;
+    } catch (e) {}
+}
+function logout() { try { removeDeviceToken(); } catch (e) {} try { stopPresence(); } catch (e) {} try { localStorage.removeItem('emp_cache_v1'); } catch (e) {} try { database.ref('calls').off(); } catch (e) {} try { stopEmpPopupListener(); } catch (e) {} window._topThreeShown = false; window._callListenerOn = false; isAdmin = false; isDirector = false; isSupervisor = false; localStorage.removeItem('isAdmin'); localStorage.removeItem('adminRole'); localStorage.removeItem('employeeId'); currentEmpId = null; currentEmpData = null; showWelcomeUI(); }
 function showPinModal(cb) { pendingAuthCallback = cb; document.getElementById('pinModal').style.display = 'flex'; }
 function closePinModal() { document.getElementById('pinModal').style.display = 'none'; }
 document.getElementById('pinConfirmBtn').onclick = () => { if (pendingAuthCallback) pendingAuthCallback(document.getElementById('pinInput').value); closePinModal(); };
@@ -8594,7 +8684,7 @@ function sendMessage() {
     ]).then(() => { document.getElementById('chatInput').value = ''; });
 }
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261204-0930';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261206-0010';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -9789,6 +9879,8 @@ function openAdminSettings() {
     if (callBtn) callBtn.style.display = isDirector ? 'flex' : 'none';
     const cloudBtn = document.getElementById('adminSettingsCloudBtn');
     if (cloudBtn) cloudBtn.style.display = isDirector ? 'flex' : 'none';
+    const devBtn = document.getElementById('adminSettingsDevBtn');
+    if (devBtn) devBtn.style.display = isDirector ? 'flex' : 'none';
     const sizeBtn = document.getElementById('adminSettingsSizeBtn');
     if (sizeBtn) sizeBtn.style.display = isDirector ? 'flex' : 'none';
     panel.style.display = 'flex';
@@ -10015,7 +10107,8 @@ function getFCMToken() {
                 updatedAt: new Date().toISOString(),
                 role: isAdmin ? 'admin' : 'employee',
                 empId: currentEmpId || null,
-                lang: currentLang || 'ar'
+                lang: currentLang || 'ar',
+                device: (typeof deviceLabel === 'function' ? deviceLabel() : '')
             });
             // احفظ محلياً أيضاً
             localStorage.setItem('fcm_token', token);
