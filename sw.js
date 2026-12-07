@@ -1,4 +1,4 @@
-// BC Electric Service Worker v4.1
+// BC Electric Service Worker v4.2
 importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js');
 importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js');
 
@@ -45,8 +45,14 @@ messaging.onBackgroundMessage(payload => {
             callId:     data.callId     || '',
             callType:   data.callType   || '',
             callerName: data.callerName || '',
-            employeeId: data.employeeId || ''
-        }
+            employeeId: data.employeeId || '',
+            kind:       data.kind       || '',
+            empId:      data.empId      || '',
+            as:         data.as         || ''
+        },
+        // رسائل المحادثة: رد مباشر من الإشعار (Chrome على أندرويد؛ غيره يفتح التطبيق)
+        actions: (data.kind === 'msg' && data.empId && data.as)
+            ? [{ action: 'reply', type: 'text', title: 'رد', placeholder: 'اكتب ردك…' }] : []
     });
 });
 
@@ -122,8 +128,57 @@ self.addEventListener('notificationclick', e => {
         e.waitUntil(rejectCallFromSW(data.callId));
         return;
     }
+    // رد نصي مباشر من إشعار رسالة
+    if (data.kind === 'msg' && e.action === 'reply' && e.reply && String(e.reply).trim()) {
+        e.waitUntil(replyFromSW(data, String(e.reply).trim().slice(0, 1000), e.notification.title));
+        return;
+    }
     e.waitUntil(openApp(data));
 });
+
+// يكتب الرد في المحادثة ويُعلِم الطرف الآخر، ثم يُظهر تأكيدًا قصيرًا
+async function replyFromSW(data, text, title) {
+    const empId = data.empId, mine = data.as === 'admin' ? 'admin' : 'employee', other = mine === 'admin' ? 'employee' : 'admin';
+    const idVal = /^\d+$/.test(empId) ? Number(empId) : empId;
+    const now = new Date(), pad = n => String(n).padStart(2, '0');
+    const today = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+    const time = now.toLocaleTimeString('en-GB');
+    const mid = 'msg-' + now.getTime();
+    const tag = data.tag || 'bc-reply';
+    let ok = false;
+    try {
+        const base = `${DB_URL}/employees/${encodeURIComponent(empId)}/messages`;
+        const put = await fetch(`${base}/${mid}.json`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: mid, text, sender: mine, time, timestamp: now.getTime(), read: false })
+        });
+        ok = put.ok;
+        if (ok) {
+            await fetch(`${DB_URL}/notifications.json`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ type: 'new_message', employeeId: idVal, message: text, sender: mine, date: today, time, read: false, timestamp: now.getTime(), forEmployee: mine === 'admin', forAdmin: mine === 'employee' })
+            });
+            // الرد يعني أن رسائل الطرف الآخر قُرئت
+            try {
+                let r = await fetch(`${base}.json?orderBy="timestamp"&limitToLast=40`);
+                if (!r.ok) r = await fetch(`${base}.json`);   // بدون فهرس في القواعد
+                const ms = await r.json();
+                const up = {};
+                Object.values(ms || {}).forEach(m => { if (m && m.id && m.sender === other && !m.read) up[m.id + '/read'] = true; });
+                if (Object.keys(up).length) await fetch(`${base}.json`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(up) });
+            } catch (err) {}
+        }
+    } catch (err) { ok = false; }
+    // تأكيد قصير يزيل مؤشّر الانتظار ثم يُغلق تلقائيًا
+    await self.registration.showNotification(title || 'BC Electric', {
+        body: ok ? ('✓ ' + text) : 'تعذّر إرسال الردّ — افتح التطبيق', tag, icon: ICON, badge: BADGE, dir: 'rtl',
+        silent: true, renotify: false, data: { url: data.url || APP_URL }
+    });
+    if (ok) {
+        await new Promise(r => setTimeout(r, 4000));
+        try { (await self.registration.getNotifications({ tag })).forEach(n => n.close()); } catch (err) {}
+    }
+}
 
 async function rejectCallFromSW(callId) {
     if (!callId) return;
