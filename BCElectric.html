@@ -1002,6 +1002,10 @@
         body[lang="en"] .chat-message.emp { border-bottom-right-radius:0; border-bottom-left-radius:6px; }
         body[lang="en"] .chat-message.admin { border-bottom-left-radius:0; border-bottom-right-radius:6px; }
         .chat-message small { display:block; font-size:0.55rem; opacity:0.65; margin-top:5px; }
+        .chat-message small .rd { margin-inline-start:6px; font-size:.72rem; opacity:.75; }
+        .chat-message small .rd.on { opacity:1; color:#0ea5e9; filter:drop-shadow(0 0 1px rgba(14,165,233,.4)); }
+        .chat-message.emp small .rd.on { color:#67e8f9; }
+        body.dark-mode .chat-message.admin small .rd.on { color:#7dd3fc; }
 
         .chat-input-area {
             display:flex; gap:8px; background:var(--card);
@@ -3960,6 +3964,9 @@ Object.assign(DT, {
 Object.assign(localization.ar, { set_dev_row: 'أجهزة الإشعارات' });
 Object.assign(localization.en, { set_dev_row: 'Notification devices' });
 Object.assign(localization.fr, { set_dev_row: 'Appareils de notification' });
+Object.assign(localization.ar, { msg_read: 'تمت القراءة', msg_sent: 'أُرسلت' });
+Object.assign(localization.en, { msg_read: 'Read', msg_sent: 'Sent' });
+Object.assign(localization.fr, { msg_read: 'Lu', msg_sent: 'Envoyé' });
 Object.assign(localization.ar, { set_cloud_row: 'تخزين ملفات المحادثات (Cloudinary)', set_call_row: 'إعدادات المكالمات (النغمة وخادم TURN)', set_size_row: 'تشخيص حجم البيانات' });
 Object.assign(localization.en, { set_cloud_row: 'Chat file storage (Cloudinary)', set_call_row: 'Call settings (ringtone & TURN)', set_size_row: 'Data size diagnostics' });
 Object.assign(localization.fr, { set_cloud_row: 'Stockage des fichiers (Cloudinary)', set_call_row: 'Paramètres des appels (sonnerie & TURN)', set_size_row: 'Diagnostic de la taille des données' });
@@ -8626,7 +8633,9 @@ function loadMessages() {
             } else {
                 inner = puEsc(m.text || '');
             }
-            div.innerHTML = `${inner}<small><i class="fas fa-clock"></i> ${fmtMsgDate(m)}</small>`;
+            const _mine = m.sender === (isAdmin ? 'admin' : 'employee');
+            const _tick = _mine ? `<span class="rd${m.read ? ' on' : ''}" title="${m.read ? t('msg_read') : t('msg_sent')}"><i class="fas ${m.read ? 'fa-check-double' : 'fa-check'}"></i></span>` : '';
+            div.innerHTML = `${inner}<small><i class="fas fa-clock"></i> ${fmtMsgDate(m)}${_tick}</small>`;
             const rxh = reactionChips(m);
             if (rxh) { div.insertAdjacentHTML('beforeend', rxh); div.classList.add('has-rx'); div.querySelectorAll('.rx-chip').forEach(c => { c.onclick = ev => { ev.stopPropagation(); toggleReaction(m, c.dataset.rx); }; c.addEventListener('touchstart', ev => ev.stopPropagation(), { passive: true }); }); }
             const vm = div.querySelector('.vmsg'); if (vm) voiceBind(vm);
@@ -8684,7 +8693,7 @@ function sendMessage() {
     ]).then(() => { document.getElementById('chatInput').value = ''; });
 }
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261206-0010';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261207-1230';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
