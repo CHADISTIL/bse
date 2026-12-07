@@ -1,4 +1,4 @@
-// BC Electric Service Worker v4.2
+// BC Electric Service Worker v4.3
 importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js');
 importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js');
 
@@ -51,8 +51,8 @@ messaging.onBackgroundMessage(payload => {
             as:         data.as         || ''
         },
         // رسائل المحادثة: رد مباشر من الإشعار (Chrome على أندرويد؛ غيره يفتح التطبيق)
-        actions: (data.kind === 'msg' && data.empId && data.as)
-            ? [{ action: 'reply', type: 'text', title: 'رد', placeholder: 'اكتب ردك…' }] : []
+        actions: (data.kind === 'msg' && data.empId && data.as && self.Notification && Notification.maxActions > 0)
+            ? [{ action: 'reply', type: 'text', title: 'رد', placeholder: 'اكتب ردك…' }] : undefined
     });
 });
 
@@ -62,11 +62,21 @@ async function showUnique(title, opts) {
     const tag = opts.tag || 'bc-notif';
     let exists = false;
     try { exists = (await self.registration.getNotifications({ tag })).length > 0; } catch (e) {}
-    return self.registration.showNotification(title, Object.assign({
+    const full = Object.assign({
         icon: ICON, badge: BADGE, dir: 'rtl', tag,
         renotify: false, silent: exists,
         vibrate: exists ? undefined : [200, 100, 200]
-    }, opts));
+    }, opts);
+    try {
+        return await self.registration.showNotification(title, full);
+    } catch (err) {
+        // إن رفض المتصفح الأزرار/الخيارات نعرض إشعارًا عاديًا بدلها حتى لا يضيع الإشعار
+        const plain = Object.assign({}, full); delete plain.actions;
+        try { return await self.registration.showNotification(title, plain); }
+        catch (e2) {
+            return self.registration.showNotification(title, { body: full.body || '', tag, icon: ICON, data: full.data });
+        }
+    }
 }
 
 // ─── مكالمة واردة: اهتزاز طويل + أزرار رد/رفض + إغلاق تلقائي ───
