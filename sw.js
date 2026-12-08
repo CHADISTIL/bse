@@ -1,4 +1,4 @@
-// BC Electric Service Worker v4.6
+// BC Electric Service Worker v4.5
 importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js');
 importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js');
 
@@ -23,7 +23,7 @@ const CALL_VIBRATE = [700, 300, 700, 300, 700, 300, 700, 300, 700, 300, 700, 300
 const messaging = firebase.messaging();
 
 // ─── إشعارات الخلفية ───
-messaging.onBackgroundMessage(async payload => {
+messaging.onBackgroundMessage(payload => {
     const data = payload.data || {};
 
     // مكالمة واردة / مكالمة فائتة (رسائل data فقط من الـ Worker)
@@ -34,9 +34,7 @@ messaging.onBackgroundMessage(async payload => {
     const title = payload.notification?.title || data.title || 'BC Electric';
     const body  = payload.notification?.body  || data.body  || '';
 
-    // حماية من التكرار: نفس الإشعار (نفس الوسم) لا يُعرض مرتين مهما أُعيد إرساله من الخادم
-    const dup = data.tag ? await seenBefore(data.tag) : false;
-    const shown = showUnique(title, {
+    return showUnique(title, {
         body,
         tag:   data.tag || 'bc-fcm',
         requireInteraction: data.requireInteraction === 'true',
@@ -53,30 +51,10 @@ messaging.onBackgroundMessage(async payload => {
             as:         data.as         || ''
         },
         // رسائل المحادثة: رد مباشر من الإشعار (Chrome على أندرويد؛ غيره يفتح التطبيق)
-        actions: (!dup && data.kind === 'msg' && data.empId && data.as && self.Notification && Notification.maxActions > 0)
-            ? [{ action: 'reply', type: 'text', title: 'رد', placeholder: 'اكتب ردك…' }] : undefined,
-        silent: dup ? true : undefined,
-        vibrate: dup ? undefined : undefined
-    });
-    // المتصفح يشترط عرض إشعار لكل push؛ فإن كان مكررًا نعرضه بصمت ونغلقه فورًا
-    return shown.then(async () => {
-        if (!dup) return;
-        try { (await self.registration.getNotifications({ tag: data.tag })).forEach(n => n.close()); } catch (e) {}
+        actions: (data.kind === 'msg' && data.empId && data.as && self.Notification && Notification.maxActions > 0)
+            ? [{ action: 'reply', type: 'text', title: 'رد', placeholder: 'اكتب ردك…' }] : undefined
     });
 });
-
-// سجل الوسوم المعروضة (يبقى بين تشغيلات العامل) لمنع تكرار نفس الإشعار
-async function seenBefore(tag) {
-    try {
-        const c = await caches.open('bc-shown-tags');
-        const req = new Request(self.registration.scope + '__shown/' + encodeURIComponent(tag));
-        if (await c.match(req)) return true;
-        await c.put(req, new Response(String(Date.now())));
-        const keys = await c.keys();
-        if (keys.length > 400) { for (const k of keys.slice(0, 200)) await c.delete(k); }
-        return false;
-    } catch (e) { return false; }
-}
 
 // إشعار موحّد: نفس الوسم = إشعار واحد فقط. إن كان معروضاً مسبقاً (من الصفحة أو من الـ push)
 // نحدّثه بصمت بدل تنبيه جديد، فلا يتكرر الصوت/الاهتزاز ولا يظهر مرتان.
@@ -89,8 +67,6 @@ async function showUnique(title, opts) {
         renotify: false, silent: exists,
         vibrate: exists ? undefined : [200, 100, 200]
     }, opts);
-    if (full.silent === undefined) full.silent = exists;
-    if (full.silent) full.vibrate = undefined;
     try {
         return await self.registration.showNotification(title, full);
     } catch (err) {
