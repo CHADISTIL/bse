@@ -1,4 +1,4 @@
-// BC Electric Service Worker v4.3
+// BC Electric Service Worker v4.5
 importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js');
 importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js');
 
@@ -155,14 +155,21 @@ async function replyFromSW(data, text, title) {
     const time = now.toLocaleTimeString('en-GB');
     const mid = 'msg-' + now.getTime();
     const tag = data.tag || 'bc-reply';
-    let ok = false;
+    let ok = false, errCode = '';
     try {
         const base = `${DB_URL}/employees/${encodeURIComponent(empId)}/messages`;
-        const put = await fetch(`${base}/${mid}.json`, {
-            method: 'PUT', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: mid, text, sender: mine, time, timestamp: now.getTime(), read: false })
-        });
-        ok = put.ok;
+        // الشبكة قد لا تكون جاهزة فور استيقاظ العامل في الخلفية: نعيد المحاولة حتى 4 مرات
+        for (let i = 0; i < 4 && !ok; i++) {
+            if (i) await new Promise(r => setTimeout(r, 1200 * i));
+            try {
+                const put = await fetch(`${base}/${mid}.json`, {
+                    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: mid, text, sender: mine, time, timestamp: now.getTime(), read: false })
+                });
+                ok = put.ok;
+                if (!ok) errCode = 'HTTP ' + put.status;
+            } catch (err) { errCode = (err && err.name) || 'net'; }
+        }
         if (ok) {
             await fetch(`${DB_URL}/notifications.json`, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -174,14 +181,18 @@ async function replyFromSW(data, text, title) {
                 if (!r.ok) r = await fetch(`${base}.json`);   // بدون فهرس في القواعد
                 const ms = await r.json();
                 const up = {};
-                Object.values(ms || {}).forEach(m => { if (m && m.id && m.sender === other && !m.read) up[m.id + '/read'] = true; });
-                if (Object.keys(up).length) await fetch(`${base}.json`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(up) });
+                // نستعمل مفتاح العقدة نفسه (لا حقل id) فيعمل مع كل الرسائل
+                Object.entries(ms || {}).forEach(([k, m]) => { if (m && typeof m === 'object' && m.sender === other && !m.read && m.type !== 'call') up[k + '/read'] = true; });
+                if (Object.keys(up).length) {
+                    const pr = await fetch(`${base}.json`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(up) });
+                    if (!pr.ok) await Promise.all(Object.keys(up).map(p => fetch(`${base}/${p}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: 'true' })));
+                }
             } catch (err) {}
         }
     } catch (err) { ok = false; }
     // تأكيد قصير يزيل مؤشّر الانتظار ثم يُغلق تلقائيًا
     await self.registration.showNotification(title || 'BC Electric', {
-        body: ok ? ('✓ ' + text) : 'تعذّر إرسال الردّ — افتح التطبيق', tag, icon: ICON, badge: BADGE, dir: 'rtl',
+        body: ok ? ('✓ ' + text) : ('تعذّر إرسال الردّ (' + (errCode || '?') + ') — افتح التطبيق'), tag, icon: ICON, badge: BADGE, dir: 'rtl',
         silent: true, renotify: false, data: { url: data.url || APP_URL }
     });
     if (ok) {
