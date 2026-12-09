@@ -1,4 +1,4 @@
-// BC Electric Service Worker v4.5
+// BC Electric Service Worker v4.7
 importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js');
 importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js');
 
@@ -34,7 +34,7 @@ messaging.onBackgroundMessage(payload => {
     const title = payload.notification?.title || data.title || 'BC Electric';
     const body  = payload.notification?.body  || data.body  || '';
 
-    return showUnique(title, {
+    const shown = showUnique(title, {
         body,
         tag:   data.tag || 'bc-fcm',
         requireInteraction: data.requireInteraction === 'true',
@@ -54,7 +54,24 @@ messaging.onBackgroundMessage(payload => {
         actions: (data.kind === 'msg' && data.empId && data.as && self.Notification && Notification.maxActions > 0)
             ? [{ action: 'reply', type: 'text', title: 'رد', placeholder: 'اكتب ردك…' }] : undefined
     });
+    // وصل الإشعار إلى الهاتف (وهو متصل): نعلّم رسائل الطرف الآخر «وصلت» ✓ زرقاء عند المُرسِل
+    return (data.kind === 'msg' && data.empId && data.as) ? Promise.all([shown, markDeliveredSW(data)]) : shown;
 });
+
+async function markDeliveredSW(data) {
+    try {
+        const other = data.as === 'admin' ? 'employee' : 'admin';
+        const base = `${DB_URL}/employees/${encodeURIComponent(data.empId)}/messages`;
+        let r = await fetch(`${base}.json?orderBy="timestamp"&limitToLast=30`);
+        if (!r.ok) r = await fetch(`${base}.json`);
+        const ms = await r.json(), up = {};
+        Object.entries(ms || {}).forEach(([k, m]) => { if (m && typeof m === 'object' && m.sender === other && !m.delivered && !m.read && m.type !== 'call') up[k + '/delivered'] = true; });
+        if (Object.keys(up).length) {
+            const pr = await fetch(`${base}.json`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(up) });
+            if (!pr.ok) await Promise.all(Object.keys(up).map(p => fetch(`${base}/${p}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: 'true' })));
+        }
+    } catch (e) {}
+}
 
 // إشعار موحّد: نفس الوسم = إشعار واحد فقط. إن كان معروضاً مسبقاً (من الصفحة أو من الـ push)
 // نحدّثه بصمت بدل تنبيه جديد، فلا يتكرر الصوت/الاهتزاز ولا يظهر مرتان.

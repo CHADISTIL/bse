@@ -1005,6 +1005,7 @@
         .chat-message small .rd { margin-inline-start:6px; font-size:.72rem; opacity:.75; }
         .chat-message small .rd.on { opacity:1; color:#0ea5e9; filter:drop-shadow(0 0 1px rgba(14,165,233,.4)); }
         .chat-message.emp small .rd.on { color:#67e8f9; }
+        .chat-message small .edtd { margin-inline-start:6px; font-size:.66rem; opacity:.8; font-style:italic; }
         body.dark-mode .chat-message.admin small .rd.on { color:#7dd3fc; }
 
         .chat-input-area {
@@ -3988,9 +3989,9 @@ Object.assign(DT, {
 Object.assign(localization.ar, { set_dev_row: 'أجهزة الإشعارات' });
 Object.assign(localization.en, { set_dev_row: 'Notification devices' });
 Object.assign(localization.fr, { set_dev_row: 'Appareils de notification' });
-Object.assign(localization.ar, { msg_read: 'تمت القراءة', msg_sent: 'أُرسلت' });
-Object.assign(localization.en, { msg_read: 'Read', msg_sent: 'Sent' });
-Object.assign(localization.fr, { msg_read: 'Lu', msg_sent: 'Envoyé' });
+Object.assign(localization.ar, { msg_edit_expired: 'انتهت مهلة التعديل (ساعة)', msg_read: 'تمت القراءة', msg_sent: 'أُرسلت', msg_delivered: 'وصلت', msg_edited: 'معدّلة', msg_edit: 'تعديل', msg_edit_title: 'تعديل الرسالة', msg_edit_save: 'حفظ التعديل' });
+Object.assign(localization.en, { msg_edit_expired: 'Edit window (1 hour) has expired', msg_read: 'Read', msg_sent: 'Sent', msg_delivered: 'Delivered', msg_edited: 'edited', msg_edit: 'Edit', msg_edit_title: 'Edit message', msg_edit_save: 'Save changes' });
+Object.assign(localization.fr, { msg_edit_expired: 'Délai de modification (1 h) dépassé', msg_read: 'Lu', msg_sent: 'Envoyé', msg_delivered: 'Reçu', msg_edited: 'modifié', msg_edit: 'Modifier', msg_edit_title: 'Modifier le message', msg_edit_save: 'Enregistrer' });
 Object.assign(localization.ar, { set_cloud_row: 'تخزين ملفات المحادثات (Cloudinary)', set_call_row: 'إعدادات المكالمات (النغمة وخادم TURN)', set_size_row: 'تشخيص حجم البيانات' });
 Object.assign(localization.en, { set_cloud_row: 'Chat file storage (Cloudinary)', set_call_row: 'Call settings (ringtone & TURN)', set_size_row: 'Data size diagnostics' });
 Object.assign(localization.fr, { set_cloud_row: 'Stockage des fichiers (Cloudinary)', set_call_row: 'Paramètres des appels (sonnerie & TURN)', set_size_row: 'Diagnostic de la taille des données' });
@@ -8555,10 +8556,41 @@ function reactionChips(m) {
     const keys = Object.keys(cnt); if (!keys.length) return '';
     return `<div class="rx-row">${keys.map(e => `<button type="button" class="rx-chip${r[me] === e ? ' mine' : ''}" data-rx="${e}">${e}${cnt[e] > 1 ? `<b>${cnt[e]}</b>` : ''}</button>`).join('')}</div>`;
 }
+// ═══ تعديل الرسالة: الإدارة في أي وقت، والموظف خلال ساعة من الإرسال، ولرسائله النصية فقط ═══
+const MSG_EDIT_MS = 60 * 60 * 1000;
+function canEditMsg(m) {
+    if (!m || !m.id || m.type || !m.text) return false;                      // نص فقط (لا صور/ملفات/صوت/مكالمات)
+    if (m.sender !== (isAdmin ? 'admin' : 'employee')) return false;          // رسائلي أنا فقط
+    return isAdmin || (Date.now() - (m.timestamp || 0) <= MSG_EDIT_MS);
+}
+function openEditMessage(m) {
+    document.getElementById('msgEditBox')?.remove();
+    const o = document.createElement('div');
+    o.id = 'msgEditBox'; o.className = 'modal'; o.style.cssText = 'display:flex;align-items:flex-end;z-index:5200;';
+    o.innerHTML = `<div class="modal-sheet" style="padding:18px 18px 22px;">
+        <div style="font-weight:800;margin-bottom:10px;text-align:center;">${t('msg_edit_title')}</div>
+        <textarea id="msgEditTxt" rows="4" maxlength="1000" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--border-light);background:var(--bg2);color:inherit;font-family:inherit;font-size:.95rem;resize:vertical;"></textarea>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+            <button class="btn btn-outline" style="flex:1;" id="msgEditCancel">${t('cancel') || 'إلغاء'}</button>
+            <button class="btn btn-primary" style="flex:2;" id="msgEditSave">${t('msg_edit_save')}</button>
+        </div></div>`;
+    o.onclick = e => { if (e.target === o) o.remove(); };
+    document.body.appendChild(o);
+    const ta = document.getElementById('msgEditTxt'); ta.value = m.text; ta.focus();
+    document.getElementById('msgEditCancel').onclick = () => o.remove();
+    document.getElementById('msgEditSave').onclick = () => {
+        const v = ta.value.trim();
+        if (!v || v === m.text) { o.remove(); return; }
+        if (!canEditMsg(m)) { o.remove(); showToast(t('msg_edit_expired') || '⏱', 'warning'); return; }   // انتهت مهلة الساعة
+        database.ref(`employees/${chatEmpId()}/messages/${m.id}`).update({ text: v, edited: Date.now() });
+        o.remove();
+    };
+}
 function showMessageMenu(m) {
     document.getElementById('msgMenu')?.remove();
     const items = [];
     if (m.type !== 'image' && m.type !== 'file' && m.type !== 'audio' && m.text) items.push(`<button class="btn btn-outline btn-block" style="margin-bottom:8px;" id="msgMenuCopy"><i class="fas fa-copy"></i> ${t('copy_text')}</button>`);
+    if (canEditMsg(m)) items.push(`<button class="btn btn-outline btn-block" style="margin-bottom:8px;" id="msgMenuEdit"><i class="fas fa-pen"></i> ${t('msg_edit')}</button>`);
     if (isAdmin) items.push(`<button class="btn btn-danger btn-block" style="margin-bottom:8px;" id="msgMenuDel"><i class="fas fa-trash"></i> ${t('delete') || 'حذف'}</button>`);
     const _me = isAdmin ? 'admin' : 'employee', _mine = m.reactions && m.reactions[_me];
     const rxRow = `<div style="display:flex;justify-content:space-around;gap:4px;padding:8px 6px;margin-bottom:12px;background:var(--bg2);border-radius:99px;">${RX_EMOJIS.map(e => `<button type="button" data-rx="${e}" style="font-size:1.6rem;line-height:1;width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;background:${_mine === e ? 'var(--accent-glow,#dbeafe)' : 'transparent'};${_mine === e ? 'box-shadow:0 0 0 2px var(--accent,#3b82f6);' : ''}transition:transform .12s;">${e}</button>`).join('')}</div>`;
@@ -8576,6 +8608,8 @@ function showMessageMenu(m) {
     o.querySelectorAll('[data-rx]').forEach(b => { b.onclick = () => { o.remove(); toggleReaction(m, b.dataset.rx); }; });
     const cp = document.getElementById('msgMenuCopy');
     if (cp) cp.onclick = () => { try { navigator.clipboard.writeText(m.text); showToast(t('copied'), 'success'); } catch (e) {} o.remove(); };
+    const ed = document.getElementById('msgMenuEdit');
+    if (ed) ed.onclick = () => { o.remove(); openEditMessage(m); };
     const dl = document.getElementById('msgMenuDel');
     if (dl) dl.onclick = () => {
         o.remove();
@@ -8660,8 +8694,11 @@ function loadMessages() {
                 inner = puEsc(m.text || '');
             }
             const _mine = m.sender === (isAdmin ? 'admin' : 'employee');
-            const _tick = _mine ? `<span class="rd${m.read ? ' on' : ''}" title="${m.read ? t('msg_read') : t('msg_sent')}"><i class="fas ${m.read ? 'fa-check-double' : 'fa-check'}"></i></span>` : '';
-            div.innerHTML = `${inner}<small><i class="fas fa-clock"></i> ${fmtMsgDate(m)}${_tick}</small>`;
+            // ✓ رمادية = أُرسلت · ✓ زرقاء = وصلت إلى هاتف المستقبِل (متصل) · ✓✓ زرقاء = قُرئت
+            const _st = m.read ? 'read' : (m.delivered ? 'dv' : 'sent');
+            const _tick = _mine ? `<span class="rd${_st !== 'sent' ? ' on' : ''}" title="${t(_st === 'read' ? 'msg_read' : _st === 'dv' ? 'msg_delivered' : 'msg_sent')}"><i class="fas ${_st === 'read' ? 'fa-check-double' : 'fa-check'}"></i></span>` : '';
+            const _edt = m.edited ? `<span class="edtd">· ${t('msg_edited')}</span>` : '';
+            div.innerHTML = `${inner}<small><i class="fas fa-clock"></i> ${fmtMsgDate(m)}${_edt}${_tick}</small>`;
             const rxh = reactionChips(m);
             if (rxh) { div.insertAdjacentHTML('beforeend', rxh); div.classList.add('has-rx'); div.querySelectorAll('.rx-chip').forEach(c => { c.onclick = ev => { ev.stopPropagation(); toggleReaction(m, c.dataset.rx); }; c.addEventListener('touchstart', ev => ev.stopPropagation(), { passive: true }); }); }
             const vm = div.querySelector('.vmsg'); if (vm) voiceBind(vm);
@@ -8726,7 +8763,7 @@ function sendMessage() {
     ]).then(() => { document.getElementById('chatInput').value = ''; playSnd('send'); });
 }
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261208-0130';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261209-1200';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -10248,6 +10285,16 @@ function _doShowNotif(title, body, tag, requireInteraction, icon) {
 
 // ─── Override: أرسل إشعار هاتف مع كل إشعار Firebase ───
 // نراقب قاعدة البيانات وأرسل إشعار هاتف
+function markDelivered(empId) {
+    try {
+        const other = isAdmin ? 'employee' : 'admin', ref = database.ref(`employees/${empId}/messages`);
+        ref.orderByChild('timestamp').limitToLast(30).once('value').then(s => {
+            const v = s.val() || {}, up = {};
+            Object.keys(v).forEach(k => { const m = v[k]; if (m && m.sender === other && !m.delivered && !m.read && m.type !== 'call') up[k + '/delivered'] = true; });
+            if (Object.keys(up).length) ref.update(up);
+        }).catch(() => {});
+    } catch (e) {}
+}
 let _lastNotifTime = Date.now();
 function startFirebaseNotifListener() {
     if (!currentEmpId && !isAdmin) return;
@@ -10255,6 +10302,9 @@ function startFirebaseNotifListener() {
     database.ref('notifications').orderByChild('timestamp').limitToLast(10).on('child_added', (snap) => {
         const n = snap.val();
         if (!n || !n.time) return;
+        // وصلت إلى هذا الجهاز (وهو متصل): نعلّم رسائل الطرف الآخر «وصلت» ✓ زرقاء عند المُرسِل
+        if (n.type === 'new_message' && n.employeeId != null && Date.now() - (n.timestamp || 0) < 864e5 &&
+            (isAdmin ? n.forAdmin : (n.forEmployee && n.employeeId === currentEmpId))) markDelivered(n.employeeId);
         // تجاهل الإشعارات القديمة (فقط الجديدة بعد تشغيل التطبيق)
         const notifMs = n.timestamp || new Date(`${n.date || today} ${n.time || '00:00'}`.replace(' ', 'T')).getTime();
         if (notifMs < _lastNotifTime - 5000) return;
