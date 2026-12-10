@@ -1588,13 +1588,12 @@
     <div id="chatModal" class="modal">
         <div class="modal-sheet">
             <div class="chat-hd">
-                <button type="button" class="chat-hd-btn chat-back" onclick="closeModal('chatModal')" aria-label="back"><i class="fas fa-arrow-right"></i></button>
                 <div class="chat-av" id="chatAv"><i class="fas fa-comments"></i></div>
                 <div class="chat-ti"><b id="chatEmpName">المحادثة</b><span id="chatSub"></span></div>
                 <button onclick="startCall('audio')" data-i18n-title="audio_call" title="Audio" class="chat-hd-btn chat-call a"><i class="fas fa-phone"></i></button>
                 <button onclick="startCall('video')" data-i18n-title="video_call" title="Video" class="chat-hd-btn chat-call v"><i class="fas fa-video"></i></button>
-                <button type="button" class="chat-hd-btn" onclick="chatSearchToggle()"><i class="fas fa-magnifying-glass"></i></button>
-                <button type="button" class="chat-hd-btn" onclick="openChatSettings()"><i class="fas fa-ellipsis-vertical"></i></button>
+                <button type="button" class="chat-hd-btn" onclick="openChatSettings()"><i class="fas fa-gear"></i></button>
+                <button type="button" class="chat-hd-btn chat-back" onclick="closeModal('chatModal')" aria-label="close"><i class="fas fa-times"></i></button>
             </div>
             <div id="chatSearchBar"><i class="fas fa-magnifying-glass" style="color:var(--text-secondary);margin-inline-start:8px;"></i><input id="chatSearchInp" type="text" oninput="chatSearchInput(this.value)"><span class="cs-n" id="chatSearchN"></span><button type="button" class="cs-b" onclick="chatSearchStep(-1)"><i class="fas fa-chevron-up"></i></button><button type="button" class="cs-b" onclick="chatSearchStep(1)"><i class="fas fa-chevron-down"></i></button><button type="button" class="cs-b" onclick="chatSearchToggle()"><i class="fas fa-times"></i></button></div>
             <div class="chat-wrap">
