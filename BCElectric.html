@@ -1018,9 +1018,42 @@
         .chat-message.swp .swp-ico { opacity:1; transform:translateY(-50%) scale(1); }
         mark.shl { background:#fde047; color:#111; border-radius:3px; padding:0 1px; }
         .chat-message.shit-cur { box-shadow:0 0 0 2px #f59e0b; }
-        #chatModal .modal-header .modal-icon { display:none; }
-        .chat-hd-btn { flex:0 0 auto; width:34px; height:34px; border-radius:50%; border:1px solid var(--border-light); background:var(--bg2); color:var(--text-mid,#64748b); cursor:pointer; font-size:.88rem; display:inline-flex; align-items:center; justify-content:center; }
-        #chatSearchBar { display:none; align-items:center; gap:4px; margin:0 0 10px; padding:4px 8px; border-radius:50px; background:var(--card); border:1.5px solid var(--border); }
+        /* ═══ نافذة الدردشة: ملء الشاشة تقريبًا ═══ */
+        #chatModal { justify-content:center; padding-top:10px; box-sizing:border-box; }
+        #chatModal .modal-sheet { display:flex; flex-direction:column; height:100%; max-height:none; max-width:680px; padding:0; overflow:hidden; border-radius:24px 24px 0 0; background:var(--card); }
+        .chat-hd { flex:0 0 auto; display:flex; align-items:center; gap:7px; padding:12px 12px 10px; border-bottom:1px solid var(--border-light); background:var(--card); }
+        .chat-back i { transition:transform .15s; }
+        body[lang="en"] .chat-back i, body[lang="fr"] .chat-back i { transform:scaleX(-1); }
+        .chat-av { flex:0 0 42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:1rem; background:linear-gradient(135deg,var(--primary-mid),var(--primary-light)); overflow:hidden; box-shadow:0 2px 8px rgba(30,58,138,.25); }
+        .chat-av.grp { background:linear-gradient(135deg,#7c3aed,#a78bfa); box-shadow:0 2px 8px rgba(124,58,237,.28); }
+        .chat-av img { width:100%; height:100%; object-fit:cover; }
+        .chat-ti { flex:1; min-width:0; }
+        .chat-ti b { display:block; font-size:.95rem; font-weight:800; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .chat-ti span { display:block; font-size:.7rem; color:var(--text-secondary); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .chat-ti span:empty { display:none; }
+        .chat-call { color:#fff !important; border:none !important; }
+        .chat-call.a { background:linear-gradient(135deg,#22c55e,#16a34a) !important; }
+        .chat-call.v { background:linear-gradient(135deg,#3b82f6,#1d4ed8) !important; }
+        .chat-wrap { position:relative; flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+        #chatModal .chat-container { flex:1 1 auto; height:auto; min-height:0; margin:0; border:none; border-radius:0; padding:14px 12px 10px; gap:8px;
+            background-color:var(--bg2); background-image:radial-gradient(rgba(30,58,138,.06) 1px, transparent 1.2px); background-size:18px 18px; }
+        .chat-bottom { flex:0 0 auto; padding:8px 10px calc(10px + env(safe-area-inset-bottom)); background:var(--card); border-top:1px solid var(--border-light); }
+        #chatModal #replyStrip { margin:0 2px 8px; }
+        .chat-fab { position:absolute; bottom:12px; inset-inline-end:14px; width:38px; height:38px; border-radius:50%; border:1px solid var(--border-light); background:var(--card); color:var(--accent,#3b82f6); box-shadow:0 4px 14px rgba(0,0,0,.16); cursor:pointer; display:none; align-items:center; justify-content:center; z-index:2; }
+        .chat-fab.show { display:flex; }
+        .chat-day { align-self:center; font-size:.68rem; font-weight:700; color:var(--text-secondary); background:var(--card); border:1px solid var(--border-light); padding:4px 14px; border-radius:99px; margin:6px 0 2px; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+        #chatModal .chat-message { max-width:82%; padding:9px 13px 6px; font-size:.9rem; line-height:1.55; border-radius:18px; border-bottom-right-radius:18px; border-bottom-left-radius:18px; }
+        #chatModal .chat-message.emp { border-end-start-radius:6px; }
+        #chatModal .chat-message.admin { border-end-end-radius:6px; }
+        #chatModal .chat-message.cont { margin-top:-5px; }
+        #chatModal .chat-message small { display:flex; align-items:center; justify-content:flex-end; gap:3px; font-size:.62rem; margin-top:3px; opacity:.7; }
+        #chatModal .chat-message small .rd { margin-inline-start:2px; font-size:.78rem; }
+        #chatModal .chat-message .chat-img { max-width:min(240px,100%) !important; }
+        @media (max-width:430px) { .chat-hd { gap:5px; padding:10px 8px 9px; } .chat-hd .chat-hd-btn { width:33px; height:33px; font-size:.82rem; } .chat-av { flex-basis:38px; height:38px; } }
+        body.dark-mode .chat-bottom, body.dark-mode .chat-hd { background:var(--card); border-color:var(--border); }
+        body.dark-mode #chatModal .chat-container { background-image:radial-gradient(rgba(255,255,255,.035) 1px, transparent 1.2px); }
+        .chat-hd-btn { flex:0 0 auto; width:36px; height:36px; border-radius:50%; border:1px solid var(--border-light); background:var(--bg2); color:var(--text-mid,#64748b); cursor:pointer; font-size:.88rem; display:inline-flex; align-items:center; justify-content:center; }
+        #chatSearchBar { display:none; align-items:center; gap:4px; margin:8px 12px 0; flex:0 0 auto; padding:4px 8px; border-radius:50px; background:var(--card); border:1.5px solid var(--border); }
         #chatSearchBar input { flex:1; min-width:0; border:none; outline:none; background:transparent; color:var(--text); font-family:inherit; font-size:.86rem; padding:7px 6px; }
         #chatSearchBar .cs-n { font-size:.7rem; color:var(--text-secondary); font-variant-numeric:tabular-nums; white-space:nowrap; }
         #chatSearchBar .cs-b { width:30px; height:30px; border-radius:50%; border:none; background:transparent; color:var(--text-mid,#64748b); cursor:pointer; }
@@ -1554,40 +1587,40 @@
     <!-- Chat -->
     <div id="chatModal" class="modal">
         <div class="modal-sheet">
-            <div class="modal-handle"></div>
-            <div class="modal-header">
-                <div class="modal-icon" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe);"><i class="fas fa-comments" style="color:var(--accent);"></i></div>
-                <h2 id="chatEmpName" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">المحادثة</h2>
-                <div style="display:flex;gap:6px;align-items:center;">
-                    <button type="button" class="chat-hd-btn" onclick="chatSearchToggle()"><i class="fas fa-magnifying-glass"></i></button>
-                    <button type="button" class="chat-hd-btn" onclick="openChatSettings()"><i class="fas fa-ellipsis-vertical"></i></button>
-                    <button onclick="startCall('audio')" data-i18n-title="audio_call" title="Audio" style="background:linear-gradient(135deg,#22c55e,#16a34a);border:none;border-radius:50%;width:34px;height:34px;color:white;cursor:pointer;font-size:0.9rem;"><i class="fas fa-phone"></i></button>
-                    <button onclick="startCall('video')" data-i18n-title="video_call" title="Video" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);border:none;border-radius:50%;width:34px;height:34px;color:white;cursor:pointer;font-size:0.9rem;"><i class="fas fa-video"></i></button>
-                    <button class="close-btn" onclick="closeModal('chatModal')"><i class="fas fa-times"></i></button>
-                </div>
+            <div class="chat-hd">
+                <button type="button" class="chat-hd-btn chat-back" onclick="closeModal('chatModal')" aria-label="back"><i class="fas fa-arrow-right"></i></button>
+                <div class="chat-av" id="chatAv"><i class="fas fa-comments"></i></div>
+                <div class="chat-ti"><b id="chatEmpName">المحادثة</b><span id="chatSub"></span></div>
+                <button onclick="startCall('audio')" data-i18n-title="audio_call" title="Audio" class="chat-hd-btn chat-call a"><i class="fas fa-phone"></i></button>
+                <button onclick="startCall('video')" data-i18n-title="video_call" title="Video" class="chat-hd-btn chat-call v"><i class="fas fa-video"></i></button>
+                <button type="button" class="chat-hd-btn" onclick="chatSearchToggle()"><i class="fas fa-magnifying-glass"></i></button>
+                <button type="button" class="chat-hd-btn" onclick="openChatSettings()"><i class="fas fa-ellipsis-vertical"></i></button>
             </div>
             <div id="chatSearchBar"><i class="fas fa-magnifying-glass" style="color:var(--text-secondary);margin-inline-start:8px;"></i><input id="chatSearchInp" type="text" oninput="chatSearchInput(this.value)"><span class="cs-n" id="chatSearchN"></span><button type="button" class="cs-b" onclick="chatSearchStep(-1)"><i class="fas fa-chevron-up"></i></button><button type="button" class="cs-b" onclick="chatSearchStep(1)"><i class="fas fa-chevron-down"></i></button><button type="button" class="cs-b" onclick="chatSearchToggle()"><i class="fas fa-times"></i></button></div>
-            <div class="chat-container" id="chatMessagesList"></div>
-            <div id="replyStrip"><i class="fas fa-reply" style="color:var(--accent,#3b82f6);"></i><div class="rs-b"><b></b><span></span></div><button type="button" onclick="clearReply()"><i class="fas fa-times"></i></button></div>
-            <div class="chat-input-area">
-                <label for="fileInput" class="chat-ib" title="إرسال ملف">
-                    <i class="fas fa-paperclip"></i>
-                </label>
-                <input type="file" id="fileInput" style="display:none;" multiple onchange="sendFile(this)">
-                <button type="button" id="micBtn" class="chat-ib" onclick="voiceStart()" title="🎤"><i class="fas fa-microphone"></i></button>
-                <input type="text" id="chatInput" class="chat-input" style="flex:1;" data-ph="type_message_placeholder" placeholder="اكتب رسالتك...">
-                <button class="chat-send" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
-                <div id="voiceBar" style="display:none;flex:1;min-width:0;align-items:center;gap:10px;padding:0 2px;">
-                    <button type="button" onclick="voiceCancel()" style="flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:none;background:#fee2e2;color:#dc2626;cursor:pointer;"><i class="fas fa-trash"></i></button>
-                    <span style="width:10px;height:10px;border-radius:50%;background:#ef4444;animation:voicePulse 1s infinite;"></span>
-                    <span id="voiceTime" dir="ltr" style="font-weight:800;font-variant-numeric:tabular-nums;min-width:42px;">0:00</span>
-                    <span id="voiceLbl" style="flex:1;font-size:0.78rem;color:var(--text-secondary);"></span>
-                    <button type="button" class="chat-send" onclick="voiceSend()"><i class="fas fa-paper-plane"></i></button>
+            <div class="chat-wrap">
+                <div class="chat-container" id="chatMessagesList"></div>
+                <button type="button" id="chatToBottom" class="chat-fab" onclick="chatToBottom()"><i class="fas fa-chevron-down"></i></button>
+            </div>
+            <div class="chat-bottom">
+                <div id="replyStrip"><i class="fas fa-reply" style="color:var(--accent,#3b82f6);"></i><div class="rs-b"><b></b><span></span></div><button type="button" onclick="clearReply()"><i class="fas fa-times"></i></button></div>
+                <div class="chat-input-area">
+                    <label for="fileInput" class="chat-ib" title="إرسال ملف">
+                        <i class="fas fa-paperclip"></i>
+                    </label>
+                    <input type="file" id="fileInput" style="display:none;" multiple onchange="sendFile(this)">
+                    <button type="button" id="micBtn" class="chat-ib" onclick="voiceStart()" title="🎤"><i class="fas fa-microphone"></i></button>
+                    <input type="text" id="chatInput" class="chat-input" style="flex:1;" data-ph="type_message_placeholder" placeholder="اكتب رسالتك..." enterkeyhint="send">
+                    <button class="chat-send" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+                    <div id="voiceBar" style="display:none;flex:1;min-width:0;align-items:center;gap:10px;padding:0 2px;">
+                        <button type="button" onclick="voiceCancel()" style="flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:none;background:#fee2e2;color:#dc2626;cursor:pointer;"><i class="fas fa-trash"></i></button>
+                        <span style="width:10px;height:10px;border-radius:50%;background:#ef4444;animation:voicePulse 1s infinite;"></span>
+                        <span id="voiceTime" dir="ltr" style="font-weight:800;font-variant-numeric:tabular-nums;min-width:42px;">0:00</span>
+                        <span id="voiceLbl" style="flex:1;font-size:0.78rem;color:var(--text-secondary);"></span>
+                        <button type="button" class="chat-send" onclick="voiceSend()"><i class="fas fa-paper-plane"></i></button>
+                    </div>
                 </div>
             </div>
-            <button class="btn btn-outline btn-block btn-sm" style="margin-top:10px; color:var(--danger); border-color:var(--danger);" id="clearChatBtn" onclick="clearChatHistory()">
-                <i class="fas fa-trash-alt"></i> <span data-i18n="clear_chat_history">مسح سجل المحادثة</span>
-            </button>
+            <button id="clearChatBtn" onclick="clearChatHistory()" style="display:none !important;"></button>
         </div>
     </div>
 
@@ -4002,6 +4035,9 @@ Object.assign(DT, {
 "cx_create": ["إنشاء", "Create", "Créer"],
 "cx_delete_group_q": ["ستُحذف المجموعة وكل رسائلها نهائيًا. متابعة؟", "This will permanently delete the group and all its messages. Continue?", "Le groupe et tous ses messages seront supprimés définitivement. Continuer ?"],
 "cx_need_name": ["اكتب اسم المجموعة واختر عضوًا واحدًا على الأقل", "Enter a name and pick at least one member", "Saisissez un nom et choisissez au moins un membre"],
+"cx_today": ["اليوم", "Today", "Aujourd'hui"],
+"cx_yesterday": ["أمس", "Yesterday", "Hier"],
+"cx_role_emp": ["موظف", "Employee", "Employé"],
 "cx_sound": ["أصوات المحادثة", "Chat sounds", "Sons du chat"]
 });
 Object.assign(DT, {
@@ -8780,7 +8816,7 @@ function openChat(suspId) {
     _suspChatId = (suspId != null) ? suspId : null;
     _chatCtx = null; chatResetUI();
     const susp = _suspChatId != null;
-    $id('chatEmpName').innerText = isAdmin ? (currentEmpData?.name || '') : t('chat_with_admin');
+    chatHdFill();
     $id('clearChatBtn').style.display = isAdmin ? 'block' : 'none';
     document.querySelectorAll('#chatModal button[onclick^="startCall"]').forEach(b => { b.style.display = susp ? 'none' : ''; });
     const fl = document.querySelector('#chatModal label[for="fileInput"]'); if (fl) fl.style.display = susp ? 'none' : '';
@@ -8792,7 +8828,7 @@ function openChat(suspId) {
 function openGroupChat(gid) {
     const g = _groups[gid]; if (!g) return;
     _suspChatId = null; _chatCtx = { gid }; chatResetUI();
-    $id('chatEmpName').innerText = g.name || '';
+    chatHdFill();
     $id('clearChatBtn').style.display = isAdmin ? 'block' : 'none';
     document.querySelectorAll('#chatModal button[onclick^="startCall"]').forEach(b => { b.style.display = 'none'; });
     const fl = document.querySelector('#chatModal label[for="fileInput"]'); if (fl) fl.style.display = '';
@@ -8889,11 +8925,56 @@ function groupReadAll(m) {
     const o = ks.filter(k => k !== sk);
     return o.length > 0 && o.every(k => rb[k]);
 }
-function chatBubble(m) {
+function fmtMsgTime(m) {
+    if (m && m.timestamp) { try { return new Date(m.timestamp).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); } catch (e) {} }
+    return String((m && m.time) || '').slice(0, 5);
+}
+function chatDayLabel(ts) {
+    const d = new Date(ts), n = new Date(), y = new Date(Date.now() - 864e5);
+    if (d.toDateString() === n.toDateString()) return dt('cx_today');
+    if (d.toDateString() === y.toDateString()) return dt('cx_yesterday');
+    const loc = (typeof currentLang === 'string' && currentLang) || 'ar';
+    try { return d.toLocaleDateString(loc === 'ar' ? 'ar-DZ-u-nu-latn' : loc, { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === n.getFullYear() ? undefined : 'numeric' }); } catch (e) { return d.toLocaleDateString(); }
+}
+function sameSender(a, b) { return a && b && a.sender === b.sender && String(a.senderId) === String(b.senderId); }
+function chatHdFill() {
+    const nm = $id('chatEmpName'), sub = $id('chatSub'), av = $id('chatAv'); if (!nm || !sub || !av) return;
+    if (_chatCtx) {
+        const g = _groups[_chatCtx.gid] || {};
+        nm.textContent = g.name || ''; sub.textContent = dt('cx_members_n', { n: Object.keys(g.members || {}).length });
+        av.className = 'chat-av grp'; av.innerHTML = '<i class="fas fa-users"></i>'; return;
+    }
+    if (isAdmin) {
+        const e = currentEmpData || {};
+        nm.textContent = e.name || ''; sub.textContent = dt('cx_role_emp');
+        av.className = 'chat-av';
+        if (e.img && (String(e.img).startsWith('http') || String(e.img).startsWith('data:'))) { av.innerHTML = '<img alt="">'; av.firstChild.src = e.img; }
+        else av.textContent = String(e.name || '?').trim().charAt(0).toUpperCase();
+        return;
+    }
+    nm.textContent = t('chat_with_admin'); sub.textContent = '';
+    av.className = 'chat-av grp'; av.innerHTML = '<i class="fas fa-headset"></i>';
+}
+function chatToBottom() { const d = $id('chatMessagesList'); if (d) d.scrollTo({ top: d.scrollHeight, behavior: 'smooth' }); }
+function chatScrollWatch() {
+    const d = $id('chatMessagesList'), b = $id('chatToBottom'); if (!d || !b) return;
+    b.classList.toggle('show', d.scrollHeight - d.scrollTop - d.clientHeight > 220);
+}
+function chatFitViewport() {
+    const m = $id('chatModal'), vv = window.visualViewport; if (!m) return;
+    if (vv && m.style.display === 'flex' && window.innerHeight - vv.height > 80) {
+        m.style.top = vv.offsetTop + 'px'; m.style.bottom = 'auto'; m.style.height = vv.height + 'px';
+        const d = $id('chatMessagesList'); if (d && !_chatQ) d.scrollTop = d.scrollHeight;
+    } else { m.style.top = ''; m.style.bottom = ''; m.style.height = ''; }
+}
+if (window.visualViewport) { window.visualViewport.addEventListener('resize', chatFitViewport); window.visualViewport.addEventListener('scroll', chatFitViewport); }
+document.addEventListener('DOMContentLoaded', () => { const d = $id('chatMessagesList'); if (d) d.addEventListener('scroll', chatScrollWatch, { passive: true }); });
+function chatBubble(m, cont) {
     if (m.type === 'call') return renderCallLogItem(m);
     const div = document.createElement('div');
     div.className = `chat-message ${m.sender === 'employee' ? 'emp' : 'admin'}`;
     div.dataset.mid = m.id || '';
+    if (cont) div.classList.add('cont');
     div.style.cssText = 'user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;';
     attachLongPress(div, () => showMessageMenu(m));
     attachSwipeReply(div, m);
@@ -8920,9 +9001,9 @@ function chatBubble(m) {
     const st = _chatCtx ? (groupReadAll(m) ? 'read' : 'sent') : (m.read ? 'read' : (m.delivered ? 'dv' : 'sent'));
     const tick = mine ? `<span class="rd${st !== 'sent' ? ' on' : ''}" title="${t(st === 'read' ? 'msg_read' : st === 'dv' ? 'msg_delivered' : 'msg_sent')}"><i class="fas ${st === 'read' ? 'fa-check-double' : 'fa-check'}"></i></span>` : '';
     const edt = m.edited ? `<span class="edtd">· ${t('msg_edited')}</span>` : '';
-    const gsn = (_chatCtx && m.sender === 'employee' && !mine) ? `<div class="gsn" style="color:${gColor(m.senderName)}">${puEsc(m.senderName || '')}</div>` : '';
+    const gsn = (_chatCtx && m.sender === 'employee' && !mine && !cont) ? `<div class="gsn" style="color:${gColor(m.senderName)}">${puEsc(m.senderName || '')}</div>` : '';
     const rq = m.replyTo ? `<div class="rq" data-rid="${puEsc(m.replyTo.id || '')}"><b>${puEsc(m.replyTo.name || '')}</b><span>${puEsc(m.replyTo.text || '')}</span></div>` : '';
-    div.innerHTML = `${gsn}${rq}${inner}<small><i class="fas fa-clock"></i> ${fmtMsgDate(m)}${edt}${tick}</small><i class="fas fa-reply swp-ico"></i>`;
+    div.innerHTML = `${gsn}${rq}${inner}<small>${fmtMsgTime(m)}${edt}${tick}</small><i class="fas fa-reply swp-ico"></i>`;
     const rqEl = div.querySelector('.rq'); if (rqEl) { rqEl.onclick = ev => { ev.stopPropagation(); chatScrollToMsg(rqEl.dataset.rid); }; rqEl.addEventListener('touchstart', ev => ev.stopPropagation(), { passive: true }); }
     const rxh = reactionChips(m);
     if (rxh) { div.insertAdjacentHTML('beforeend', rxh); div.classList.add('has-rx'); div.querySelectorAll('.rx-chip').forEach(c => { c.onclick = ev => { ev.stopPropagation(); toggleReaction(m, c.dataset.rx); }; c.addEventListener('touchstart', ev => ev.stopPropagation(), { passive: true }); }); }
@@ -8942,9 +9023,17 @@ function chatRender() {
         if (_chatHitI < 0 || _chatHitI >= _chatHits.length) _chatHitI = _chatHits.length - 1;
     }
     d.innerHTML = ms.length ? '' : `<p style="text-align:center; padding:30px; color:var(--text-secondary);">${t('no_messages')}</p>`;
-    ms.forEach(m => d.appendChild(chatBubble(m)));
+    let lastDay = '', prev = null;
+    ms.forEach(m => {
+        const day = m.timestamp ? new Date(m.timestamp).toDateString() : '';
+        if (day && day !== lastDay) { const dv = document.createElement('div'); dv.className = 'chat-day'; dv.textContent = chatDayLabel(m.timestamp); d.appendChild(dv); lastDay = day; prev = null; }
+        const cont = !!(prev && prev.type !== 'call' && m.type !== 'call' && sameSender(prev, m) && Math.abs((m.timestamp || 0) - (prev.timestamp || 0)) < 5 * 60000);
+        d.appendChild(chatBubble(m, cont));
+        prev = m;
+    });
     chatSearchUI();
     if (!_chatQ) d.scrollTop = d.scrollHeight;
+    chatScrollWatch();
 }
 function loadMessages() {
     // أوقف المستمع السابق حتى لا تتراكم المستمعات عند فتح المحادثة أكثر من مرة
@@ -9045,7 +9134,7 @@ function startGroupsListener() {
         refreshEmpChatBadge(); refreshChatHubBadge();
         if ($id('chatHubModal')) chatHubRender();
         if (_chatCtx && _groups[_chatCtx.gid]) {
-            const el = $id('chatEmpName'); if (el && el.innerText !== _groups[_chatCtx.gid].name) el.innerText = _groups[_chatCtx.gid].name || '';
+            chatHdFill();
         }
     });
 }
@@ -9217,6 +9306,7 @@ function openChatSettings() {
             ${csRow('fa-comments', '#7c3aed', dt('cx_hub_title'), isAdmin ? dt('cx_hub_sub_admin') : dt('cx_hub_sub'), 'csHub')}
             ${g && isAdmin ? csRow('fa-user-gear', '#16a34a', dt('cx_edit_group'), dt('cx_edit_group_sub'), 'csEdit') : ''}
             ${g && !isAdmin ? csRow('fa-user-group', '#16a34a', dt('cx_members'), '', 'csMembers') : ''}
+            ${isAdmin && _suspChatId == null ? csRow('fa-trash-can', '#ef4444', t('clear_chat_history'), '', 'csClear') : ''}
             <label class="cs-row" style="cursor:pointer;"><div class="cs-ic" style="background:#64748b22;color:#64748b;"><i class="fas fa-volume-high"></i></div><div class="ch-tx"><b>${dt('cx_sound')}</b></div><input type="checkbox" id="csSnd" ${snd ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--accent,#3b82f6);"></label>
         </div>
     </div>`;
@@ -9226,6 +9316,7 @@ function openChatSettings() {
     $id('csMedia').onclick = () => { o.remove(); openChatMedia('img'); };
     $id('csSearch').onclick = () => { o.remove(); const b = $id('chatSearchBar'); if (b && b.style.display !== 'flex') chatSearchToggle(); else $id('chatSearchInp').focus(); };
     $id('csHub').onclick = () => openChatHub();
+    if ($id('csClear')) $id('csClear').onclick = () => { o.remove(); clearChatHistory(); };
     if ($id('csEdit')) $id('csEdit').onclick = () => openGroupEditor(_chatCtx.gid);
     if ($id('csMembers')) $id('csMembers').onclick = () => { o.remove(); openGroupMembers(); };
     $id('csSnd').onchange = ev => { try { if (ev.target.checked) localStorage.removeItem('snd_off'); else localStorage.setItem('snd_off', '1'); } catch (e) {} };
@@ -9298,7 +9389,7 @@ window.openVideoViewer = function (url, name) {
 };
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261210-1200';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261210-1500';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
