@@ -155,7 +155,7 @@
         body.dark-mode .admin-input { background:var(--bg2) !important; color:var(--text) !important; border-color:var(--border) !important; }
         body.dark-mode .date-input { background:var(--bg2) !important; color:var(--text) !important; border-color:var(--border) !important; }
         body.dark-mode .attendance-record-card { background:var(--card2) !important; border-color:var(--border) !important; }
-        body.dark-mode .special-work-section { background:rgba(109,40,217,0.12) !important; border-color:rgba(139,92,246,0.3) !important; }
+        body.dark-mode .special-work-section:not(.sw3) { background:rgba(109,40,217,0.12) !important; border-color:rgba(139,92,246,0.3) !important; }
         .special-date-input {
             width:100%; border:1.5px solid rgba(124,58,237,0.3); border-radius:var(--r-xs);
             padding:9px 10px; font-family:inherit; font-size:0.82rem;
@@ -854,6 +854,47 @@
             margin-bottom:14px; font-size:0.9rem;
         }
 
+        /* ═══ SPECIAL WORK v3 (بلا إطار خارجي) ═══ */
+        .special-work-section.sw3 { background:none; border:none; box-shadow:none; padding:4px 0 0; margin:0; border-radius:0; }
+        .sw3-title { display:flex; align-items:center; gap:8px; font-weight:800; color:var(--purple); font-size:.9rem; margin-bottom:14px; }
+        .sw3-lbl { display:flex; align-items:center; gap:6px; font-size:.7rem; font-weight:800; color:var(--purple); margin-bottom:7px; }
+        .sw3-amt { display:flex; align-items:center; gap:8px; background:var(--purple-bg); border:1.5px solid rgba(124,58,237,.28); border-radius:18px; padding:6px 16px; }
+        .sw3-amt:focus-within { border-color:var(--purple); }
+        .sw3-amt input { flex:1; min-width:0; border:none !important; background:transparent !important; outline:none; font-family:inherit; font-size:1.8rem; font-weight:900; color:var(--text); padding:6px 0; }
+        .sw3-amt > span { font-size:.8rem; color:var(--purple); font-weight:800; }
+        .sw3-per { margin-top:7px; font-size:.72rem; color:var(--text-secondary); min-height:0; }
+        .sw3-per b { color:var(--success); font-size:.82rem; }
+        .sw3-range { display:flex; flex-direction:column; gap:0; }
+        .sw3-row { display:flex; gap:8px; }
+        .sw3-f { flex:1.25; }
+        .sw3-f.t { flex:1; }
+        .sw3-pt { background:var(--card2); border:1.5px solid var(--border); border-radius:16px; padding:8px; display:flex; flex-direction:column; gap:7px; min-width:0; }
+        .sw3-pth { display:flex; align-items:center; gap:7px; font-size:.7rem; font-weight:800; color:var(--text-secondary); }
+        .sw3-pth i { width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.55rem; color:#fff; flex:0 0 22px; }
+        .sw3-pth.s i { background:linear-gradient(135deg,#22c55e,#16a34a); }
+        .sw3-pth.e i { background:linear-gradient(135deg,#ef4444,#dc2626); }
+        .sw3-f { position:relative; display:flex; align-items:center; gap:6px; height:40px; padding:0 8px; background:var(--card); border:1.5px solid var(--border); border-radius:12px; cursor:pointer; margin:0; }
+        .sw3-f:focus-within { border-color:var(--purple); }
+        .sw3-f > i { color:var(--purple); font-size:.8rem; flex:0 0 auto; }
+        .sw3-f input { flex:1; min-width:0; width:100%; height:100%; border:none !important; background:transparent !important; outline:none; padding:0 !important; margin:0 !important; font-family:inherit; font-size:.8rem; font-weight:800; color:var(--text); -webkit-appearance:none; appearance:none; text-align:start; direction:ltr; }
+        .sw3-f input::-webkit-datetime-edit, .sw3-f input::-webkit-datetime-edit-fields-wrapper { padding:0; }
+        [dir="rtl"] .sw3-f input, html[lang="ar"] .sw3-f input { text-align:right; }
+        .sw3-f input::-webkit-calendar-picker-indicator { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+        .sw3-arrow { display:none; width:30px; height:30px; border-radius:50%; background:var(--purple); color:#fff; display:flex; align-items:center; justify-content:center; font-size:.7rem; box-shadow:0 4px 10px rgba(124,58,237,.35); }
+        [dir="ltr"] .sw3-arrow i, html[lang="en"] .sw3-arrow i, html[lang="fr"] .sw3-arrow i { transform:scaleX(-1); }
+        .sw3-dur { display:flex; align-items:center; gap:8px; margin:8px 14px; padding:9px 14px; border-radius:14px; background:var(--purple-bg); color:var(--purple); font-size:.78rem; font-weight:700; }
+        .sw3-dur i { font-size:.95rem; }
+        .sw3-dur span { flex:1; }
+        .sw3-dur b { font-size:.95rem; font-weight:900; }
+        .sw3-inp { width:100%; border:1.5px solid var(--border); background:var(--card2); color:var(--text); border-radius:14px; padding:10px 12px; font-family:inherit; font-size:.85rem; font-weight:600; }
+        .sw3-inp:focus { border-color:var(--purple); outline:none; }
+        .sw3-add { width:100%; display:flex; align-items:center; justify-content:center; gap:6px; margin-top:8px; padding:11px; border-radius:14px; border:1.5px dashed #a78bfa; background:transparent; color:var(--purple); font-family:inherit; font-weight:800; font-size:.82rem; cursor:pointer; }
+        body.dark-mode .sw3-amt { background:rgba(124,58,237,.18) !important; border-color:rgba(167,139,250,.35) !important; }
+        body.dark-mode .sw3-amt > span, body.dark-mode .sw3-dur { color:#c4b5fd !important; }
+        body.dark-mode .sw3-dur { background:rgba(124,58,237,.18) !important; }
+        body.dark-mode .sw3-pt, body.dark-mode .sw3-inp { background:var(--card2) !important; border-color:var(--border) !important; }
+        body.dark-mode .sw3-f { background:var(--card) !important; border-color:var(--border) !important; }
+
         .special-work-grid {
             display:grid; grid-template-columns:1fr 1fr;
             gap:10px; margin-bottom:12px;
@@ -1180,6 +1221,77 @@
         .feature-item i { font-size:1.6rem; color:var(--primary-light); margin-bottom:8px; display:block; }
         .feature-item h4 { font-size:0.8rem; font-weight:700; color:var(--text-mid); }
 
+        /* ═══ WELCOME v2 ═══ */
+        .wl2-hero { position:relative; overflow:hidden; text-align:center; color:#fff; padding:64px 20px 26px; border-radius:30px; background:linear-gradient(145deg,var(--primary),var(--primary-light),var(--accent)); box-shadow:var(--sh-lg); }
+        .wl2-hero::after { content:''; position:absolute; inset-inline-start:-60px; top:-60px; width:200px; height:200px; border-radius:50%; background:rgba(255,255,255,.06); }
+        .wl2-lang { position:absolute; top:16px; inset-inline-end:16px; z-index:2; display:flex; gap:3px; background:rgba(255,255,255,.14); border-radius:99px; padding:3px; }
+        .wl2-lang span { padding:5px 11px; border-radius:99px; font-size:.7rem; font-weight:800; color:rgba(255,255,255,.8); cursor:pointer; }
+        .wl2-lang span.on { background:#fff; color:var(--primary); }
+        .wl2-logo { position:relative; z-index:1; width:112px; height:112px; border-radius:30px; object-fit:cover; display:block; margin:0 auto 12px; box-shadow:0 12px 34px rgba(0,0,0,.45); }
+        .wl2-hero h1 { position:relative; z-index:1; font-size:1.6rem; font-weight:900; }
+        .wl2-hero p { position:relative; z-index:1; font-size:.8rem; opacity:.82; margin-top:4px; }
+        .wl2-greet { position:relative; z-index:1; margin-top:16px; font-size:.86rem; font-weight:700; opacity:.92; }
+        .wl2-body { padding:16px 2px 0; }
+        .wl2-big { width:100%; display:flex; align-items:center; gap:14px; text-align:start; font-family:inherit; cursor:pointer; background:var(--card); border:1px solid var(--border-light); border-radius:22px; padding:16px; box-shadow:var(--sh-md); margin-bottom:12px; color:var(--text); }
+        .wl2-big .ic { width:52px; height:52px; flex:0 0 52px; border-radius:17px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.3rem; background:linear-gradient(135deg,var(--primary-mid),var(--primary-light)); }
+        .wl2-big .tx { flex:1; min-width:0; }
+        .wl2-big b { display:block; font-size:1rem; font-weight:800; }
+        .wl2-big small { display:block; color:var(--text-secondary); font-size:.74rem; margin-top:3px; }
+        .wl2-big .ar { margin-inline-start:auto; color:var(--text-secondary); }
+        [dir="ltr"] .wl2-big .ar { transform:scaleX(-1); }
+        .wl2-small { width:100%; display:flex; align-items:center; justify-content:center; gap:10px; font-family:inherit; cursor:pointer; background:transparent; border:1.5px dashed var(--border); border-radius:16px; padding:12px 14px; color:var(--text-secondary); font-size:.82rem; font-weight:700; }
+        .wl2-feats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:18px; }
+        .wl2-feats > div { background:var(--card); border:1px solid var(--border-light); border-radius:20px; padding:14px; box-shadow:var(--sh-sm, 0 4px 14px rgba(15,31,78,.06)); }
+        .wl2-feats span { width:40px; height:40px; border-radius:13px; background:var(--bg2); color:var(--primary-light); display:flex; align-items:center; justify-content:center; margin-bottom:10px; font-size:1rem; }
+        .wl2-feats b { display:block; font-size:.84rem; color:var(--text); }
+        .wl2-feats small { display:block; font-size:.68rem; color:var(--text-secondary); margin-top:3px; }
+        .wl2-ver { text-align:center; color:var(--text-secondary); font-size:.66rem; margin-top:18px; }
+        body.dark-mode .wl2-big, body.dark-mode .wl2-feats > div { background:var(--card); border-color:var(--border); }
+        body.dark-mode .wl2-feats span { background:rgba(59,130,246,.18); color:#93c5fd; }
+
+        /* ═══ AUTH SCREEN ═══ */
+        #authScreen { position:fixed; inset:0; z-index:3000; background:var(--bg); overflow-y:auto; }
+        .au-wrap { max-width:480px; margin:0 auto; min-height:100%; display:flex; flex-direction:column; }
+        .au-hd { position:relative; text-align:center; color:#fff; padding:46px 16px 54px; background:linear-gradient(145deg,var(--primary),var(--primary-light),var(--accent)); }
+        .au-bk { position:absolute; top:16px; inset-inline-start:16px; width:38px; height:38px; border:none; border-radius:13px; background:rgba(255,255,255,.14); color:#fff; font-size:.95rem; cursor:pointer; }
+        [dir="ltr"] .au-bk i { transform:scaleX(-1); }
+        .au-logo { width:76px; height:76px; border-radius:22px; object-fit:cover; display:block; margin:0 auto 8px; box-shadow:0 10px 28px rgba(0,0,0,.4); }
+        .au-hd h2 { font-size:1.1rem; font-weight:900; }
+        .au-sheet { flex:1; margin-top:-28px; background:var(--bg); border-radius:30px 30px 0 0; padding:18px 16px 24px; position:relative; }
+        .au-seg { display:grid; grid-template-columns:1fr 1fr; background:var(--bg2); border-radius:16px; padding:4px; margin-bottom:12px; }
+        .au-seg div { display:flex; align-items:center; justify-content:center; gap:7px; padding:10px; border-radius:12px; font-size:.82rem; font-weight:800; color:var(--text-secondary); cursor:pointer; }
+        .au-seg div.on { background:var(--card); color:var(--primary-light); box-shadow:0 4px 12px rgba(15,31,78,.12); }
+        .au-desc { font-size:.74rem; color:var(--text-secondary); text-align:center; margin-bottom:14px; }
+        .au-fld { display:flex; align-items:center; gap:10px; background:var(--card); border:1.5px solid var(--border); border-radius:16px; padding:0 14px; height:56px; margin-bottom:6px; }
+        .au-fld:focus-within { border-color:var(--accent); box-shadow:0 0 0 4px rgba(59,130,246,.15); }
+        .au-fld > i { color:var(--primary-light); }
+        .au-fld input { flex:1; min-width:0; border:none; outline:none; background:transparent; font-family:inherit; font-size:1.05rem; font-weight:800; color:var(--text); letter-spacing:.5px; direction:ltr; text-align:start; user-select:text; -webkit-user-select:text; }
+        [dir="rtl"] .au-fld input { text-align:right; }
+        .au-fld small { font-size:.64rem; color:var(--success); font-weight:800; display:none; align-items:center; gap:4px; }
+        .au-dotsrow { position:relative; display:flex; justify-content:center; margin:20px 0 8px; min-height:26px; }
+        .au-dots { display:flex; gap:16px; align-items:center; direction:ltr; }
+        .au-dots i { width:18px; height:18px; border-radius:50%; border:2px solid #b8c3de; transition:.12s; }
+        .au-dots i.on { background:var(--primary-light); border-color:var(--primary-light); }
+        .au-dots span { font-size:1.4rem; font-weight:900; color:var(--primary-light); width:18px; text-align:center; line-height:18px; }
+        .au-dots.er i.on { background:var(--danger); border-color:var(--danger); }
+        .au-dots.er span { color:var(--danger); }
+        .au-dots.shake { animation:auShake .4s; }
+        @keyframes auShake { 20%,60% { transform:translateX(-8px); } 40%,80% { transform:translateX(8px); } }
+        .au-eye { position:absolute; inset-inline-end:6px; top:0; border:none; background:none; color:var(--text-secondary); font-size:1.05rem; padding:4px; cursor:pointer; }
+        .au-msg { min-height:22px; text-align:center; font-size:.74rem; font-weight:800; color:var(--danger); display:flex; align-items:center; justify-content:center; gap:6px; margin-bottom:8px; }
+        .au-pad { direction:ltr; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:0 8px; }
+        .au-k { height:62px; border-radius:16px; border:1px solid var(--border-light); background:var(--card); color:var(--text); font-family:inherit; font-size:1.4rem; font-weight:800; box-shadow:0 2px 6px rgba(15,31,78,.06); cursor:pointer; touch-action:manipulation; }
+        .au-k:active { background:var(--bg2); }
+        .au-k.f { background:transparent; border-color:transparent; box-shadow:none; color:var(--primary-light); font-size:1.4rem; }
+        .au-k.off { opacity:.35; }
+        .au-enter { display:block; width:calc(100% - 16px); margin:16px 8px 0; height:56px; border:none; border-radius:16px; background:linear-gradient(135deg,var(--primary-mid),var(--primary-light)); color:#fff; font-family:inherit; font-weight:900; font-size:.95rem; box-shadow:0 8px 20px rgba(35,72,170,.35); cursor:pointer; }
+        .au-enter:disabled { opacity:.45; box-shadow:none; }
+        body.dark-mode .au-dots i { border-color:#4a5a86; }
+        #bioAsk { position:fixed; inset-inline:0; bottom:0; z-index:3500; padding:14px; }
+        .bio-card { max-width:440px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:22px; padding:16px; box-shadow:0 -6px 30px rgba(15,31,78,.25); text-align:center; font-weight:700; font-size:.88rem; }
+        .bio-card > i { font-size:1.8rem; color:var(--primary-light); display:block; margin-bottom:8px; }
+        .bio-btns { display:flex; gap:8px; justify-content:center; margin-top:12px; }
+
         /* ═══ SECTION HEADERS ═══ */
         .section-header {
             display:flex; align-items:center; justify-content:space-between;
@@ -1351,23 +1463,27 @@
 
     <!-- ▌ WELCOME ▐ -->
     <div id="welcomePage">
-        <div class="welcome-card">
-            <div class="welcome-icon" style="background:none;box-shadow:none;padding:0;width:140px;height:140px;margin:0 auto;">
-    <img src="https://i.suar.me/6zzv5/m" alt="BC Electric" style="width:140px;height:140px;border-radius:28px;object-fit:cover;box-shadow:0 8px 32px rgba(0,0,0,0.35);">
-
-</div>
-            <h1 class="welcome-title" data-i18n="app_title">BC Electric</h1>
-            <p class="welcome-sub" data-i18n="app_subtitle">نظام إدارة الموظفين المتكامل</p>
-            <div class="features-grid">
-                <div class="feature-item"><i class="fas fa-fingerprint"></i><h4 data-i18n="feature1">تسجيل الحضور</h4></div>
-                <div class="feature-item"><i class="fas fa-clock"></i><h4 data-i18n="feature2">ساعات إضافية</h4></div>
-                <div class="feature-item"><i class="fas fa-wallet"></i><h4 data-i18n="feature3">المستحقات</h4></div>
-                <div class="feature-item"><i class="fas fa-comments"></i><h4 data-i18n="feature4">محادثة فورية</h4></div>
-            </div>
-            <button class="btn btn-primary btn-block" style="margin-bottom:12px;" onclick="showEmployeeLoginModal()">
-                <i class="fas fa-sign-in-alt"></i> <span data-i18n="employee_login">تسجيل دخول الموظف</span>
+        <div class="wl2-hero">
+            <div class="wl2-lang" id="wlLang"><span data-l="ar" onclick="applyLanguage('ar')">ع</span><span data-l="en" onclick="applyLanguage('en')">EN</span><span data-l="fr" onclick="applyLanguage('fr')">FR</span></div>
+            <img class="wl2-logo" src="https://i.suar.me/6zzv5/m" alt="BC Electric" onerror="window.logoFallback&&logoFallback(this)">
+            <h1 data-i18n="app_title">BC Electric</h1>
+            <p data-i18n="app_subtitle">نظام إدارة الموظفين</p>
+            <div class="wl2-greet" id="welcomeGreet"></div>
+        </div>
+        <div class="wl2-body">
+            <button type="button" class="wl2-big" onclick="showEmployeeLoginModal()">
+                <span class="ic"><i class="fas fa-user"></i></span>
+                <span class="tx"><b data-i18n="employee_login">تسجيل دخول الموظف</b><small data-dt="wl_emp_sub"></small></span>
+                <i class="fas fa-chevron-left ar"></i>
             </button>
-            <a href="#" onclick="showAdminLogin()" style="color:var(--primary-light); text-decoration:none; font-size:0.82rem; font-weight:700; display:block; padding:8px;" data-i18n="admin_login_link">دخول الإدارة</a>
+            <button type="button" class="wl2-small" onclick="showAdminLogin()"><i class="fas fa-user-shield"></i> <span data-i18n="admin_login_link">دخول الإدارة</span></button>
+            <div class="wl2-feats">
+                <div><span><i class="fas fa-fingerprint"></i></span><b data-i18n="feature1">تسجيل الحضور</b><small data-dt="wl_s1"></small></div>
+                <div><span><i class="fas fa-clock"></i></span><b data-i18n="feature2">ساعات إضافية</b><small data-dt="wl_s2"></small></div>
+                <div><span><i class="fas fa-wallet"></i></span><b data-i18n="feature3">المستحقات</b><small data-dt="wl_s3"></small></div>
+                <div><span><i class="fas fa-comments"></i></span><b data-i18n="feature4">محادثة فورية</b><small data-dt="wl_s4"></small></div>
+            </div>
+            <div class="wl2-ver" id="wlVer"></div>
         </div>
     </div>
 
@@ -1484,6 +1600,34 @@
 
     <!-- ═══════════════ MODALS ═══════════════ -->
 
+    <!-- ═══ شاشة الدخول الموحّدة ═══ -->
+    <div id="authScreen" style="display:none;">
+        <div class="au-wrap">
+            <div class="au-hd">
+                <button type="button" class="au-bk" onclick="authHide()" aria-label="back"><i class="fas fa-arrow-right"></i></button>
+                <img class="au-logo" src="https://i.suar.me/6zzv5/m" alt="BC Electric" onerror="window.logoFallback&&logoFallback(this)">
+                <h2 id="auTitle"></h2>
+            </div>
+            <div class="au-sheet">
+                <div class="au-seg" id="auSeg">
+                    <div data-m="supervisor" onclick="authMode('supervisor')"><i class="fas fa-user-tie"></i> <span data-i18n="role_supervisor">مشرف</span></div>
+                    <div data-m="director" onclick="authMode('director')"><i class="fas fa-crown"></i> <span data-i18n="role_director">مدير</span></div>
+                </div>
+                <div class="au-desc" id="auDesc"></div>
+                <label class="au-fld" id="auPhoneWrap"><i class="fas fa-mobile-alt"></i><input type="tel" id="auPhone" inputmode="tel" autocomplete="tel" oninput="authPhoneInput()"><small id="auSaved"><i class="fas fa-check"></i> <span data-dt="au_saved"></span></small></label>
+                <div class="au-dotsrow"><div class="au-dots" id="auDots"></div><button type="button" class="au-eye" id="auEye" onclick="authToggleEye()" aria-label="show"><i class="fas fa-eye"></i></button></div>
+                <div class="au-msg" id="auMsg"></div>
+                <div class="au-pad" id="auPad"></div>
+                <button type="button" class="au-enter" id="auEnter" onclick="authSubmit()" data-i18n="login_btn">دخول</button>
+            </div>
+        </div>
+    </div>
+    <div id="bioAsk" style="display:none;">
+        <div class="bio-card"><i class="fas fa-fingerprint"></i><div data-dt="au_bio_ask"></div>
+            <div class="bio-btns"><button type="button" class="btn btn-primary btn-sm" onclick="bioEnroll()" data-dt="au_bio_yes"></button><button type="button" class="btn btn-ghost btn-sm" onclick="bioAskHide()" data-dt="au_bio_no"></button></div>
+        </div>
+    </div>
+
     <!-- Employee Login -->
     <div id="employeeLoginModal" class="modal modal-center">
         <div class="modal-dialog" style="text-align:center;">
@@ -1534,6 +1678,9 @@
                 </button>
             </div>
             <p style="color:var(--text-secondary); margin-bottom:16px; font-size:0.82rem;" id="adminRoleDesc" data-i18n="supervisor_desc">المشرف: حفظ سجلات الحضور وإضافة موظفين جدد</p>
+            <div id="adminPhoneWrap" style="margin-bottom:12px;">
+                <input type="tel" id="adminPhone" class="input" inputmode="tel" autocomplete="tel" style="text-align:center; font-size:1.1rem; font-weight:700;" placeholder="">
+            </div>
             <input type="password" id="adminPin" class="input" style="text-align:center; letter-spacing:10px; font-size:1.8rem; font-family:monospace; margin-bottom:20px;" data-ph="admin_pin_placeholder" placeholder="••••••" maxlength="6">
             <div style="display:flex; gap:10px;">
                 <button class="btn btn-primary" style="flex:1;" onclick="adminLogin()" data-i18n="login_btn">دخول</button>
@@ -1711,6 +1858,10 @@
                 <h2 data-i18n="notifications">الإشعارات</h2>
                 <button class="close-btn" onclick="closeModal('notificationsModal')"><i class="fas fa-times"></i></button>
             </div>
+            <div class="md-tabs" id="notifTabs" style="margin-top:4px;">
+                <button type="button" class="md-tab on" data-t="all" onclick="setNotifTab('all')"><i class="fas fa-bell"></i> <span id="ntAllL"></span> <b id="ntAllN"></b></button>
+                <button type="button" class="md-tab" data-t="msg" onclick="setNotifTab('msg')"><i class="fas fa-comments"></i> <span id="ntMsgL"></span> <b id="ntMsgN"></b></button>
+            </div>
             <div id="notificationsList"></div>
             <button class="btn btn-outline btn-block btn-sm" style="margin-top:14px; color:var(--danger); border-color:var(--danger);" onclick="clearAllNotifications()">
                 <i class="fas fa-trash-alt"></i> <span data-i18n="clear_all_notifications">مسح جميع الإشعارات</span>
@@ -1775,14 +1926,19 @@
                 <h2 data-i18n="supervisor_accounts">حسابات المشرفين</h2>
                 <button class="close-btn" onclick="closeModal('supervisorMgmtModal')"><i class="fas fa-times"></i></button>
             </div>
-            <div id="supervisorPinSection" style="margin-bottom:16px; padding:16px; background:var(--bg2); border-radius:var(--r-lg); border:1.5px solid var(--border);">
-                <label style="font-size:0.72rem; font-weight:700; color:var(--text-mid); display:block; margin-bottom:8px; text-transform:uppercase;" data-i18n="supervisor_pin_label">رمز دخول المشرف</label>
+            <div id="supervisorPinSection" style="margin-bottom:14px; padding:14px; background:var(--bg2); border-radius:var(--r-lg); border:1.5px solid var(--border);">
+                <input type="hidden" id="supEditId" value="">
+                <div id="supFormTitle" style="font-size:.75rem;font-weight:800;color:var(--purple);margin-bottom:10px;"><i class="fas fa-user-plus"></i> <span></span></div>
+                <input type="text" id="supName" class="input" style="margin-bottom:8px;" maxlength="40">
+                <input type="tel" id="supPhone" class="input" inputmode="tel" style="margin-bottom:8px;" maxlength="20">
+                <input type="text" id="supCode" class="input" inputmode="numeric" style="letter-spacing:4px;font-family:monospace;margin-bottom:10px;" maxlength="6">
                 <div style="display:flex; gap:8px;">
-                    <input type="password" id="newSupervisorPin" class="input" style="text-align:center; letter-spacing:8px; font-size:1.4rem; font-family:monospace;" maxlength="6" placeholder="••••••">
-                    <button class="btn btn-purple" onclick="saveSupervisorPin()"><i class="fas fa-save"></i> <span data-i18n="save">حفظ</span></button>
+                    <button class="btn btn-purple" style="flex:1;" onclick="saveSupervisor()"><i class="fas fa-save"></i> <span data-i18n="save">حفظ</span></button>
+                    <button class="btn btn-outline" id="supCancelBtn" style="display:none;" onclick="resetSupForm()"><i class="fas fa-times"></i></button>
                 </div>
-                <p style="font-size:0.72rem; color:var(--text-secondary); margin-top:8px;" data-i18n="supervisor_pin_note">هذا الرمز يُستخدم لدخول حساب المشرف</p>
             </div>
+            <div id="supervisorsList" style="margin-bottom:14px;max-height:34vh;overflow-y:auto;"></div>
+            <button type="button" class="btn btn-outline btn-sm" style="width:100%;margin-bottom:12px;" onclick="logoutAllDevices()"><i class="fas fa-sign-out-alt"></i> <span data-dt="au_logout_all"></span></button>
             <div style="padding:14px; background:var(--info-bg); border-radius:var(--r); border:1.5px solid var(--info);">
                 <p style="font-size:0.8rem; color:var(--info);" data-i18n="supervisor_permissions_info"><i class="fas fa-info-circle"></i> المشرف: يحفظ سجلات الحضور ويضيف موظفين جدد فقط. المدير: صلاحيات كاملة.</p>
             </div>
@@ -4037,6 +4193,9 @@ Object.assign(DT, {
 "cx_today": ["اليوم", "Today", "Aujourd'hui"],
 "cx_yesterday": ["أمس", "Yesterday", "Hier"],
 "cx_role_emp": ["موظف", "Employee", "Employé"],
+"cx_msg_from": ["رسالة من", "Message from", "Message de"],
+"cx_notif_all": ["الإشعارات", "Notifications", "Notifications"],
+"cx_notif_msgs": ["الرسائل", "Messages", "Messages"],
 "cx_sound": ["أصوات المحادثة", "Chat sounds", "Sons du chat"]
 });
 Object.assign(DT, {
@@ -4310,13 +4469,14 @@ function applyLanguage(lang) {
     document.documentElement.dir = isRTL ? 'rtl' : 'ltr';
     document.body.setAttribute('lang', lang);
     document.body.dir = isRTL ? 'rtl' : 'ltr';
+    if (window.dtApply) { try { dtApply(); } catch (e) {} }
     if (currentEmpData && !isAdmin) { updateEmployeeProfile(); renderDirectHistory(); }
     if (isAdmin) renderUI();
 }
 function showLanguageSelector() { document.getElementById('languageModal').style.display = 'flex'; }
 function changeLanguage(lang) { applyLanguage(lang); closeModal('languageModal'); }
 
-function closeModal(id) { const el = document.getElementById(id); if (el) el.style.display = 'none'; }
+function closeModal(id) { const el = document.getElementById(id); if (el) el.style.display = 'none'; if (id === 'employeeLoginModal' || id === 'adminModal') { try { authHide(); } catch (e) {} } }
 function showLoadingOverlay(s) { document.getElementById('loadingOverlay').style.display = s ? 'flex' : 'none'; }
 
 // ═══════════════════════════════════════════════════════════════
@@ -6345,6 +6505,7 @@ function showAccountClosedModal(empId, ckey) {
 // UI STATE
 // ═══════════════════════════════════════════════════════════════
 function showWelcomeUI() {
+    if (window.dtApply) { try { dtApply(); } catch (e) {} }
     document.getElementById('welcomePage').style.display = 'block';
     document.getElementById('employeeProfilePage').style.display = 'none';
     document.getElementById('adminHeader').style.display = 'none';
@@ -6367,19 +6528,66 @@ function showAdminUI() {
     setTimeout(() => checkAndShowMonthlyAdminPopup(), 800);
 }
 
+window._sups = {};
+function supNorm(p) { return String(p || '').replace(/\D/g, '').slice(-9); }
+function resetSupForm() {
+    ['supEditId','supName','supPhone','supCode'].forEach(i => { const e = document.getElementById(i); if (e) e.value = ''; });
+    const ph = { supName: dt('sup_name'), supPhone: dt('sup_phone'), supCode: dt('sup_code') };
+    Object.keys(ph).forEach(i => { const e = document.getElementById(i); if (e) e.placeholder = ph[i]; });
+    const ft = document.querySelector('#supFormTitle span'); if (ft) ft.textContent = dt('sup_add');
+    const cb = document.getElementById('supCancelBtn'); if (cb) cb.style.display = 'none';
+}
 function openSupervisorMgmt() {
     if (!isDirector) { showToast(t('director_only'), 'warning'); return; }
-    const currentPin = localStorage.getItem('supervisorPin') || '1234';
-    document.getElementById('newSupervisorPin').value = '';
+    resetSupForm(); if (window.dtApply) dtApply();
     document.getElementById('supervisorMgmtModal').style.display = 'flex';
+    loadSupervisorsList();
 }
-
-function saveSupervisorPin() {
-    const pin = document.getElementById('newSupervisorPin')?.value;
-    if (!pin || pin.length < 4) { showToast(t('enter_data'), 'warning'); return; }
-    database.ref('settings/supervisorPin').set(pin);
-    showToast(t('alert_profile_updated'), 'success');
-    closeModal('supervisorMgmtModal');
+function loadSupervisorsList() {
+    const box = document.getElementById('supervisorsList'); if (!box) return;
+    database.ref('supervisors').once('value', snap => {
+        window._sups = snap.val() || {};
+        const list = Object.values(window._sups).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        if (!list.length) { box.innerHTML = '<div style="padding:14px;text-align:center;font-size:.78rem;color:var(--text-secondary);"><i class="fas fa-user-slash"></i> ' + dt('sup_none') + '</div>'; return; }
+        box.innerHTML = list.map(u => `
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card2);border:1.5px solid var(--border);margin-bottom:6px;">
+                <div style="width:38px;height:38px;border-radius:50%;background:var(--purple-bg);color:var(--purple);display:flex;align-items:center;justify-content:center;flex:0 0 38px;"><i class="fas fa-user-tie"></i></div>
+                <div style="flex:1;min-width:0;">
+                    <strong style="display:block;font-size:.85rem;">${puEsc(u.name)}</strong>
+                    <small style="color:var(--text-secondary);font-size:.72rem;direction:ltr;unicode-bidi:plaintext;"><i class="fas fa-phone" style="font-size:.6rem;"></i> ${puEsc(u.phone)} &nbsp; <i class="fas fa-key" style="font-size:.6rem;"></i> ${puEsc(u.pin)}</small>
+                </div>
+                <button class="btn btn-ghost btn-sm" onclick="editSupervisor('${u.id}')" aria-label="edit"><i class="fas fa-pen"></i></button>
+                <button class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="deleteSupervisor('${u.id}')" aria-label="delete"><i class="fas fa-trash"></i></button>
+            </div>`).join('');
+    });
+}
+function editSupervisor(id) {
+    const u = window._sups[id]; if (!u) return;
+    document.getElementById('supEditId').value = id;
+    document.getElementById('supName').value = u.name || '';
+    document.getElementById('supPhone').value = u.phone || '';
+    document.getElementById('supCode').value = u.pin || '';
+    document.querySelector('#supFormTitle span').textContent = dt('sup_edit');
+    document.getElementById('supCancelBtn').style.display = '';
+}
+function saveSupervisor() {
+    if (!isDirector) return;
+    const g = i => (document.getElementById(i)?.value || '').trim();
+    const name = g('supName'), phone = g('supPhone'), pin = g('supCode'), eid = g('supEditId');
+    if (!name || supNorm(phone).length < 8 || pin.length < 4) { showToast(dt('sup_invalid'), 'warning'); return; }
+    const dup = Object.values(window._sups || {}).find(u => supNorm(u.phone) === supNorm(phone) && u.id !== eid);
+    if (dup) { showToast(dt('sup_dup'), 'warning'); return; }
+    const id = eid || ('sup_' + Date.now().toString(36));
+    const rec = { id, name, phone, pin, createdAt: (window._sups[id] && window._sups[id].createdAt) || Date.now() };
+    database.ref('supervisors/' + id).set(rec).then(() => {
+        showToast(t('alert_profile_updated'), 'success');
+        resetSupForm(); loadSupervisorsList();
+    }).catch(() => showToast(t('error') || 'Error', 'danger'));
+}
+function deleteSupervisor(id) {
+    const u = window._sups[id]; if (!u) return;
+    if (!confirm(dt('sup_confirm_del').replace('{n}', u.name))) return;
+    database.ref('supervisors/' + id).remove().then(() => { resetSupForm(); loadSupervisorsList(); });
 }
 function showEmployeeUI() {
     document.getElementById('welcomePage').style.display = 'none';
@@ -7122,39 +7330,44 @@ function renderUI() {
 
                     <!-- عمل استثنائي -->
                     <div id="specDiv-${emp.id}" style="display:none; margin-bottom:10px;">
-                        <div class="special-work-section">
-                            <div class="section-title"><i class="fas fa-star"></i> ${t('special_work_details')}</div>
-                            <div class="special-work-grid">
-                                <div class="special-work-field" style="grid-column:1/-1;">
-                                    <label><i class="fas fa-coins" style="font-size:0.7rem;color:var(--purple);"></i> ${t('special_daily_rate')}</label>
-                                    <input type="number" id="specRate-${emp.id}" class="special-date-input" placeholder="${t('special_daily_rate')}" step="100">
+                        <div class="special-work-section sw3">
+                            <div class="sw3-lbl"><i class="fas fa-coins"></i> ${dt('sw3_pay')}</div>
+                            <div class="sw3-amt">
+                                <input type="number" inputmode="decimal" id="specRate-${emp.id}" placeholder="0" step="100" oninput="spUpd(${emp.id})">
+                                <span>${t('amount')}</span>
+                            </div>
+                            <div class="sw3-per" id="spPer-${emp.id}"></div>
+
+                            <div class="sw3-lbl" style="margin-top:16px;"><i class="fas fa-business-time"></i> ${dt('sw3_time')}</div>
+                            <div class="sw3-range">
+                                <div class="sw3-pt">
+                                    <div class="sw3-pth s"><i class="fas fa-play"></i><span>${t('special_work_time')}</span></div>
+                                    <div class="sw3-row">
+                                        <label class="sw3-f"><i class="fas fa-calendar-day"></i><input type="date" id="specStartDate-${emp.id}" oninput="spUpd(${emp.id})"></label>
+                                        <label class="sw3-f t"><i class="fas fa-clock"></i><input type="time" id="specStart-${emp.id}" oninput="spUpd(${emp.id})"></label>
+                                    </div>
                                 </div>
-                                <div class="special-work-field">
-                                    <label><i class="fas fa-play-circle" style="font-size:0.7rem;color:var(--purple);"></i> ${t('special_work_time')}</label>
-                                    <input type="date" id="specStartDate-${emp.id}" class="special-date-input" placeholder="${t('select_date')}" style="margin-bottom:4px;">
-                                    <input type="time" id="specStart-${emp.id}" class="special-date-input">
-                                </div>
-                                <div class="special-work-field">
-                                    <label><i class="fas fa-stop-circle" style="font-size:0.7rem;color:var(--purple);"></i> ${t('special_work_end_time')}</label>
-                                    <input type="date" id="specEndDate-${emp.id}" class="special-date-input" placeholder="${t('select_date')}" style="margin-bottom:4px;">
-                                    <input type="time" id="specEnd-${emp.id}" class="special-date-input">
+                                <div class="sw3-dur" id="spDurBox-${emp.id}"><i class="fas fa-hourglass-half"></i><span>${dt('sw3_dur')}</span><b id="spDur-${emp.id}">—</b></div>
+                                <div class="sw3-pt">
+                                    <div class="sw3-pth e"><i class="fas fa-flag-checkered"></i><span>${t('special_work_end_time')}</span></div>
+                                    <div class="sw3-row">
+                                        <label class="sw3-f"><i class="fas fa-calendar-day"></i><input type="date" id="specEndDate-${emp.id}" oninput="spUpd(${emp.id})"></label>
+                                        <label class="sw3-f t"><i class="fas fa-clock"></i><input type="time" id="specEnd-${emp.id}" oninput="spUpd(${emp.id})"></label>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="special-work-field" style="margin-top:8px;">
-                                <label>${t('special_work_type')}</label>
-                                <input type="text" id="specType-${emp.id}" maxlength="60" placeholder="${t('special_work_type_ph')}">
-                            </div>
-                            <div class="special-work-field" style="margin-top:8px;">
-                                <label>${t('special_work_notes')}</label>
-                                <textarea id="specNotes-${emp.id}" style="width:100%;border:1.5px solid var(--border);border-radius:var(--r-xs);padding:8px 10px;font-family:inherit;font-size:0.8rem;resize:vertical;min-height:60px;" placeholder="${t('special_work_notes_ph')}"></textarea>
-                            </div>
+
+                            <div class="sw3-lbl" style="margin-top:16px;"><i class="fas fa-tools"></i> ${t('special_work_type')}</div>
+                            <input type="text" class="sw3-inp" id="specType-${emp.id}" maxlength="60" placeholder="${t('special_work_type_ph')}">
+
+                            <div class="sw3-lbl" style="margin-top:16px;"><i class="fas fa-sticky-note"></i> ${t('special_work_notes')}</div>
+                            <textarea class="sw3-inp" id="specNotes-${emp.id}" style="resize:vertical;min-height:60px;" placeholder="${t('special_work_notes_ph')}"></textarea>
+
                             <!-- مشاركون مختارون -->
-                            <div id="selectedParticipants-${emp.id}" style="margin-top:10px;"></div>
-                            <!-- زر إضافة المشاركين -->
-                            <button type="button" class="btn btn-outline btn-sm" style="width:100%;margin-top:8px;border-color:var(--purple);color:var(--purple);" onclick="openParticipantsSelector(${emp.id})">
+                            <div id="selectedParticipants-${emp.id}" style="margin-top:14px;"></div>
+                            <button type="button" class="sw3-add" onclick="openParticipantsSelector(${emp.id})">
                                 <i class="fas fa-user-plus"></i> ${t('add_participants')||'Add Participants'}
                             </button>
-                            <!-- Share distribution — shows only if participants added -->
                             <div id="shareDistSection-${emp.id}" style="display:none;margin-top:10px;">
                                 <div id="sharesSummary-${emp.id}" style="padding:8px 10px;background:var(--purple-bg);border-radius:var(--r-sm);border:1px solid #c4b5fd;line-height:1.8;margin-bottom:8px;"></div>
                                 <button type="button" class="btn btn-purple btn-sm" style="width:100%;" onclick="openShareDistributionPanel(${emp.id})">
@@ -7726,6 +7939,7 @@ function showFullScreenAnalytics() {
 // ═══════════════════════════════════════════════════════════════
 // NOTIFICATIONS
 // ═══════════════════════════════════════════════════════════════
+function isMsgNotif(n) { return n && (n.type === 'new_message' || n.type === 'group_message'); }
 function updateNotificationBadge() {
     const nb = document.getElementById(isAdmin ? 'notificationBadge' : 'empNotificationBadge');
     if (!nb) return;
@@ -7733,21 +7947,23 @@ function updateNotificationBadge() {
     if (isAdmin) {
         employees.forEach(e => {
             if (e.requests) count += Object.values(e.requests).filter(r => !r.status || r.status === 'pending').length;
-            if (e.messages) count += Object.values(e.messages).filter(m => m.sender === 'employee' && !m.read).length;
         });
     } else if (currentEmpData) {
-        if (currentEmpData.messages) count += Object.values(currentEmpData.messages).filter(m => m.sender === 'admin' && !m.read).length;
         if (currentEmpData.requests) count += Object.values(currentEmpData.requests).filter(r => r.status && r.status !== 'pending' && !r.notified).length;
     }
     database.ref('notifications').once('value', snap => {
         const ns = snap.val() ? Object.values(snap.val()) : [];
-        count += ns.filter(n => (isAdmin ? n.forAdmin : n.forEmployee && n.employeeId === currentEmpId) && !n.read).length;
+        count += ns.filter(n => !isMsgNotif(n) && (isAdmin ? n.forAdmin : n.forEmployee && n.employeeId === currentEmpId) && !n.read).length;
+        try { refreshChatHubBadge(); } catch (e) {}
         if (count > 0) { nb.innerText = count; nb.style.display = 'flex'; }
         else nb.style.display = 'none';
     });
 }
 
-function openNotifications() {
+let _notifTab = 'all';
+function setNotifTab(t) { _notifTab = t; renderNotifications(); }
+function openNotifications(tab) {
+    _notifTab = tab === 'msg' ? 'msg' : 'all';
     document.getElementById('notificationsModal').style.display = 'flex';
     renderNotifications();
 }
@@ -7757,9 +7973,17 @@ function renderNotifications() {
     if (!list) return;
     database.ref('notifications').orderByChild('timestamp').limitToLast(300).once('value', snap => {
         const allNotifs = snap.val() ? Object.entries(snap.val()).reverse() : [];
-        const filtered = allNotifs.filter(([k, n]) =>
-            isAdmin ? n.forAdmin : (n.forEmployee && n.employeeId === currentEmpId)
-        );
+        const mine = allNotifs.filter(([k, n]) => {
+            if (n.type === 'group_message') return isAdmin ? n.forAdmin : Object.values(n.forEmployees || {}).map(String).includes(String(currentEmpId));
+            return isAdmin ? n.forAdmin : (n.forEmployee && n.employeeId === currentEmpId);
+        });
+        // إشعارات الرسائل في تبويب مستقل؛ وعدّادها يظهر على أيقونة الرسائل
+        const unreadOf = arr => arr.filter(([k, n]) => !n.read).length;
+        const msgs = mine.filter(([k, n]) => isMsgNotif(n)), others = mine.filter(([k, n]) => !isMsgNotif(n));
+        const L1 = document.getElementById('ntAllL'), L2 = document.getElementById('ntMsgL'), N1 = document.getElementById('ntAllN'), N2 = document.getElementById('ntMsgN');
+        if (L1) { L1.textContent = dt('cx_notif_all'); L2.textContent = dt('cx_notif_msgs'); const u1 = unreadOf(others), u2 = unreadOf(msgs); N1.textContent = u1 ? `(${u1})` : ''; N2.textContent = u2 ? `(${u2})` : ''; }
+        document.querySelectorAll('#notifTabs .md-tab').forEach(b => b.classList.toggle('on', b.dataset.t === _notifTab));
+        const filtered = _notifTab === 'msg' ? msgs : others;
         if (filtered.length === 0) {
             list.innerHTML = `<div style="text-align:center;padding:40px 20px;color:var(--text-secondary);">
                 <i class="fas fa-bell-slash" style="font-size:2rem;opacity:0.3;display:block;margin-bottom:12px;"></i>
@@ -7813,6 +8037,9 @@ function handleNotifClick(n) {
     setTimeout(() => {
         closeModal('notificationsModal');
         switch(n.type) {
+            case 'group_message':
+                if (n.groupId && _groups[n.groupId]) openGroupChat(n.groupId);
+                break;
             case 'new_message':
                 // افتح نافذة المحادثة مع الموظف المعني
                 if (isAdmin && n.employeeId) {
@@ -7873,16 +8100,22 @@ function handleNotifClick(n) {
     }, 300);
 }
 
+// اسم الموظف مع تخصصه (بدل كلمة «موظف» العامة)
+function notifEmpLabel(n) {
+    let nm = n.employeeName || '', role = '';
+    try { const e = (employees || []).find(x => String(x.id) === String(n.employeeId)); if (e) { nm = nm || e.name || ''; role = e.role || ''; } } catch (e) {}
+    return nm ? (role ? `${nm} · ${role}` : nm) : (role || t('employee') || '');
+}
 function getNotifMessage(n) {
     switch(n.type) {
         case 'attendance_recorded':
-            return `${t('notif_attendance_recorded')||'Attendance recorded for'} ${n.employeeName||''} ${t('on_date')||'on'} ${n.date||''}`;
+            return `${t('notif_attendance_recorded')||'Attendance recorded for'} ${notifEmpLabel(n)} ${t('on_date')||'on'} ${n.date||''}`;
         case 'attendance_edited':
-            return `${t('notif_attendance_edited')||'Attendance record edited for'} ${n.employeeName||''} ${t('on_date')||'on'} ${n.date||''}`;
+            return `${t('notif_attendance_edited')||'Attendance record edited for'} ${notifEmpLabel(n)} ${t('on_date')||'on'} ${n.date||''}`;
         case 'attendance_deleted':
-            return `${t('notif_attendance_deleted')||'Attendance record deleted for'} ${n.employeeName||''} ${t('on_date')||'on'} ${n.date||''}`;
+            return `${t('notif_attendance_deleted')||'Attendance record deleted for'} ${notifEmpLabel(n)} ${t('on_date')||'on'} ${n.date||''}`;
         case 'payment_recorded':
-            return `${t('notif_payment_recorded')||'Payment of'} ${n.amount||0} ${t('amount')} ${t('notif_payment_for')||'recorded for'} ${n.employeeName||''}`;
+            return `${t('notif_payment_recorded')||'Payment of'} ${n.amount||0} ${t('amount')} ${t('notif_payment_for')||'recorded for'} ${notifEmpLabel(n)}`;
         case 'payment_edited':
             return `${t('notif_payment_edited')||'Payment of'} ${n.amount||0} ${t('amount')} ${t('notif_payment_was_edited')||'was edited'}`;
         case 'payment_deleted':
@@ -7892,19 +8125,21 @@ function getNotifMessage(n) {
         case 'service_resumed':
             return t('svc_resumed_msg');
         case 'susp_msg_new':
-            return `${sp('n_msg_new')} ${n.employeeName||''}: ${n.message||''}`;
+            return `${sp('n_msg_new')} ${notifEmpLabel(n)}: ${n.message||''}`;
         case 'susp_act_new':
-            return `${sp('n_act_new')} ${n.employeeName||''}${n.message?': '+n.message:''}`;
+            return `${sp('n_act_new')} ${notifEmpLabel(n)}${n.message?': '+n.message:''}`;
         case 'susp_msg_accepted': return sp('n_msg_acc');
         case 'susp_msg_rejected': return sp('n_msg_rej');
         case 'susp_act_rejected': return sp('n_act_rej');
         case 'new_message':
-            if (n.fileKind === 'image') return (n.sender==='admin' ? t('notif_message_from_admin') : t('notif_message_from_employee')) + ': 📷 ' + t('photo');
-            return n.sender==='admin' ? `${t('notif_message_from_admin')||'Message from Admin'}: ${n.message||''}` : `${t('notif_message_from_employee')||'Message from Employee'}: ${n.message||''}`;
+        {
+            const _who = n.sender === 'admin' ? t('notif_message_from_admin') : (isAdmin ? `${dt('cx_msg_from')} ${notifEmpLabel(n)}` : t('notif_message_from_employee'));
+            return n.fileKind === 'image' ? `${_who}: 📷 ${t('photo')}` : `${_who}: ${n.message || ''}`;
+        }
         case 'group_message':
-            return `${n.senderName || ''}: ${n.fileKind === 'image' ? '📷 ' + t('photo') : (n.message || '')}`;
+            return `${n.groupName ? '[' + n.groupName + '] ' : ''}${n.senderName || ''}: ${n.fileKind === 'image' ? '📷 ' + t('photo') : (n.message || '')}`;
         case 'new_request':
-            return `${t('notif_new_request')||'New request from'} ${n.employeeName||''}: ${n.requestType||''}`;
+            return `${t('notif_new_request')||'New request from'} ${notifEmpLabel(n)}: ${n.requestType||''}`;
         case 'request_response':
             return n.status==='approved' ? `✓ ${t('notif_request_approved')||'Your request has been approved'}` : `✗ ${t('notif_request_rejected')||'Your request was rejected'}${n.rejectReason?': '+n.rejectReason:''}`;
         case 'special_work_added':
@@ -7932,10 +8167,11 @@ window.markNotifRead = function(key, el) {
 
 function clearAllNotifications() {
     showAppDialog({icon:'<i class="fas fa-bell-slash" style="color:white;"></i>',iconBg:'linear-gradient(135deg,#b45309,var(--warning))',title:t('confirm_title'),msg:t('alert_clear_notifications_confirm'),confirmClass:'btn-warning',onConfirm:()=>{
-    if (isAdmin) database.ref('notifications').once('value', snap0 => { const ns0 = snap0.val() || {}; Object.keys(ns0).forEach(k => { if (ns0[k].forAdmin) database.ref(`notifications/${k}`).remove(); }); });
+    const _wantMsg = _notifTab === 'msg';
+    if (isAdmin) database.ref('notifications').once('value', snap0 => { const ns0 = snap0.val() || {}; Object.keys(ns0).forEach(k => { if (ns0[k].forAdmin && isMsgNotif(ns0[k]) === _wantMsg) database.ref(`notifications/${k}`).remove(); }); });
     else database.ref('notifications').once('value', snap => {
         const ns = snap.val() || {};
-        Object.keys(ns).forEach(k => { if (ns[k].employeeId === currentEmpId && ns[k].forEmployee) database.ref(`notifications/${k}`).remove(); });
+        Object.keys(ns).forEach(k => { const x = ns[k]; const mineN = x.type === 'group_message' ? Object.values(x.forEmployees || {}).map(String).includes(String(currentEmpId)) : (x.employeeId === currentEmpId && x.forEmployee); if (mineN && isMsgNotif(x) === _wantMsg) database.ref(`notifications/${k}`).remove(); });
     });
     showToast(t('alert_notifications_cleared'), 'warning');
     closeModal('notificationsModal');
@@ -7946,7 +8182,7 @@ function clearAllNotifications() {
 // ═══════════════════════════════════════════════════════════════
 // AUTH
 // ═══════════════════════════════════════════════════════════════
-function showEmployeeLoginModal() { document.getElementById('employeeLoginModal').style.display = 'flex'; }
+function showEmployeeLoginModal() { authShow('employee'); }
 function employeeLogin() {
     const p = document.getElementById('loginPhone')?.value.trim() || '';
     const pin = document.getElementById('loginPin')?.value || '';
@@ -7958,7 +8194,7 @@ function employeeLogin() {
     if (localEmp) {
         currentEmpId = localEmp.id; currentEmpData = localEmp;
         localStorage.setItem('employeeId', currentEmpId);
-        closeModal('employeeLoginModal');
+        authOk(); closeModal('employeeLoginModal');
         showLoadingOverlay(true);
         setTimeout(() => { showEmployeeUI(); showLoadingOverlay(false); getFCMToken(); }, 300);
         return;
@@ -7983,16 +8219,16 @@ function employeeLogin() {
             if (!employees.find(e => e.id === emp.id)) employees.push(emp);
             currentEmpId = emp.id; currentEmpData = emp;
             localStorage.setItem('employeeId', currentEmpId);
-            closeModal('employeeLoginModal');
+            authOk(); closeModal('employeeLoginModal');
             showLoadingOverlay(true);
             setTimeout(() => { showEmployeeUI(); showLoadingOverlay(false); getFCMToken(); }, 300);
         } else {
-            showToast(t('alert_wrong_pin'), 'danger');
+            authFailed(t('alert_wrong_pin'));
         }
     }, err => {
         if (loginBtn) { loginBtn.disabled = false; loginBtn.innerHTML = t('login_btn') || 'دخول'; }
         showLoadingOverlay(false);
-        showToast(t('alert_wrong_pin'), 'danger');
+        authFailed(t('alert_wrong_pin'));
     });
 }
 let currentAdminRole = 'supervisor'; // 'supervisor' | 'director'
@@ -8001,8 +8237,7 @@ let isDirector = false;   // مدير كامل الصلاحيات
 
 function showAdminLogin() {
     currentAdminRole = 'supervisor';
-    switchAdminRole('supervisor');
-    document.getElementById('adminModal').style.display = 'flex';
+    authShow('supervisor');
 }
 
 function switchAdminRole(role) {
@@ -8021,34 +8256,44 @@ function switchAdminRole(role) {
         desc.innerText = role === 'supervisor' ? t('supervisor_desc') : t('director_desc');
     }
     document.getElementById('adminPin').value = '';
+    const pw = document.getElementById('adminPhoneWrap'), pi = document.getElementById('adminPhone');
+    if (pw) pw.style.display = role === 'supervisor' ? 'block' : 'none';
+    if (pi) { pi.value = ''; pi.placeholder = dt('sup_phone'); }
+    const pn = document.getElementById('adminPin');
+    if (pn) pn.placeholder = role === 'supervisor' ? dt('sup_pin_ph') : (t('admin_pin_placeholder') || '••••••');
 }
 
 function adminLogin() {
-    const pin = document.getElementById('adminPin')?.value || '';
+    const pin = (document.getElementById('adminPin')?.value || '').trim();
     if (currentAdminRole === 'supervisor') {
-        database.ref('settings/supervisorPin').once('value',
-            snap => finishAdminLogin(pin, String(snap.val() || '1234')),
-            () => finishAdminLogin(pin, '1234'));
-    } else finishAdminLogin(pin, '1234');
+        const phone = supNorm(document.getElementById('adminPhone')?.value || '');
+        if (phone.length < 8 || !pin) { authFailed(dt('sup_login_err')); return; }
+        database.ref('supervisors').once('value', snap => {
+            const me = Object.values(snap.val() || {}).find(u => supNorm(u.phone) === phone && String(u.pin) === pin);
+            if (!me) { authFailed(dt('sup_login_err')); return; }
+            isAdmin = true; isSupervisor = true; isDirector = false;
+            localStorage.setItem('isAdmin', 'true');
+            localStorage.setItem('adminRole', 'supervisor');
+            localStorage.setItem('supId', me.id);
+            localStorage.setItem('supName', me.name || ''); adminSessionStamp(); authOk();
+            showAdminUI(); closeModal('adminModal');
+            showToast(t('welcome_supervisor') + ' ' + (me.name || ''), 'success');
+            setTimeout(() => { try { getFCMToken(); } catch (e) {} }, 800);
+        }, () => authFailed(dt('sup_login_err')));
+    } else finishAdminLogin(pin);
 }
-function finishAdminLogin(pin, SUPERVISOR_PIN) {
+function finishAdminLogin(pin) {
     const DIRECTOR_PIN = String.fromCharCode(49,55,48,55,48,55);
     if (currentAdminRole === 'director' && pin === DIRECTOR_PIN) {
         isAdmin = true; isDirector = true; isSupervisor = false;
         localStorage.setItem('isAdmin', 'true');
         localStorage.setItem('adminRole', 'director');
+        localStorage.removeItem('supId'); localStorage.removeItem('supName'); adminSessionStamp(); authOk();
         showAdminUI(); closeModal('adminModal');
         showToast(t('welcome_director'), 'success');
         setTimeout(() => { try { getFCMToken(); } catch (e) {} }, 800);
-    } else if (currentAdminRole === 'supervisor' && pin === SUPERVISOR_PIN) {
-        isAdmin = true; isSupervisor = true; isDirector = false;
-        localStorage.setItem('isAdmin', 'true');
-        localStorage.setItem('adminRole', 'supervisor');
-        showAdminUI(); closeModal('adminModal');
-        showToast(t('welcome_supervisor'), 'success');
-        setTimeout(() => { try { getFCMToken(); } catch (e) {} }, 800);
     } else {
-        showToast(t('alert_wrong_pin'), 'danger');
+        authFailed(t('alert_wrong_pin'));
     }
 }
 // إزالة توكن إشعارات هذا الجهاز من القاعدة عند الخروج (لكل خانة تحمل نفس التوكن: مدير أو موظف)
@@ -8064,7 +8309,7 @@ function removeDeviceToken() {
         window._fcmToken = null;
     } catch (e) {}
 }
-function logout() { try { removeDeviceToken(); } catch (e) {} try { stopPresence(); } catch (e) {} try { localStorage.removeItem('emp_cache_v1'); } catch (e) {} try { database.ref('calls').off(); } catch (e) {} try { stopEmpPopupListener(); } catch (e) {} window._topThreeShown = false; window._callListenerOn = false; isAdmin = false; isDirector = false; isSupervisor = false; localStorage.removeItem('isAdmin'); localStorage.removeItem('adminRole'); localStorage.removeItem('employeeId'); currentEmpId = null; currentEmpData = null; showWelcomeUI(); }
+function logout() { try { removeDeviceToken(); } catch (e) {} try { stopPresence(); } catch (e) {} try { localStorage.removeItem('emp_cache_v1'); } catch (e) {} try { database.ref('calls').off(); } catch (e) {} try { stopEmpPopupListener(); } catch (e) {} window._topThreeShown = false; window._callListenerOn = false; isAdmin = false; isDirector = false; isSupervisor = false; localStorage.removeItem('isAdmin'); localStorage.removeItem('adminRole'); localStorage.removeItem('supId'); localStorage.removeItem('supName'); localStorage.removeItem('employeeId'); currentEmpId = null; currentEmpData = null; showWelcomeUI(); }
 function showPinModal(cb) { pendingAuthCallback = cb; document.getElementById('pinModal').style.display = 'flex'; }
 function closePinModal() { document.getElementById('pinModal').style.display = 'none'; }
 document.getElementById('pinConfirmBtn').onclick = () => { if (pendingAuthCallback) pendingAuthCallback(document.getElementById('pinInput').value); closePinModal(); };
@@ -8945,7 +9190,7 @@ function chatHdFill() {
     }
     if (isAdmin) {
         const e = currentEmpData || {};
-        nm.textContent = e.name || ''; sub.textContent = dt('cx_role_emp');
+        nm.textContent = e.name || ''; sub.textContent = e.role || '';   // التخصص (المسمى الوظيفي) بدل كلمة «موظف» العامة
         av.className = 'chat-av';
         if (e.img && (String(e.img).startsWith('http') || String(e.img).startsWith('data:'))) { av.innerHTML = '<img alt="">'; av.firstChild.src = e.img; }
         else av.textContent = String(e.name || '?').trim().charAt(0).toUpperCase();
@@ -9247,7 +9492,7 @@ function openGroupEditor(gid) {
     o.onclick = e => { if (e.target === o) o.remove(); };
     document.body.appendChild(o);
     $id('geName').value = g ? (g.name || '') : '';
-    $id('geList').innerHTML = list.map(e => `<label class="ch-row" style="cursor:pointer;">${chAvatar(e)}<div class="ch-tx"><b>${puEsc(e.name || '')}</b></div><input type="checkbox" class="ge-ck" value="${puEsc(e.id)}" data-nm="${puEsc(e.name || '')}" ${cur[String(e.id)] != null ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--accent,#3b82f6);"></label>`).join('');
+    $id('geList').innerHTML = list.map(e => `<label class="ch-row" style="cursor:pointer;">${chAvatar(e)}<div class="ch-tx"><b>${puEsc(e.name || '')}</b>${e.role ? `<span>${puEsc(e.role)}</span>` : ''}</div><input type="checkbox" class="ge-ck" value="${puEsc(e.id)}" data-nm="${puEsc(e.name || '')}" ${cur[String(e.id)] != null ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--accent,#3b82f6);"></label>`).join('');
     const cnt = () => { $id('geCnt').textContent = '(' + o.querySelectorAll('.ge-ck:checked').length + ')'; };
     o.querySelectorAll('.ge-ck').forEach(c => { c.onchange = cnt; }); cnt();
     $id('geAll').onclick = () => { const all = [...o.querySelectorAll('.ge-ck')]; const on = all.some(c => !c.checked); all.forEach(c => { c.checked = on; }); cnt(); };
@@ -9388,7 +9633,7 @@ window.openVideoViewer = function (url, name) {
 };
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261210-1500';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261211-1130';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -9592,6 +9837,331 @@ window.toggleCustomInput = function(inputId, btn) {
 
 // ─── اختيار حالة الحضور ───
 const ATT_STATUS_CLASSES = { '1':'att-active-full', '0.5':'att-active-half', 'h':'att-active-holiday', '0':'att-active-absent', 'special':'att-active-special' };
+Object.assign(DT, {
+  sw3_pay:['الأجر الاستثنائي','Special pay','Rémunération spéciale'],
+  sw3_time:['وقت العمل','Work time','Horaire du travail'],
+  sw3_dur:['مدة العمل','Work duration','Durée du travail'],
+  sw3_per:['لكل عامل (بالتساوي)','Per worker (equal split)','Par ouvrier (partage égal)'],
+  sw3_h:['س','h','h'], sw3_m:['د','min','min'], sw3_d:['ي','d','j']
+});
+Object.assign(DT, {
+  sup_pin_ph:['رمز الدخول','Access code','Code d\'accès'],
+  sup_phone:['رقم الهاتف','Phone number','Numéro de téléphone'],
+  sup_code:['رمز الدخول (4-6 أرقام)','Access code (4-6 digits)','Code d\'accès (4-6 chiffres)'],
+  sup_name:['اسم المشرف','Supervisor name','Nom du superviseur'],
+  sup_add:['إضافة مشرف','Add supervisor','Ajouter un superviseur'],
+  sup_edit:['تعديل المشرف','Edit supervisor','Modifier le superviseur'],
+  sup_none:['لا يوجد مشرفون بعد','No supervisors yet','Aucun superviseur'],
+  sup_invalid:['أدخل الاسم ورقم هاتف صحيحًا ورمزًا من 4 أرقام على الأقل','Enter a name, a valid phone and a code of at least 4 digits','Saisissez un nom, un téléphone valide et un code d\'au moins 4 chiffres'],
+  sup_dup:['رقم الهاتف مستخدم لمشرف آخر','This phone belongs to another supervisor','Ce numéro appartient déjà à un autre superviseur'],
+  sup_confirm_del:['حذف المشرف «{n}»؟ سيُمنع من الدخول فورًا.','Delete supervisor "{n}"? Access will be revoked immediately.','Supprimer le superviseur « {n} » ? Son accès sera révoqué.'],
+  sup_login_err:['رقم الهاتف أو الرمز غير صحيح','Incorrect phone number or code','Téléphone ou code incorrect'],
+  sup_revoked:['تم إلغاء حساب المشرف، سجّل الدخول من جديد','Your supervisor account was removed. Please sign in again','Votre compte superviseur a été supprimé. Reconnectez-vous']
+});
+// ═══════════════ الترحيب + شاشة الدخول الموحّدة ═══════════════
+Object.assign(DT, {
+  greet_m:['صباح الخير','Good morning','Bonjour'],
+  greet_a:['طاب يومك','Good afternoon','Bon après-midi'],
+  greet_e:['مساء الخير','Good evening','Bonsoir'],
+  wl_emp_sub:['الحضور والمستحقات والمحادثة','Attendance, dues and chat','Présence, paie et messagerie'],
+  wl_s1:['سجّل يومك بلمسة','Check in with one tap','Pointez en un geste'],
+  wl_s2:['تُحتسب تلقائيًا','Calculated automatically','Calculées automatiquement'],
+  wl_s3:['اطّلع على رصيدك','See your balance','Consultez votre solde'],
+  wl_s4:['تواصل مع الإدارة','Talk to management','Échangez avec la direction'],
+  wl_ver:['الإصدار','Version','Version'],
+  au_title_emp:['دخول الموظف','Employee login','Connexion employé'],
+  au_title_adm:['دخول الإدارة','Admin login','Connexion administration'],
+  au_desc_emp:['أدخل رقم هاتفك ثم رمزك السري','Enter your phone number and PIN','Saisissez votre téléphone et votre code'],
+  au_desc_sup:['المشرف: رقم الهاتف ورمز الدخول','Supervisor: phone number and access code','Superviseur : téléphone et code d\'accès'],
+  au_desc_dir:['المدير: أدخل رمز الإدارة','Director: enter the admin code','Directeur : saisissez le code'],
+  au_saved:['محفوظ','Saved','Enregistré'],
+  au_wrong:['رقم الهاتف أو الرمز غير صحيح · تبقّت {n} محاولات','Wrong phone or code · {n} attempts left','Téléphone ou code incorrect · {n} essais restants'],
+  au_wrong_dir:['رمز خاطئ · تبقّت {n} محاولات','Wrong code · {n} attempts left','Code incorrect · {n} essais restants'],
+  au_locked:['محاولات كثيرة. انتظر {s} ثانية','Too many attempts. Wait {s} s','Trop d\'essais. Patientez {s} s'],
+  au_need:['أدخل رقم الهاتف ورمزًا من 4 أرقام على الأقل','Enter your phone and at least 4 digits','Saisissez le téléphone et au moins 4 chiffres'],
+  au_bio_ask:['تفعيل الدخول بالبصمة على هذا الجهاز؟','Enable fingerprint login on this device?','Activer la connexion par empreinte sur cet appareil ?'],
+  au_bio_yes:['تفعيل','Enable','Activer'],
+  au_bio_no:['لاحقًا','Later','Plus tard'],
+  au_bio_hint:['فعّل البصمة بعد أول دخول ناجح','Enable fingerprint after your first successful login','Activez l\'empreinte après une première connexion réussie'],
+  au_bio_on:['تم تفعيل الدخول بالبصمة','Fingerprint login enabled','Connexion par empreinte activée'],
+  au_bio_fail:['تعذّر التحقق بالبصمة','Fingerprint check failed','Échec de la vérification'],
+  au_logout_all:['تسجيل الخروج من كل أجهزة الإدارة','Sign out all admin devices','Déconnecter tous les appareils admin'],
+  au_logout_all_q:['سيُطلب من كل المشرفين والمدراء تسجيل الدخول من جديد. متابعة؟','All supervisors and directors will need to sign in again. Continue?','Tous les superviseurs et directeurs devront se reconnecter. Continuer ?'],
+  au_logout_all_ok:['تم. سيُخرَج الجميع عند فتح التطبيق','Done. Everyone will be signed out when they open the app','Fait. Chacun sera déconnecté à l\'ouverture de l\'application'],
+  au_expired:['انتهت الجلسة، سجّل الدخول من جديد','Session expired, please sign in again','Session expirée, reconnectez-vous']
+});
+window.logoFallback = function(img) {
+    try { if (img && !img.dataset.fb && typeof PAYSLIP_LOGO !== 'undefined') { img.dataset.fb = '1'; img.src = PAYSLIP_LOGO; } } catch (e) {}
+};
+document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('img.wl2-logo, img.au-logo').forEach(i => { if (i.complete && !i.naturalWidth) logoFallback(i); }));
+window.addEventListener('load', () => document.querySelectorAll('img.wl2-logo, img.au-logo').forEach(i => { if (i.complete && !i.naturalWidth) logoFallback(i); }));
+window.dtApply = function() {
+    document.querySelectorAll('[data-dt]').forEach(el => { el.textContent = dt(el.getAttribute('data-dt')); });
+    const g = document.getElementById('welcomeGreet');
+    if (g) { const h = new Date().getHours(); g.textContent = dt(h >= 5 && h < 12 ? 'greet_m' : h < 18 && h >= 12 ? 'greet_a' : 'greet_e'); }
+    const v = document.getElementById('wlVer'); if (v) v.textContent = dt('wl_ver') + ' ' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '');
+    document.querySelectorAll('#wlLang span').forEach(sp => sp.classList.toggle('on', sp.getAttribute('data-l') === currentLang));
+    if (window.AU && AU.open) authRenderStatic();
+};
+setInterval(() => { try { dtApply(); } catch (e) {} }, 60000);
+
+const AU = { open: false, mode: 'employee', pin: '', max: 4, eye: false, pending: null, viaBio: false };
+const AU_MAX = { employee: 4, supervisor: 6, director: 6 };
+function auLockInfo() { try { return JSON.parse(localStorage.getItem('auLock') || '{}'); } catch (e) { return {}; } }
+function auLockSave(o) { try { localStorage.setItem('auLock', JSON.stringify(o)); } catch (e) {} }
+function auLeft() { const l = auLockInfo(); return l.until && l.until > Date.now() ? Math.ceil((l.until - Date.now()) / 1000) : 0; }
+function authShow(mode) {
+    AU.open = true; AU.pin = ''; AU.eye = false;
+    const el = document.getElementById('authScreen'); el.style.display = 'block'; el.scrollTop = 0;
+    document.getElementById('auPad').innerHTML = [1,2,3,4,5,6,7,8,9,'bio',0,'del'].map(k =>
+        k === 'bio' ? '<button type="button" class="au-k f" id="auBio" onclick="bioLogin()" aria-label="fingerprint"><i class="fas fa-fingerprint"></i></button>'
+        : k === 'del' ? '<button type="button" class="au-k f" onclick="authDel()" aria-label="delete"><i class="fas fa-backspace"></i></button>'
+        : '<button type="button" class="au-k" onclick="authKey(' + k + ')">' + k + '</button>').join('');
+    authMode(mode, true);
+}
+function authHide() { AU.open = false; const el = document.getElementById('authScreen'); if (el) el.style.display = 'none'; AU.pin = ''; }
+function authMode(mode, first) {
+    AU.mode = mode; AU.max = AU_MAX[mode]; AU.pin = ''; AU.eye = false;
+    if (mode !== 'employee') currentAdminRole = mode;
+    const phoneOn = mode !== 'director';
+    document.getElementById('auSeg').style.display = mode === 'employee' ? 'none' : 'grid';
+    document.querySelectorAll('#auSeg div').forEach(d => d.classList.toggle('on', d.getAttribute('data-m') === mode));
+    document.getElementById('auPhoneWrap').style.display = phoneOn ? 'flex' : 'none';
+    const saved = phoneOn ? (localStorage.getItem('auPhone_' + mode) || '') : '';
+    const ph = document.getElementById('auPhone'); ph.value = saved; ph.placeholder = dt('sup_phone');
+    authPhoneInput();
+    authRenderStatic(); authRenderDots(); authMsg('');
+    const bio = document.getElementById('auBio'); if (bio) { bio.style.visibility = bioAvail() ? 'visible' : 'hidden'; bio.classList.toggle('off', !bioEnrolled(mode)); }
+    authRenderEnter();
+    if (first && bioAvail() && bioEnrolled(mode)) setTimeout(() => { if (AU.open && AU.mode === mode) bioLogin(); }, 450);
+}
+function authRenderStatic() {
+    document.getElementById('auTitle').textContent = dt(AU.mode === 'employee' ? 'au_title_emp' : 'au_title_adm');
+    document.getElementById('auDesc').textContent = dt(AU.mode === 'employee' ? 'au_desc_emp' : AU.mode === 'supervisor' ? 'au_desc_sup' : 'au_desc_dir');
+    document.getElementById('auPhone').placeholder = dt('sup_phone');
+    document.querySelectorAll('#authScreen [data-dt]').forEach(el => { el.textContent = dt(el.getAttribute('data-dt')); });
+}
+function authPhoneInput() {
+    const v = document.getElementById('auPhone').value.trim();
+    const sv = localStorage.getItem('auPhone_' + AU.mode) || '';
+    document.getElementById('auSaved').style.display = (v && v === sv) ? 'flex' : 'none';
+    authRenderEnter();
+}
+function authRenderDots() {
+    const box = document.getElementById('auDots'); let h = '';
+    for (let i = 0; i < AU.max; i++) {
+        if (i < AU.pin.length) h += AU.eye ? '<span>' + AU.pin[i] + '</span>' : '<i class="on"></i>';
+        else h += '<i></i>';
+    }
+    box.innerHTML = h; box.classList.remove('er');
+    document.querySelector('#auEye i').className = AU.eye ? 'fas fa-eye-slash' : 'fas fa-eye';
+}
+function authToggleEye() { AU.eye = !AU.eye; authRenderDots(); }
+function authRenderEnter() {
+    const b = document.getElementById('auEnter'); if (!b) return;
+    const need = AU.mode === 'director' ? 6 : 4;
+    const phoneOk = AU.mode === 'director' || supNorm(document.getElementById('auPhone').value).length >= 8;
+    b.disabled = !(AU.pin.length >= need && phoneOk);
+}
+function authMsg(m) { const e = document.getElementById('auMsg'); e.innerHTML = m ? '<i class="fas fa-exclamation-circle"></i> <span></span>' : ''; if (m) e.querySelector('span').textContent = m; }
+function authKey(d) {
+    const w = auLeft(); if (w) { authMsg(dt('au_locked').replace('{s}', w)); return; }
+    if (AU.pin.length >= AU.max) return;
+    AU.pin += String(d); authRenderDots(); authMsg(''); authRenderEnter();
+    if (AU.mode === 'employee' && AU.pin.length === 4) setTimeout(authSubmit, 120);
+    else if (AU.mode === 'director' && AU.pin.length === 6) setTimeout(authSubmit, 120);
+}
+function authDel() { AU.pin = AU.pin.slice(0, -1); authRenderDots(); authMsg(''); authRenderEnter(); }
+function authSubmit() {
+    const w = auLeft(); if (w) { authMsg(dt('au_locked').replace('{s}', w)); return; }
+    const phone = document.getElementById('auPhone').value.trim();
+    const need = AU.mode === 'director' ? 6 : 4;
+    if ((AU.mode !== 'director' && supNorm(phone).length < 8) || AU.pin.length < need) { authMsg(dt('au_need')); return; }
+    AU.pending = { mode: AU.mode, phone, pin: AU.pin };
+    if (AU.mode === 'employee') {
+        document.getElementById('loginPhone').value = phone; document.getElementById('loginPin').value = AU.pin;
+        employeeLogin();
+    } else {
+        currentAdminRole = AU.mode;
+        document.getElementById('adminPhone').value = phone; document.getElementById('adminPin').value = AU.pin;
+        adminLogin();
+    }
+}
+// يُستدعى من دوال الدخول عند الفشل
+function authFailed(fallbackMsg) {
+    if (!AU.open) { showToast(fallbackMsg, 'danger'); return; }
+    if (AU.viaBio) { try { localStorage.removeItem('bio_' + AU.mode); } catch (e) {} AU.viaBio = false; }
+    const l = auLockInfo(); const n = (l.n || 0) + 1;
+    const dots = document.getElementById('auDots');
+    if (n >= 5) { auLockSave({ n: 0, until: Date.now() + 60000 }); authMsg(dt('au_locked').replace('{s}', 60)); }
+    else { auLockSave({ n, until: 0 }); authMsg(dt(AU.mode === 'director' ? 'au_wrong_dir' : 'au_wrong').replace('{n}', 5 - n)); }
+    dots.classList.add('er', 'shake'); setTimeout(() => dots.classList.remove('shake'), 450);
+    setTimeout(() => { AU.pin = ''; const d = document.getElementById('auDots'); authRenderDots(); authRenderEnter(); }, 650);
+    try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {}
+}
+function authOk() {
+    auLockSave({ n: 0, until: 0 });
+    const pd = AU.pending; AU.viaBio = false;
+    if (pd && pd.phone) { try { localStorage.setItem('auPhone_' + pd.mode, pd.phone); } catch (e) {} }
+    if (pd && bioAvail() && !bioEnrolled(pd.mode)) { AU._askFor = pd; setTimeout(() => { document.getElementById('bioAsk').style.display = 'block'; }, 900); }
+}
+// ── البصمة (WebAuthn محلي) ──
+function bioAvail() { return !!(window.PublicKeyCredential && navigator.credentials && (location.protocol === 'https:' || location.hostname === 'localhost')); }
+function bioEnrolled(mode) { try { return !!localStorage.getItem('bio_' + mode); } catch (e) { return false; } }
+function b64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); }
+function unb64(str) { return Uint8Array.from(atob(str), c => c.charCodeAt(0)); }
+function bioAskHide() { document.getElementById('bioAsk').style.display = 'none'; AU._askFor = null; }
+async function bioEnroll() {
+    const pd = AU._askFor; bioAskHide(); if (!pd) return;
+    try {
+        const cred = await navigator.credentials.create({ publicKey: {
+            challenge: crypto.getRandomValues(new Uint8Array(32)),
+            rp: { name: 'BC Electric' },
+            user: { id: crypto.getRandomValues(new Uint8Array(16)), name: pd.phone || pd.mode, displayName: pd.phone || pd.mode },
+            pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' }, timeout: 60000 } });
+        localStorage.setItem('bio_' + pd.mode, JSON.stringify({ cid: b64(cred.rawId), phone: pd.phone, pin: pd.pin }));
+        showToast(dt('au_bio_on'), 'success');
+    } catch (e) { showToast(dt('au_bio_fail'), 'warning'); }
+}
+async function bioLogin() {
+    if (!bioAvail()) return;
+    if (!bioEnrolled(AU.mode)) { showToast(dt('au_bio_hint'), 'info'); return; }
+    try {
+        const rec = JSON.parse(localStorage.getItem('bio_' + AU.mode));
+        await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)),
+            allowCredentials: [{ type: 'public-key', id: unb64(rec.cid) }], userVerification: 'required', timeout: 60000 } });
+        AU.viaBio = true; AU.pin = rec.pin;
+        if (AU.mode !== 'director') document.getElementById('auPhone').value = rec.phone;
+        authRenderDots(); authSubmit();
+    } catch (e) { /* أُلغي أو فشل */ }
+}
+// ── جلسة الإدارة: مدة + خروج من كل الأجهزة ──
+const ADMIN_SESSION_DAYS = 30;
+function adminSessionStamp() {
+    try { localStorage.setItem('adminLoginAt', String(Date.now())); } catch (e) {}
+    database.ref('settings/sessionEpoch').once('value', sn => { try { localStorage.setItem('adminEpoch', String(sn.val() || 0)); } catch (e) {} });
+}
+function adminSessionCheck() {
+    const at = parseInt(localStorage.getItem('adminLoginAt') || '0', 10);
+    if (!at) { try { localStorage.setItem('adminLoginAt', String(Date.now())); } catch (e) {} }
+    else if (Date.now() - at > ADMIN_SESSION_DAYS * 864e5) { logout(); showToast(dt('au_expired'), 'warning'); return; }
+    database.ref('settings/sessionEpoch').once('value', sn => {
+        const ep = sn.val() || 0, mine = parseInt(localStorage.getItem('adminEpoch') || '0', 10);
+        if (ep > mine && localStorage.getItem('isAdmin') === 'true') { logout(); showToast(dt('au_expired'), 'warning'); }
+    });
+}
+function logoutAllDevices() {
+    if (!isDirector || !confirm(dt('au_logout_all_q'))) return;
+    const ep = Date.now();
+    database.ref('settings/sessionEpoch').set(ep).then(() => { try { localStorage.setItem('adminEpoch', String(ep)); } catch (e) {} showToast(dt('au_logout_all_ok'), 'success'); });
+}
+// ═══════════════ زر الرجوع في الهاتف ═══════════════
+Object.assign(DT, { bk_exit:['اضغط مرة أخرى للخروج','Press back again to exit','Appuyez de nouveau pour quitter'] });
+const BK = { stack: [], pending: 0, ignore: 0, last: 0, exiting: false, raf: 0, init: new Set() };
+const BK_EXCLUDE = ['callModal','incomingCallBanner','loadingOverlay','bioAsk','suspendedModal','remoteAudio','toast'];
+const BK_SEL = '.modal, #authScreen, #adminSettingsPanel, body > div[style*="position:fixed"], body > div[style*="position: fixed"]';
+function bkVisible(el) {
+    if (!el || !el.isConnected) return false;
+    if (el.id && BK_EXCLUDE.indexOf(el.id) >= 0) return false;
+    if (el.closest && el.closest('#callModal, #incomingCallBanner, #loadingOverlay')) return false;
+    if (el.classList.contains('toast') || el.classList.contains('loading-overlay')) return false;
+    return getComputedStyle(el).display !== 'none';
+}
+function bkOpenList() { return Array.from(document.querySelectorAll(BK_SEL)).filter(bkVisible); }
+function bkSchedule() { if (BK.raf) return; BK.raf = requestAnimationFrame(() => { BK.raf = 0; bkSync(); }); }
+function bkSync() {
+    if (BK.pending > 0) return; // ننتظر انتهاء الرجوع المعلّق
+    const open = bkOpenList();
+    const gone = BK.stack.filter(el => open.indexOf(el) < 0);
+    if (gone.length) {
+        BK.stack = BK.stack.filter(el => open.indexOf(el) >= 0);
+        BK.pending = gone.length; BK.ignore++;
+        history.go(-gone.length);
+        return;
+    }
+    open.forEach(el => { if (BK.stack.indexOf(el) < 0) { BK.stack.push(el); history.pushState({ bk: 'ov' }, ''); } });
+}
+function bkClose(el) {
+    try {
+        if (el.id === 'authScreen') return authHide();
+        if (el.id === 'adminSettingsPanel' && typeof closeAdminSettings === 'function') return closeAdminSettings();
+        if (BK.init.has(el)) { if (el.id) closeModal(el.id); else el.style.display = 'none'; return; }
+        el.remove();
+    } catch (e) { try { el.style.display = 'none'; } catch (e2) {} }
+}
+// خطوات داخل الصفحة تُغلق قبل إغلاق النافذة نفسها
+function bkInner() {
+    const sp = document.querySelector('#shareProposalOverlay.show, .share-proposal-overlay.show');
+    if (sp) { sp.classList.remove('show'); return true; }
+    const ep = document.getElementById('employeeProfilePage');
+    if (ep && ep.style.display === 'block' && typeof isAdmin !== 'undefined' && isAdmin && BK.stack.length === 0) { showAdminUI(); return true; }
+    const sb = document.getElementById('chatSearchBar');
+    if (sb && sb.style.display === 'flex' && bkVisible(document.getElementById('chatModal'))) { chatSearchToggle(); return true; }
+    const rs = document.getElementById('replyStrip');
+    if (rs && rs.style.display && rs.style.display !== 'none' && bkVisible(document.getElementById('chatModal')) && typeof clearReply === 'function') { clearReply(); return true; }
+    return false;
+}
+window.addEventListener('popstate', () => {
+    if (BK.exiting) return;
+    if (BK.ignore > 0) { BK.ignore--; BK.pending = 0; bkSync(); return; }
+    // نافذة مفتوحة؟ تأكد من القائمة الفعلية
+    BK.stack = BK.stack.filter(el => bkVisible(el));
+    if (BK.stack.length) {
+        if (bkInner()) { history.pushState({ bk: 'ov' }, ''); return; }
+        const el = BK.stack.pop(); bkClose(el);
+        setTimeout(bkSync, 60);
+        return;
+    }
+    if (bkInner()) { history.pushState({ bk: 'top' }, ''); return; }
+    const stray = bkOpenList();
+    if (stray.length) { BK.stack = stray.slice(0, -1); bkClose(stray[stray.length - 1]); setTimeout(bkSync, 60); history.pushState({ bk: 'ov' }, ''); return; }
+    // لا شيء مفتوح: اضغط مرتين للخروج
+    const now = Date.now();
+    if (now - BK.last < 2200) { BK.exiting = true; history.back(); return; }
+    BK.last = now; history.pushState({ bk: 'top' }, '');
+    try { showToast(dt('bk_exit'), 'info'); } catch (e) {}
+});
+function bkInit() {
+    document.querySelectorAll('.modal').forEach(m => BK.init.add(m));
+    try { history.replaceState({ bk: 'base' }, ''); history.pushState({ bk: 'top' }, ''); } catch (e) {}
+    new MutationObserver(muts => {
+        for (const m of muts) {
+            const t = m.target;
+            if (m.type === 'attributes') { if (t.matches && (t.matches('.modal, #authScreen, #adminSettingsPanel') || t.parentNode === document.body)) { bkSchedule(); return; } }
+            else if (m.addedNodes.length || m.removedNodes.length) {
+                for (const n of [...m.addedNodes, ...m.removedNodes]) if (n.nodeType === 1 && (n.matches('.modal, #authScreen') || n.parentNode === document.body || m.target === document.body)) { bkSchedule(); return; }
+            }
+        }
+    }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['style', 'class'], childList: true });
+    bkSchedule();
+}
+if (document.readyState === 'complete') bkInit(); else window.addEventListener('load', bkInit);
+window.spDurText = function(start, end) {
+    // start/end: "YYYY-MM-DD HH:MM" أو "HH:MM"
+    const parse = v => { v = (v || '').trim(); if (!v) return null; const m = v.match(/^(?:(\d{4}-\d{2}-\d{2})[ T])?(\d{2}:\d{2})$/); return m ? { d: m[1] || '', t: m[2] } : null; };
+    const a0 = parse(start), b0 = parse(end);
+    if (!a0 || !b0) return '';
+    const base = new Date().toISOString().slice(0, 10);
+    const a = new Date((a0.d || b0.d || base) + 'T' + a0.t);
+    let b = new Date((b0.d || a0.d || base) + 'T' + b0.t);
+    if (!b0.d && b <= a) b = new Date(b.getTime() + 864e5);
+    const mins = Math.round((b - a) / 6e4);
+    if (!(mins > 0)) return '';
+    const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+    return [d ? d + ' ' + dt('sw3_d') : '', h ? h + ' ' + dt('sw3_h') : '', m ? m + ' ' + dt('sw3_m') : ''].filter(Boolean).join(' ');
+};
+window.spUpd = function(id) {
+    const g = k => document.getElementById(k + '-' + id);
+    if (!g('specRate')) return;
+    const amt = parseFloat(g('specRate').value) || 0;
+    const n = 1 + ((window._selectedParticipants && window._selectedParticipants[id]) || []).length;
+    const nf = v => Math.round(v).toLocaleString('en');
+    g('spPer').innerHTML = (n > 1 && amt > 0) ? dt('sw3_per') + ': <b>' + nf(amt / n) + ' ' + t('amount') + '</b>' : '';
+    const join = (d, t_) => d && t_ ? d + ' ' + t_ : (t_ || '');
+    const txt = spDurText(join(g('specStartDate').value, g('specStart').value), join(g('specEndDate').value, g('specEnd').value));
+    g('spDur').textContent = txt || '—';
+};
 window.selectAttStatus = function(empId, val, btn) {
     document.getElementById(`status-${empId}`).value = val;
     const grid = btn.closest('.att-status-grid');
@@ -9608,6 +10178,7 @@ window.selectAttStatus = function(empId, val, btn) {
         const sdSec = document.getElementById(`shareDistSection-${empId}`);
         if (sdSec) sdSec.style.display = 'none';
     }
+    if (window.spUpd) spUpd(empId);
 };
 
 // ═══ SWIPE STAR SYSTEM ═══
@@ -9800,7 +10371,7 @@ window.confirmParticipants = function(empId) {
             <div style="background:var(--purple-bg);border-radius:var(--r-sm);padding:10px 12px;border:1px solid #c4b5fd;">
                 <div style="font-size:0.65rem;font-weight:800;color:var(--purple);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;"><i class="fas fa-users"></i> ${t('special_work_participants')||'Participants'} (${allWorkers.length})</div>
                 <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                    ${allWorkers.map(w => `<div style="display:flex;align-items:center;gap:6px;padding:5px 8px;background:white;border-radius:20px;border:1.5px solid #c4b5fd;">
+                    ${allWorkers.map(w => `<div style="display:flex;align-items:center;gap:6px;padding:5px 8px;background:var(--card);border-radius:20px;border:1.5px solid #c4b5fd;">
                         <img src="${w.img||`https://ui-avatars.com/api/?background=8b5cf6&color=fff&name=${w.name}`}" style="width:22px;height:22px;border-radius:50%;object-fit:cover;">
                         <span style="font-size:0.72rem;font-weight:700;color:#5b21b6;">${w.name.split(' ')[0]}</span>
                     </div>`).join('')}
@@ -9809,6 +10380,7 @@ window.confirmParticipants = function(empId) {
             if (sdSec) sdSec.style.display = 'block';
         }
     }
+    if (window.spUpd) spUpd(empId);
 };
 
 // ═══ نافذة تقييم النجوم المنبثقة ═══
@@ -10178,6 +10750,7 @@ window.openSpecialWorkDetail = function(empId, date) {
             <div class="info-row"><span class="info-label"><i class="fas fa-coins"></i> ${t('special_work_total')||'Total Amount'}</span><strong style="color:var(--purple);">${totalAmount} ${t('amount')}</strong></div>
             ${r.specialStartTime ? `<div class="info-row"><span class="info-label"><i class="fas fa-play-circle"></i> ${t('special_work_time')}</span><strong style="font-size:0.8rem;">${r.specialStartTime}</strong></div>` : ''}
             ${r.specialEndTime ? `<div class="info-row"><span class="info-label"><i class="fas fa-stop-circle"></i> ${t('special_work_end_time')}</span><strong style="font-size:0.8rem;">${r.specialEndTime}</strong></div>` : ''}
+            ${spDurText(r.specialStartTime, r.specialEndTime) ? `<div class="info-row"><span class="info-label"><i class="fas fa-hourglass-half"></i> ${dt('sw3_dur')}</span><strong style="color:var(--purple);">${spDurText(r.specialStartTime, r.specialEndTime)}</strong></div>` : ''}
         </div>
         <div style="margin-bottom:16px;">
             <div style="font-size:0.72rem;font-weight:800;color:var(--purple);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px;"><i class="fas fa-users"></i> ${t('special_work_participants')}</div>
@@ -10656,7 +11229,15 @@ document.getElementById('adminTrigger')?.addEventListener('click', () => {
         if (savedRole === 'director') { isDirector = true; isSupervisor = false; }
         else { isSupervisor = true; isDirector = false; }
         setTimeout(() => getFCMToken(), 2000);
-        showAdminUI(); return;
+        showAdminUI();
+        adminSessionCheck();
+        if (isSupervisor) {
+            // التحقق أن حساب المشرف ما زال موجودًا (حذفه من المدير يلغي دخوله)
+            const sid = localStorage.getItem('supId');
+            if (!sid) { logout(); }
+            else database.ref('supervisors/' + sid).once('value', sn => { if (!sn.exists()) { logout(); showToast(dt('sup_revoked'), 'warning'); } });
+        }
+        return;
     }
     const eid = localStorage.getItem('employeeId');
     if (eid) {
@@ -10678,45 +11259,7 @@ document.getElementById('adminTrigger')?.addEventListener('click', () => {
     } else showWelcomeUI();
 })();
 
-// ─── إدارة زر الرجوع (هاردوير / متصفح) ───
-// المبدأ: نحتفظ بـ state واحدة دائماً في التاريخ حتى لا يخرج المتصفح
-(function setupBackButton() {
-    // state أولية
-    history.replaceState({ page: 'main' }, '', '');
-
-    function pushGuard() {
-        history.pushState({ page: 'guard' }, '', '');
-    }
-    // ندفع guard فور التحميل حتى يكون للرجوع وجهة داخلية
-    pushGuard();
-
-    window.addEventListener('popstate', function() {
-        // أعد دفع guard فوراً لمنع الخروج
-        pushGuard();
-
-        // 1) أي overlay مرئي؟ أغلقه
-        const overlay = document.querySelector('#shareProposalOverlay.show, .share-proposal-overlay.show');
-        if (overlay) { overlay.classList.remove('show'); return; }
-
-        // 2) أي modal مفتوح؟ أغلق آخر واحد فقط — عدا adminModal (نافذة الدخول)
-        const openModals = [...document.querySelectorAll('.modal')]
-            .filter(m => m.id !== 'adminModal' && (m.style.display === 'flex' || m.style.display === 'block'));
-        if (openModals.length > 0) {
-            const last = openModals[openModals.length - 1];
-            last.style.display = 'none';
-            return;
-        }
-
-        // 3) في صفحة موظف؟ ارجع للإدارة أو تسجيل خروج
-        const empPage = document.getElementById('employeeProfilePage');
-        if (empPage && empPage.style.display === 'block') {
-            if (isAdmin) showAdminUI();
-            else handleEmployeeLogout();
-            return;
-        }
-        // 4) لا يوجد شيء للرجوع إليه — لا نفعل شيئاً (guard يمنع الخروج)
-    });
-})();
+// ─── زر الرجوع: يُدار الآن بنظام BK (انظر «زر الرجوع في الهاتف») ───
 
 console.log('✅ BC Electric v1.0 — PWA | Push Notifications | Negative Points Fix');
 

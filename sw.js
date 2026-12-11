@@ -1,4 +1,4 @@
-// BC Electric Service Worker v4.7
+// BC Electric Service Worker v4.8
 importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js');
 importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js');
 
@@ -37,7 +37,10 @@ messaging.onBackgroundMessage(payload => {
     const shown = showUnique(title, {
         body,
         tag:   data.tag || 'bc-fcm',
-        requireInteraction: data.requireInteraction === 'true',
+        // رسائل المحادثة تبقى ظاهرة حتى يتفاعل معها المستخدم (أعلى أولوية عرض يسمح بها الويب)
+        requireInteraction: data.requireInteraction === 'true' || data.kind === 'msg',
+        ...(data.kind === 'msg' ? { vibrate: [300, 150, 300, 150, 300] } : {}),
+        timestamp: Date.now(),
         icon: data.icon || ICON,
         data: {
             url:        data.url        || APP_URL,
