@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "382118183727",
+    "firebase_url": "https://faddi-410e9-default-rtdb.firebaseio.com",
+    "project_id": "faddi-410e9",
+    "storage_bucket": "faddi-410e9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:382118183727:android:ad72bdedeb841f8d5b97da",
+        "android_client_info": {
+          "package_name": "com.bcelectric.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJqlbGSMgVptlWHZ2RzGtOvzenM-VMOk8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
