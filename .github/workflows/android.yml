@@ -27,7 +27,23 @@ jobs:
 
       - name: Build debug APK
         working-directory: android
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: |
+          set +e
+          gradle assembleDebug --no-daemon --console=plain > ../build.log 2>&1
+          code=$?
+          if [ $code -ne 0 ]; then
+            echo "=========== ERRORS ==========="
+            grep -n -E "^e: |error:|FAILED|What went wrong|Could not|not found|Unresolved" ../build.log | head -40
+            echo "=========== CONTEXT ==========="
+            grep -n -A12 "What went wrong" ../build.log | head -40
+          fi
+          exit $code
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log
+          path: build.log
 
       - uses: actions/upload-artifact@v4
         with:
