@@ -1,4 +1,4 @@
-// BC Electric Service Worker v4.8
+// BC Electric Service Worker v5.0
 importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js');
 importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js');
 
@@ -27,7 +27,7 @@ messaging.onBackgroundMessage(payload => {
     const data = payload.data || {};
 
     // مكالمة واردة / مكالمة فائتة (رسائل data فقط من الـ Worker)
-    if (data.kind === 'call')        return showCallNotification(data);
+    if (data.kind === 'call')        return Promise.all([showCallNotification(data), callDeliveredSW(data.callId)]);
     if (data.kind === 'call_missed') return showMissedCall(data);
 
     // إشعار عادي
@@ -60,6 +60,14 @@ messaging.onBackgroundMessage(payload => {
     // وصل الإشعار إلى الهاتف (وهو متصل): نعلّم رسائل الطرف الآخر «وصلت» ✓ زرقاء عند المُرسِل
     return (data.kind === 'msg' && data.empId && data.as) ? Promise.all([shown, markDeliveredSW(data)]) : shown;
 });
+
+// «وصل»: يخبر المتصل أن هاتف المستقبل استلم الرنين
+async function callDeliveredSW(callId) {
+    try {
+        if (!callId) return;
+        await fetch(`${DB_URL}/calls/${encodeURIComponent(callId)}/delivered.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: 'true' });
+    } catch (e) {}
+}
 
 async function markDeliveredSW(data) {
     try {
@@ -264,4 +272,21 @@ self.addEventListener('message', e => {
 });
 
 self.addEventListener('install',  () => self.skipWaiting());
+
+// ─── وضع بدون إنترنت: نحفظ آخر نسخة من الصفحة، وإن انقطع الاتصال نفتحها بدل الصفحة البيضاء ───
+const SHELL_CACHE = 'bc-shell-v1';
+const OFFLINE_HTML = '<!doctype html><html dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#1A3178,#2348AA);color:#fff;font-family:sans-serif;text-align:center;padding:24px}h1{font-size:22px;margin:0 0 10px}p{opacity:.85;line-height:1.8;margin:0 0 24px}button{background:#fff;color:#1A3178;border:0;border-radius:14px;padding:14px 36px;font-size:16px;font-weight:700}</style></head><body><h1>لا يوجد اتصال بالإنترنت</h1><p>تحقق من الشبكة ثم أعد المحاولة.<br>No internet connection.</p><button onclick="location.reload()">إعادة المحاولة / Retry</button></body></html>';
+self.addEventListener('fetch', e => {
+    const r = e.request;
+    if (r.mode !== 'navigate') return;
+    e.respondWith(
+        fetch(r).then(res => {
+            if (res && res.ok) { const c = res.clone(); caches.open(SHELL_CACHE).then(ca => ca.put(r, c)).catch(() => {}); }
+            return res;
+        }).catch(async () => {
+            const m = await caches.match(r, { ignoreSearch: true });
+            return m || new Response(OFFLINE_HTML, { status: 200, headers: { 'Content-Type': 'text/html;charset=utf-8' } });
+        })
+    );
+});
 self.addEventListener('activate', e => e.waitUntil(clients.claim()));

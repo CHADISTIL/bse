@@ -4167,6 +4167,12 @@ const DT = {
 };
 function dt(k, p) { const a = DT[k] || []; const i = { ar: 0, en: 1, fr: 2 }[currentLang]; let s = a[i == null ? 0 : i] || a[0] || k; if (p) Object.keys(p).forEach(x => { s = s.split('{' + x + '}').join(p[x]); }); return s; }
 Object.assign(DT, {
+"off_msg": ["لا يوجد اتصال بالإنترنت — سيُعاد الاتصال تلقائيًا", "No internet connection — reconnecting automatically", "Pas de connexion Internet — reconnexion automatique"],
+"off_retry": ["إعادة المحاولة", "Retry", "Réessayer"],
+"off_back": ["عاد الاتصال", "Back online", "Connexion rétablie"],
+"push_ok": ["الإشعارات تعمل", "Notifications on", "Notifications actives"],
+"push_old": ["الإشعارات: آخر تحديث منذ {n} يوم", "Notifications: last updated {n} d ago", "Notifications : mis à jour il y a {n} j"],
+"push_none": ["الإشعارات غير مفعّلة على جهازه", "Notifications not enabled", "Notifications non activées"],
 "cx_reply": ["رد", "Reply", "Répondre"],
 "cx_replying": ["الرد على", "Replying to", "Réponse à"],
 "cx_msg_gone": ["الرسالة الأصلية غير متوفرة", "Original message unavailable", "Message d'origine indisponible"],
@@ -8458,7 +8464,7 @@ function stopPresence() {
 }
 
 // ── جهة المدير ──
-let _presAdminRef = null, _presAdminTimer = null, _presAdminData = {};
+let _presAdminRef = null, _presAdminTimer = null, _presAdminData = {}, _presTok = {};
 function _presCss() {
     if (document.getElementById('presCss')) return;
     const st = document.createElement('style'); st.id = 'presCss';
@@ -8502,12 +8508,18 @@ function openPresenceModal() {
     _presAdminRef = database.ref('presence');
     _presAdminRef.on('value', s => { _presAdminData = s.val() || {}; renderPresenceList(); });
     _presAdminTimer = setInterval(renderPresenceList, 30000); // لتحديث «منذ x دقيقة»
+    database.ref('fcm_tokens').once('value').then(sn => {
+        _presTok = {}; window._presTokReady = true;
+        sn.forEach(c => { const v = c.val() || {}; if (v.role !== 'admin' && !String(c.key).startsWith('admin_')) _presTok[c.key] = v; });
+        renderPresenceList();
+    }).catch(() => {});
 }
 function closePresenceModal() {
     try { if (_presAdminRef) _presAdminRef.off(); } catch (e) {}
     _presAdminRef = null; clearInterval(_presAdminTimer); _presAdminTimer = null;
     document.getElementById('presenceModal')?.remove();
 }
+function _presTokLoaded() { return window._presTokReady === true; }
 function renderPresenceList() {
     const body = document.getElementById('presBody');
     if (!body) return;
@@ -8520,12 +8532,21 @@ function renderPresenceList() {
     const nOn = rows.filter(r => r.on).length, nOff = rows.length - nOn;
     const sum = document.getElementById('presSummary');
     if (sum) sum.innerHTML = `<div class="pres-chip"><span class="pres-dot" style="background:#22c55e;"></span><b>${nOn}</b>${pr('n_on')}</div><div class="pres-chip"><span class="pres-dot" style="background:#9ca3af;"></span><b>${nOff}</b>${pr('n_off')}</div>`;
+    const pushLine = e => {
+        const tk = _presTok[e.id];
+        if (!_presTokLoaded()) return '';
+        if (!tk || !tk.token) return `<div class="pres-sub" style="color:var(--danger);"><i class="fas fa-bell-slash"></i> ${dt('push_none')}</div>`;
+        const days = tk.updatedAt ? Math.floor((Date.now() - new Date(tk.updatedAt).getTime()) / 86400000) : 999;
+        if (days >= 7) return `<div class="pres-sub" style="color:#d97706;"><i class="fas fa-bell-slash"></i> ${dt('push_old', { n: days > 900 ? '؟' : days })}</div>`;
+        return `<div class="pres-sub" style="color:var(--success);"><i class="fas fa-bell"></i> ${dt('push_ok')}</div>`;
+    };
     const row = ({ e, on, ls }) => `
         <div class="pres-row" onclick="presOpen(${e.id})">
             <div class="pres-av"><img src="${e.img || `https://ui-avatars.com/api/?background=1e2b5a&color=fff&name=${encodeURIComponent(e.name)}`}"><i style="background:${on ? '#22c55e' : '#9ca3af'};"></i></div>
             <div class="pres-info">
                 <div class="pres-name">${puEsc(e.name)}</div>
                 <div class="pres-sub" style="color:${on ? 'var(--success)' : 'var(--text-secondary)'};">${on ? pr('online') : (ls ? presAgo(ls) + ` <small>· ${presFull(ls)}</small>` : pr('never'))}</div>
+                ${pushLine(e)}
             </div>
             <div class="pres-btns">
                 <button class="pres-btn" title="${t('call_btn')}" onclick="event.stopPropagation();presCall(${e.id})" style="background:linear-gradient(135deg,#22c55e,#16a34a);"><i class="fas fa-phone"></i></button>
@@ -9640,7 +9661,7 @@ window.openVideoViewer = function (url, name) {
 };
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261211-1200';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261212-0400';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -10176,6 +10197,17 @@ window.bcDeepChat = function(emp, as, tries) {
     openChat();
 };
 if (_qp.get('chat')) bcDeepChat(_qp.get('chat'), _qp.get('as'));
+// اختصارات أيقونة التطبيق: ?go=chat | ?go=notif
+window.bcGo = function(go, tries) {
+    tries = tries || 0;
+    const ready = isAdmin ? (typeof employees !== 'undefined' && employees.length > 0) : !!currentEmpData;
+    if (!ready) { if (tries < 40) setTimeout(() => bcGo(go, tries + 1), 500); return; }
+    try {
+        if (go === 'chat' && !isAdmin) openChatTile();
+        else openNotifications();
+    } catch (e) { console.warn('bcGo', e); }
+};
+if (_qp.get('go')) bcGo(_qp.get('go'));
 window.spDurText = function(start, end) {
     // start/end: "YYYY-MM-DD HH:MM" أو "HH:MM"
     const parse = v => { v = (v || '').trim(); if (!v) return null; const m = v.match(/^(?:(\d{4}-\d{2}-\d{2})[ T])?(\d{2}:\d{2})$/); return m ? { d: m[1] || '', t: m[2] } : null; };
@@ -11671,15 +11703,15 @@ let _audioCtx = null;
 // نصوص المكالمات (رسائل الصفحة) بثلاث لغات
 const CALLTXT = {
     ar: { cam_fail: 'تعذر تشغيل الكاميرا — ستكون المكالمة صوتية فقط', connected: '🟢 متصل', weak: '⚠️ الاتصال ضعيف...', conn_failed: 'تعذر إنشاء الاتصال — قد تمنعه الشبكة. تحقق من إعداد خادم TURN في إعدادات المكالمات',
-          in_call: 'هناك مكالمة جارية', need_https: 'المكالمات تتطلب فتح التطبيق عبر رابط HTTPS (وليس كملف على الهاتف)', calling: 'جاري الاتصال...', no_answer: 'لم يتم الرد على المكالمة',
+          in_call: 'هناك مكالمة جارية', need_https: 'المكالمات تتطلب فتح التطبيق عبر رابط HTTPS (وليس كملف على الهاتف)', calling: 'جاري الاتصال...', ringing_dev: 'يرنّ عند المستلم…', no_answer: 'لم يتم الرد على المكالمة',
           start_failed: 'تعذر بدء المكالمة — تحقق من إذن الميكروفون والكاميرا', ended: 'انتهت المكالمة', answer_failed: 'تعذر الرد على المكالمة', incoming: 'مكالمة واردة',
           video: 'مكالمة فيديو', audio: 'مكالمة صوتية', declined: 'تم رفض المكالمة', busy: 'الطرف الآخر في مكالمة أخرى', admin: 'الإدارة', employee: 'موظف' },
     en: { cam_fail: 'Camera unavailable — the call will be audio only', connected: '🟢 Connected', weak: '⚠️ Weak connection...', conn_failed: 'Could not establish the connection — the network may block it. Check the TURN server in call settings',
-          in_call: 'A call is already in progress', need_https: 'Calls require opening the app over HTTPS (not as a local file)', calling: 'Calling...', no_answer: 'The call was not answered',
+          in_call: 'A call is already in progress', need_https: 'Calls require opening the app over HTTPS (not as a local file)', calling: 'Calling...', ringing_dev: 'Ringing…', no_answer: 'The call was not answered',
           start_failed: 'Could not start the call — check microphone and camera permission', ended: 'Call ended', answer_failed: 'Could not answer the call', incoming: 'Incoming call',
           video: 'Video call', audio: 'Voice call', declined: 'The call was declined', busy: 'The other person is on another call', admin: 'Management', employee: 'Employee' },
     fr: { cam_fail: 'Caméra indisponible — l\'appel sera audio uniquement', connected: '🟢 Connecté', weak: '⚠️ Connexion faible...', conn_failed: 'Connexion impossible — le réseau la bloque peut-être. Vérifiez le serveur TURN dans les paramètres d\'appel',
-          in_call: 'Un appel est déjà en cours', need_https: 'Les appels nécessitent d\'ouvrir l\'application en HTTPS (pas comme fichier local)', calling: 'Appel en cours...', no_answer: 'L\'appel est resté sans réponse',
+          in_call: 'Un appel est déjà en cours', need_https: 'Les appels nécessitent d\'ouvrir l\'application en HTTPS (pas comme fichier local)', calling: 'Appel en cours...', ringing_dev: 'Ça sonne…', no_answer: 'L\'appel est resté sans réponse',
           start_failed: 'Impossible de démarrer l\'appel — vérifiez l\'autorisation du micro et de la caméra', ended: 'Appel terminé', answer_failed: 'Impossible de répondre à l\'appel', incoming: 'Appel entrant',
           video: 'Appel vidéo', audio: 'Appel vocal', declined: 'L\'appel a été refusé', busy: 'Votre correspondant est déjà en ligne', admin: 'La direction', employee: 'Employé' }
 };
@@ -12005,6 +12037,7 @@ async function startCall(type) {
                     setCallStatus(ct('calling'));
                 } catch (err) { console.error('answer error', err); }
             }
+            if (call.delivered && call.status === 'ringing' && !call.answer && !_remoteDescSet) setCallStatus(ct('ringing_dev'));
             if (call.status === 'rejected') {
                 const noAns = call.reason === 'timeout' || call.reason === 'busy';
                 _callOutcome = noAns ? 'missed' : 'declined';
@@ -12374,6 +12407,30 @@ if (isAdmin) {
     startFirebaseNotifListener();
 }
 
+</script>
+
+<style>
+#offBar{position:fixed;top:0;left:0;right:0;z-index:99999;display:none;align-items:center;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;background:#b91c1c;color:#fff;font-size:.8rem;font-weight:700;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.25);}
+#offBar.ok{background:#16a34a;}
+#offBar button{background:rgba(255,255,255,.22);color:#fff;border:0;border-radius:8px;padding:5px 12px;font-weight:700;font-size:.75rem;cursor:pointer;}
+</style>
+<div id="offBar"><i class="fas fa-wifi" style="opacity:.9"></i><span id="offTxt"></span><button id="offBtn" type="button"></button></div>
+<script>
+(function(){
+    var bar = document.getElementById('offBar'), txt = document.getElementById('offTxt'), btn = document.getElementById('offBtn'), hideT = null;
+    function show(ok){
+        clearTimeout(hideT);
+        bar.className = ok ? 'ok' : '';
+        txt.textContent = dt(ok ? 'off_back' : 'off_msg');
+        btn.textContent = dt('off_retry'); btn.style.display = ok ? 'none' : '';
+        bar.style.display = 'flex';
+        if (ok) hideT = setTimeout(function(){ bar.style.display = 'none'; }, 2500);
+    }
+    btn.onclick = function(){ if (navigator.onLine) { show(true); } else { btn.textContent = '…'; setTimeout(function(){ btn.textContent = dt('off_retry'); }, 800); } };
+    window.addEventListener('offline', function(){ show(false); });
+    window.addEventListener('online', function(){ show(true); });
+    if (!navigator.onLine) setTimeout(function(){ show(false); }, 800);
+})();
 </script>
 </body>
 </html>
