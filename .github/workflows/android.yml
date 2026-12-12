@@ -3,6 +3,9 @@ name: Build Android APK
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -63,3 +66,10 @@ jobs:
         with:
           name: BC-Electric-APK
           path: android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Publish release (for in-app update)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk BCElectric.apk
+          gh release create "v${{ github.run_number }}" BCElectric.apk --title "BC Electric v${{ github.run_number }}" --notes "Build ${{ github.run_number }}"
