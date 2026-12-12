@@ -5339,7 +5339,7 @@ function ensureMonthlyWinner(cb) {
 // • معتمدة: الفائز يرى التهنئة والمبلغ، والباقي يرون اسم الفائز
 // • لا أحد بلغ 50 نقطة (أو رُفضت): نافذة تشجيعية فقط، بلا فائز ولا مكافأة
 function checkAndShowMonthlyEmployeePopup() {
-    if (!currentEmpId || isAdmin) return;
+    if (!currentEmpId || isAdmin || document.body.classList.contains('bubble')) return;
     const pk = prevMonthKeyStr();
     if (localStorage.getItem(monthlyPopupKey(currentEmpId, pk))) return;
     ensureMonthlyWinner(() => {
@@ -5575,7 +5575,7 @@ function _pumpPopupQueue(delay) {
     }, delay || 400);
 }
 function startEmpPopupListener() {
-    if (!currentEmpId || isAdmin) return;
+    if (!currentEmpId || isAdmin || document.body.classList.contains('bubble')) return;
     stopEmpPopupListener();
     _puRef = database.ref(`empPopups/${currentEmpId}`);
     _puRef.on('child_added', snap => {
@@ -5723,10 +5723,14 @@ window.submitAdminPopup = function(empId) {
 // ─── نافذة تشجيع الثلاثة الأوائل (عند كل دخول) ───
 function checkAndShowTopThreePopup() {
     if (!currentEmpId || isAdmin || window._topThreeShown || !employees.length) return;
+    if (document.body.classList.contains('bubble')) return;
+    const _t3k = 'top3_seen_' + currentEmpId, _today = new Date().toISOString().slice(0, 10);
+    try { if (localStorage.getItem(_t3k) === _today) return; } catch (e) {}
     const rank = getMonthRanking();
     const idx = rank.findIndex(r => String(r.emp.id) === String(currentEmpId));
     if (idx < 0 || idx > 2 || rank[idx].pts <= 0) return;
     window._topThreeShown = true;
+    try { localStorage.setItem(_t3k, _today); } catch (e) {}
     const go = amount => _whenPopupFree(() => _showTopThree(idx, amount));
     database.ref('settings/monthlyBonusAmount').once('value', s => { const v = parseFloat(s.val()); go(v > 0 ? v : DEFAULT_MONTHLY_BONUS); }, () => go(DEFAULT_MONTHLY_BONUS));
 }
@@ -9661,7 +9665,7 @@ window.openVideoViewer = function (url, name) {
 };
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261212-0400';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261212-1030';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -9705,6 +9709,7 @@ if ('serviceWorker' in navigator) {
 
 // ═══ طلب الصلاحيات (ميكروفون / كاميرا / إشعارات) مرة واحدة عند أول فتح للدردشة ═══
 async function maybeAskPermissions() {
+    if (document.body.classList.contains('bubble')) return;
     try { if (localStorage.getItem('perms_v1') === '1') return; } catch (e) {}
     if (document.getElementById('permModal')) return;
     const st = async n => { try { return (await navigator.permissions.query({ name: n })).state; } catch (e) { return 'prompt'; } };
@@ -10034,7 +10039,14 @@ function authOk() {
     if (pd && bioAvail() && !bioEnrolled(pd.mode)) { AU._askFor = pd; setTimeout(() => { document.getElementById('bioAsk').style.display = 'block'; }, 900); }
 }
 // ── البصمة (WebAuthn محلي) ──
-function bioAvail() { return !!(window.PublicKeyCredential && navigator.credentials && (location.protocol === 'https:' || location.hostname === 'localhost')); }
+function bioNative() { try { return !!(window.BCNative && BCNative.bioAvailable && BCNative.bioAvailable()); } catch (e) { return false; } }
+function nativeBioPrompt(title) {
+    return new Promise((res, rej) => {
+        window.__bioDone = ok => { window.__bioDone = null; ok ? res() : rej(new Error('bio')); };
+        try { BCNative.bioPrompt(title); } catch (e) { window.__bioDone = null; rej(e); }
+    });
+}
+function bioAvail() { return bioNative() || !!(window.PublicKeyCredential && navigator.credentials && (location.protocol === 'https:' || location.hostname === 'localhost')); }
 function bioEnrolled(mode) { try { return !!localStorage.getItem('bio_' + mode); } catch (e) { return false; } }
 function b64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); }
 function unb64(str) { return Uint8Array.from(atob(str), c => c.charCodeAt(0)); }
@@ -10042,6 +10054,12 @@ function bioAskHide() { document.getElementById('bioAsk').style.display = 'none'
 async function bioEnroll() {
     const pd = AU._askFor; bioAskHide(); if (!pd) return;
     try {
+        if (bioNative()) {
+            await nativeBioPrompt('BC Electric');
+            localStorage.setItem('bio_' + pd.mode, JSON.stringify({ native: true, phone: pd.phone, pin: pd.pin }));
+            showToast(dt('au_bio_on'), 'success');
+            return;
+        }
         const cred = await navigator.credentials.create({ publicKey: {
             challenge: crypto.getRandomValues(new Uint8Array(32)),
             rp: { name: 'BC Electric' },
@@ -10057,7 +10075,8 @@ async function bioLogin() {
     if (!bioEnrolled(AU.mode)) { showToast(dt('au_bio_hint'), 'info'); return; }
     try {
         const rec = JSON.parse(localStorage.getItem('bio_' + AU.mode));
-        await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)),
+        if (rec.native) { if (!bioNative()) return; await nativeBioPrompt('BC Electric'); }
+        else await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)),
             allowCredentials: [{ type: 'public-key', id: unb64(rec.cid) }], userVerification: 'required', timeout: 60000 } });
         AU.viaBio = true; AU.pin = rec.pin;
         if (AU.mode !== 'director') document.getElementById('auPhone').value = rec.phone;
@@ -10625,7 +10644,7 @@ function findSpecialRecord(date) {
 
 // ─── popup اقتراح معلق يظهر فوراً عند دخول الموظف ───
 function checkAndShowSharePopup() {
-    if (isAdmin || !currentEmpId) return;
+    if (isAdmin || !currentEmpId || document.body.classList.contains('bubble')) return;
     for (const emp of employees) {
         const att = emp.attendance || {};
         for (const [date, r] of Object.entries(att)) {
