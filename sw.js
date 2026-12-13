@@ -1,4 +1,4 @@
-// BC Electric Service Worker v5.0
+// BC Electric Service Worker v5.1
 importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js');
 importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js');
 
@@ -27,8 +27,14 @@ messaging.onBackgroundMessage(payload => {
     const data = payload.data || {};
 
     // مكالمة واردة / مكالمة فائتة (رسائل data فقط من الـ Worker)
-    if (data.kind === 'call')        return Promise.all([showCallNotification(data), callDeliveredSW(data.callId)]);
-    if (data.kind === 'call_missed') return showMissedCall(data);
+    // التطبيق مفتوح أمام المستخدم: الصفحة نفسها تعرض الرنين، فلا إشعار ولا نغمة مكرّرة
+    if (data.kind === 'call' || data.kind === 'call_missed') {
+        return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+            const visible = list.some(c => c.visibilityState === 'visible');
+            if (data.kind === 'call') return Promise.all([visible ? null : showCallNotification(data), callDeliveredSW(data.callId)]);
+            return visible ? null : showMissedCall(data);
+        });
+    }
 
     // إشعار عادي
     const title = payload.notification?.title || data.title || 'BC Electric';

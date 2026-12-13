@@ -4170,6 +4170,7 @@ const DT = {
 };
 function dt(k, p) { const a = DT[k] || []; const i = { ar: 0, en: 1, fr: 2 }[currentLang]; let s = a[i == null ? 0 : i] || a[0] || k; if (p) Object.keys(p).forEach(x => { s = s.split('{' + x + '}').join(p[x]); }); return s; }
 Object.assign(DT, {
+"missed_toast": ["📵 فاتتك مكالمة", "📵 Missed call", "📵 Appel manqué"],
 "rec_log": ["سجل تسجيلات المكالمات", "Call recordings", "Enregistrements d'appels"],
 "rec_log_sub": ["تشغيل وتنزيل وحذف تسجيلاتك", "Play, download or delete", "Écouter, télécharger, supprimer"],
 "rec_auto": ["تسجيل المكالمات تلقائيًا", "Auto-record calls", "Enregistrer automatiquement"],
@@ -9682,7 +9683,7 @@ window.openVideoViewer = function (url, name) {
 };
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261213-1100';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261213-1200';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -12285,7 +12286,7 @@ async function startCall(type) {
 
 // ─── الرد على مكالمة ───
 async function answerCall() {
-    clearTimeout(_incomingTimer);
+    clearTimeout(_incomingTimer); stopWatchIncoming();
     stopAllSounds(); // أوقف الرنين فوراً
     const rb = document.getElementById('incomingCallBanner'); rb.style.display = 'none'; rb.style.pointerEvents = 'none';
     const callData = window._pendingCall;
@@ -12490,11 +12491,32 @@ function presentIncomingCall(callId, call) {
     document.getElementById('incomingCallIcon').className = call.type === 'video' ? 'fas fa-video' : 'fas fa-phone';
     const b = document.getElementById('incomingCallBanner'); b.style.display = 'flex'; b.style.pointerEvents = 'auto';
     startRinging(); // نغمة رنين للمستقبل
+    watchIncomingEnd(callId);
     // أخفِ البانر بعد 30 ثانية (مؤقت واحد فقط حتى لا يرفض مكالمة لاحقة)
     clearTimeout(_incomingTimer);
     _incomingTimer = setTimeout(() => {
         if (window._pendingCall?.callId === callId && document.getElementById('incomingCallBanner').style.display !== 'none') rejectCall('timeout');
     }, 30000);
+}
+// أوقف الرنين وأخفِ شاشة الاتصال الوارد فور انتهاء المكالمة (قطعها المتصل أو أجاب جهاز آخر أو انتهت المهلة)
+let _incWatchRef = null;
+function stopWatchIncoming() { try { if (_incWatchRef) _incWatchRef.off(); } catch (e) {} _incWatchRef = null; }
+function watchIncomingEnd(callId) {
+    stopWatchIncoming();
+    _incWatchRef = database.ref(`calls/${callId}/status`);
+    _incWatchRef.on('value', sn => {
+        const st = sn.val();
+        if (st === 'ringing') return;
+        const b = document.getElementById('incomingCallBanner');
+        const shown = b && b.style.display !== 'none';
+        stopWatchIncoming();
+        if (!shown || window._pendingCall?.callId !== callId) return;
+        clearTimeout(_incomingTimer);
+        stopAllSounds();
+        b.style.display = 'none'; b.style.pointerEvents = 'none';
+        window._pendingCall = null;
+        if (st === 'ended' || st === null) showToast(dt('missed_toast'), 'warning');
+    });
 }
 function bcCallReady() { try { if (window.BCNative && BCNative.callUiReady) BCNative.callUiReady(); } catch (e) {} }
 function showIncomingFromId(callId, silent, autoAnswer) {
