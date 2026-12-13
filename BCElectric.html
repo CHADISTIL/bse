@@ -9689,7 +9689,7 @@ window.openVideoViewer = function (url, name) {
 };
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261213-2105';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261213-2340';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -12495,6 +12495,8 @@ function listenForIncomingCalls() {
         if (String(call.callerId) === myId) return;
         // تجاهل المكالمات القديمة (أكثر من 30 ثانية)
         if (Date.now() - (call.timestamp || 0) > 60000) return;
+        // هذه هي المكالمة نفسها التي نردّ عليها الآن (فتح التطبيق من الإشعار): لا تعاملها كـ«مشغول»
+        if (snap.key === _callId || window._pendingCall?.callId === snap.key) return;
         // مشغول بمكالمة أخرى: ارفض تلقائياً
         if (_pc || _callId) { database.ref(`calls/${snap.key}`).update({ status: 'rejected', reason: 'busy' }); return; }
         presentIncomingCall(snap.key, call);
