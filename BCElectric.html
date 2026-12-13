@@ -4170,6 +4170,16 @@ const DT = {
 };
 function dt(k, p) { const a = DT[k] || []; const i = { ar: 0, en: 1, fr: 2 }[currentLang]; let s = a[i == null ? 0 : i] || a[0] || k; if (p) Object.keys(p).forEach(x => { s = s.split('{' + x + '}').join(p[x]); }); return s; }
 Object.assign(DT, {
+"rec_log": ["سجل تسجيلات المكالمات", "Call recordings", "Enregistrements d'appels"],
+"rec_log_sub": ["تشغيل وتنزيل وحذف تسجيلاتك", "Play, download or delete", "Écouter, télécharger, supprimer"],
+"rec_auto": ["تسجيل المكالمات تلقائيًا", "Auto-record calls", "Enregistrer automatiquement"],
+"rec_auto_sub": ["على هذا الجهاز، ويُعلَم الطرف الآخر", "On this device; the other party is notified", "Sur cet appareil ; l'autre est prévenu"],
+"rec_empty": ["لا توجد تسجيلات بعد", "No recordings yet", "Aucun enregistrement"],
+"rec_del_all": ["حذف الكل", "Delete all", "Tout supprimer"],
+"rec_del_q": ["حذف هذا التسجيل؟", "Delete this recording?", "Supprimer cet enregistrement ?"],
+"rec_del_all_q": ["حذف كل التسجيلات؟", "Delete all recordings?", "Supprimer tous les enregistrements ?"],
+"rec_in_log": ["حُفظ التسجيل في سجل التسجيلات", "Recording saved to the log", "Enregistrement ajouté au journal"],
+"rec_note": ["التسجيلات محفوظة على هذا الجهاز فقط", "Recordings are stored on this device only", "Enregistrements stockés sur cet appareil uniquement"],
 "off_msg": ["لا يوجد اتصال بالإنترنت — سيُعاد الاتصال تلقائيًا", "No internet connection — reconnecting automatically", "Pas de connexion Internet — reconnexion automatique"],
 "off_retry": ["إعادة المحاولة", "Retry", "Réessayer"],
 "off_back": ["عاد الاتصال", "Back online", "Connexion rétablie"],
@@ -9582,6 +9592,8 @@ function openChatSettings() {
         <div style="display:flex;flex-direction:column;gap:8px;">
             ${csRow('fa-images', '#0ea5e9', dt('cx_media'), dt('cx_media_sub', { n: mn }), 'csMedia')}
             ${csRow('fa-magnifying-glass', '#f59e0b', dt('cx_search'), '', 'csSearch')}
+            ${csRow('fa-microphone-lines', '#ef4444', dt('rec_log'), dt('rec_log_sub'), 'csRec')}
+            <label class="cs-row" style="cursor:pointer;"><div class="cs-ic" style="background:#ef444422;color:#ef4444;"><i class="fas fa-circle-dot"></i></div><div class="ch-tx"><b>${dt('rec_auto')}</b><small style="display:block;font-size:.68rem;color:var(--text-secondary);">${dt('rec_auto_sub')}</small></div><input type="checkbox" id="csAutoRec" ${recAutoOn() ? 'checked' : ''}></label>
             ${csRow('fa-comments', '#7c3aed', dt('cx_hub_title'), isAdmin ? dt('cx_hub_sub_admin') : dt('cx_hub_sub'), 'csHub')}
             ${g && isAdmin ? csRow('fa-user-gear', '#16a34a', dt('cx_edit_group'), dt('cx_edit_group_sub'), 'csEdit') : ''}
             ${g && !isAdmin ? csRow('fa-user-group', '#16a34a', dt('cx_members'), '', 'csMembers') : ''}
@@ -9595,6 +9607,8 @@ function openChatSettings() {
     $id('csMedia').onclick = () => { o.remove(); openChatMedia('img'); };
     $id('csSearch').onclick = () => { o.remove(); const b = $id('chatSearchBar'); if (b && b.style.display !== 'flex') chatSearchToggle(); else $id('chatSearchInp').focus(); };
     $id('csHub').onclick = () => openChatHub();
+    $id('csRec').onclick = () => { o.remove(); openRecLog(); };
+    $id('csAutoRec').onchange = ev => { try { if (ev.target.checked) localStorage.setItem('autoRec', '1'); else localStorage.removeItem('autoRec'); } catch (e) {} };
     if ($id('csClear')) $id('csClear').onclick = () => { o.remove(); clearChatHistory(); };
     if ($id('csEdit')) $id('csEdit').onclick = () => openGroupEditor(_chatCtx.gid);
     if ($id('csMembers')) $id('csMembers').onclick = () => { o.remove(); openGroupMembers(); };
@@ -9668,7 +9682,7 @@ window.openVideoViewer = function (url, name) {
 };
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261213-0500';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261213-1100';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -11940,6 +11954,7 @@ function startCallTimer() {
     const rb = document.getElementById('recBtn');
     if (rb && window.MediaRecorder && (window.AudioContext || window.webkitAudioContext)) rb.style.display = '';
     watchCallRecording();
+    if (recAutoOn() && rb && rb.style.display !== 'none') setTimeout(() => { if (!_rec && _pc) startRecording(); }, 1200);
 }
 function stopCallTimer() {
     clearInterval(_callTimerInt); _callTimerInt = null;
@@ -11973,6 +11988,8 @@ function startRecording() {
         if (!_localStream || !remote || !window.MediaRecorder) { showToast(ct('rec_fail'), 'warning'); return; }
         const AC = window.AudioContext || window.webkitAudioContext;
         _recCtx = new AC();
+        try { _recCtx.resume(); } catch (e) {}
+        _recPeer = (document.getElementById('callEmpName') || {}).textContent || ''; _callTypeRec = _callType;
         const dest = _recCtx.createMediaStreamDestination();
         const la = _localStream.getAudioTracks();
         if (la.length) _recCtx.createMediaStreamSource(new MediaStream(la)).connect(dest);
@@ -12001,21 +12018,98 @@ function finishRecording(mime, t0) {
     try { if (_recCtx) _recCtx.close(); } catch (e) {} _recCtx = null;
     if (!_recChunks.length) return;
     const blob = new Blob(_recChunks, { type: mime }); _recChunks = [];
-    const ext = /mp4/.test(mime) ? 'm4a' : /ogg/.test(mime) ? 'ogg' : 'webm';
-    const d = new Date(), pad = n => String(n).padStart(2, '0');
+    const ts = Date.now();
+    recPut({ id: 'r' + ts, ts, dur: Math.max(1, Math.round((ts - t0) / 1000)), peer: _recPeer || '', type: _callTypeRec || 'audio', mime, size: blob.size, blob })
+        .then(() => { showToast(dt('rec_in_log'), 'success'); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} })
+        .catch(() => showToast(ct('rec_fail'), 'danger'));
+}
+let _recPeer = '', _callTypeRec = 'audio';
+
+// ─── سجل التسجيلات (IndexedDB على الجهاز) ───
+let _recDb = null;
+function recAutoOn() { try { return localStorage.getItem('autoRec') === '1'; } catch (e) { return false; } }
+function recDbOpen() {
+    return new Promise((res, rej) => {
+        if (_recDb) return res(_recDb);
+        const r = indexedDB.open('bcRec', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('rec', { keyPath: 'id' });
+        r.onsuccess = () => { _recDb = r.result; res(_recDb); };
+        r.onerror = () => rej(r.error);
+    });
+}
+function recTx(mode, fn) {
+    return recDbOpen().then(db => new Promise((res, rej) => {
+        const tx = db.transaction('rec', mode), st = tx.objectStore('rec'), rq = fn(st);
+        tx.oncomplete = () => res(rq && rq.result); tx.onerror = () => rej(tx.error);
+    }));
+}
+const recPut = o => recTx('readwrite', st => st.put(o));
+const recDel = id => recTx('readwrite', st => st.delete(id));
+const recClear = () => recTx('readwrite', st => st.clear());
+const recAll = () => recTx('readonly', st => st.getAll()).then(a => (a || []).sort((x, y) => y.ts - x.ts));
+function recExport(r) {
+    const ext = /mp4/.test(r.mime) ? 'm4a' : /ogg/.test(r.mime) ? 'ogg' : 'webm';
+    const d = new Date(r.ts), pad = n => String(n).padStart(2, '0');
     const name = `BC_call_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.${ext}`;
     if (window.BCNative && BCNative.saveFile) {
         const fr = new FileReader();
-        fr.onload = () => { try { BCNative.saveFile(name, mime, String(fr.result).split(',')[1] || ''); showToast(ct('rec_saved'), 'success'); } catch (e) { showToast(ct('rec_fail'), 'danger'); } };
-        fr.readAsDataURL(blob);
+        fr.onload = () => { try { BCNative.saveFile(name, r.mime, String(fr.result).split(',')[1] || ''); showToast(ct('rec_saved'), 'success'); } catch (e) { showToast(ct('rec_fail'), 'danger'); } };
+        fr.readAsDataURL(r.blob);
     } else {
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+        const a = document.createElement('a'); a.href = URL.createObjectURL(r.blob); a.download = name;
         document.body.appendChild(a); a.click();
         setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
         showToast(ct('rec_saved'), 'success');
     }
 }
-
+async function openRecLog() {
+    document.getElementById('recLogModal')?.remove();
+    const o = document.createElement('div');
+    o.id = 'recLogModal'; o.className = 'modal'; o.style.cssText = 'display:flex;align-items:flex-end;z-index:5200;';
+    o.innerHTML = `<div class="modal-sheet" style="padding:16px 16px 20px;max-height:86vh;overflow-y:auto;"><div class="modal-handle"></div>
+        <div class="modal-header"><div class="modal-icon" style="background:linear-gradient(135deg,#fee2e2,#fecaca);"><i class="fas fa-microphone-lines" style="color:#ef4444;"></i></div><h2>${dt('rec_log')}</h2><button class="close-btn" id="rlX"><i class="fas fa-times"></i></button></div>
+        <label class="cs-row" style="cursor:pointer;margin-bottom:10px;"><div class="cs-ic" style="background:#ef444422;color:#ef4444;"><i class="fas fa-circle-dot"></i></div><div class="ch-tx"><b>${dt('rec_auto')}</b><small style="display:block;font-size:.68rem;color:var(--text-secondary);">${dt('rec_auto_sub')}</small></div><input type="checkbox" id="rlAuto" ${recAutoOn() ? 'checked' : ''}></label>
+        <div id="rlList"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:.7rem;color:var(--text-secondary);"><span>${dt('rec_note')}</span><button type="button" id="rlDelAll" class="btn btn-outline" style="padding:4px 10px;font-size:.72rem;display:none;">${dt('rec_del_all')}</button></div>
+    </div>`;
+    o.onclick = e => { if (e.target === o) o.remove(); };
+    document.body.appendChild(o);
+    document.getElementById('rlX').onclick = () => o.remove();
+    document.getElementById('rlAuto').onchange = ev => { try { if (ev.target.checked) localStorage.setItem('autoRec', '1'); else localStorage.removeItem('autoRec'); } catch (e) {} };
+    let urls = [];
+    const draw = async () => {
+        urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
+        let list = []; try { list = await recAll(); } catch (e) {}
+        const box = document.getElementById('rlList'), del = document.getElementById('rlDelAll');
+        if (!box) return;
+        del.style.display = list.length ? '' : 'none';
+        if (!list.length) { box.innerHTML = `<p style="text-align:center;padding:30px 10px;color:var(--text-secondary);font-size:.85rem;">${dt('rec_empty')}</p>`; return; }
+        box.innerHTML = list.map(r => {
+            const d = new Date(r.ts);
+            return `<div class="ch-row" data-id="${r.id}" style="flex-wrap:wrap;gap:8px;align-items:center;">
+                <div class="ch-av" style="background:linear-gradient(135deg,#ef4444,#f87171);"><i class="fas ${r.type === 'video' ? 'fa-video' : 'fa-phone'}"></i></div>
+                <div class="ch-tx" style="min-width:0;"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${puEsc(r.peer || '—')}</b><small style="font-size:.7rem;color:var(--text-secondary);">${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ${fmtCallTime(r.dur)} · ${(r.size / 1048576).toFixed(1)} MB</small></div>
+                <button type="button" class="close-btn rl-play"><i class="fas fa-play"></i></button>
+                <button type="button" class="close-btn rl-dl"><i class="fas fa-download"></i></button>
+                <button type="button" class="close-btn rl-del"><i class="fas fa-trash" style="color:var(--danger);"></i></button>
+                <div class="rl-audio" style="width:100%;"></div></div>`;
+        }).join('');
+        box.querySelectorAll('.ch-row').forEach(row => {
+            const r = list.find(x => x.id === row.dataset.id);
+            row.querySelector('.rl-play').onclick = () => {
+                const holder = row.querySelector('.rl-audio');
+                if (holder.firstChild) { holder.innerHTML = ''; return; }
+                box.querySelectorAll('.rl-audio').forEach(h => h.innerHTML = '');
+                const u = URL.createObjectURL(r.blob); urls.push(u);
+                holder.innerHTML = `<audio controls autoplay src="${u}" style="width:100%;height:36px;"></audio>`;
+            };
+            row.querySelector('.rl-dl').onclick = () => recExport(r);
+            row.querySelector('.rl-del').onclick = async () => { if (!confirm(dt('rec_del_q'))) return; await recDel(r.id); draw(); };
+        });
+    };
+    document.getElementById('rlDelAll').onclick = async () => { if (!confirm(dt('rec_del_all_q'))) return; await recClear(); draw(); };
+    draw();
+}
 function resetCallState() {
     _callConnectedAt = 0; _callOutcome = ''; clearTimeout(_ringTimeout);
     _remoteDescSet = false; _applyingAnswer = false; _pendingRemoteCands = []; _localCandBuf = []; _callNodeReady = false;
@@ -12262,6 +12356,7 @@ function rejectCall(reason) {
 function endCall(skipWrite) {
     const wasActive = !!(_pc || _callId || _localStream);
     stopRecording(false); stopCallTimer();
+    try { if (window.BCNative && BCNative.callEnded) BCNative.callEnded(); } catch (e) {}
     try { if (_recRef) { _recRef.off(); _recRef = null; } } catch (e) {}
     const id = _callId, caller = _isCaller, ref = _callRef, unanswered = !_remoteDescSet;
     const logInfo = { ready: _callNodeReady, connectedAt: _callConnectedAt, outcome: _callOutcome, empId: _callEmpId, type: _callType };
@@ -12401,22 +12496,27 @@ function presentIncomingCall(callId, call) {
         if (window._pendingCall?.callId === callId && document.getElementById('incomingCallBanner').style.display !== 'none') rejectCall('timeout');
     }, 30000);
 }
-function showIncomingFromId(callId, silent) {
-    if (!callId || _pc || _callId) return;
+function bcCallReady() { try { if (window.BCNative && BCNative.callUiReady) BCNative.callUiReady(); } catch (e) {} }
+function showIncomingFromId(callId, silent, autoAnswer) {
+    if (!callId || _pc || _callId) { bcCallReady(); return; }
     database.ref(`calls/${callId}`).once('value', snap => {
         const call = snap.val();
         const fresh = call && call.status === 'ringing' && (Date.now() - (call.timestamp || 0) < 45000);
-        if (!fresh) { if (!silent) showToast(t('call_ended'), 'info'); return; }
+        if (!fresh) { bcCallReady(); if (!silent) showToast(t('call_ended'), 'info'); return; }
         presentIncomingCall(callId, call);
+        // الرد من إشعار التطبيق: نقبل المكالمة فورًا بدل انتظار ضغطة ثانية
+        if (autoAnswer) { try { answerCall(); } catch (e) {} setTimeout(bcCallReady, 600); }
+        else bcCallReady();
     });
 }
 // فتح التطبيق من إشعار مكالمة والتطبيق مغلق: sw.js يضيف ?callId=... إلى الرابط
 const _launchCallId = new URLSearchParams(location.search).get('callId');
+const _launchAccept = new URLSearchParams(location.search).get('accept') === '1';
 function handleLaunchCall() {
     if (!_launchCallId) return;
     const id = _launchCallId;
     try { history.replaceState({}, '', location.pathname + location.hash); } catch (e) {}
-    setTimeout(() => showIncomingFromId(id, true), 800);
+    setTimeout(() => showIncomingFromId(id, true, _launchAccept), _launchAccept ? 0 : 800);
 }
 
 // ─── إعدادات المكالمات (للمدير): نغمة الرنين + خادم TURN ───
