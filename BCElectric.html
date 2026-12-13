@@ -1789,12 +1789,15 @@
             <div id="extraParticipants" style="position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px;"></div>
         </div>
         <!-- اسم المتصل -->
-        <div id="callEmpName" style="color:white;font-size:1.1rem;font-weight:700;font-family:Cairo,sans-serif;margin:10px 0;"></div>
+        <div id="callEmpName" style="color:white;font-size:1.1rem;font-weight:700;font-family:Cairo,sans-serif;margin:10px 0 2px;"></div>
+        <div id="callTimer" style="display:none;color:rgba(255,255,255,0.85);font-size:1.5rem;font-weight:700;font-family:monospace;letter-spacing:2px;direction:ltr;margin-bottom:6px;">00:00</div>
+        <div id="callRecBanner" style="display:none;color:#fecaca;font-size:0.78rem;font-weight:700;font-family:Cairo,sans-serif;margin-bottom:8px;text-align:center;"></div>
         <!-- أزرار التحكم -->
         <div style="display:flex;gap:20px;justify-content:center;align-items:center;">
             <button onclick="toggleMute()" id="muteBtn" style="width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,0.15);border:none;color:white;font-size:1.2rem;cursor:pointer;"><i class="fas fa-microphone" id="muteIcon"></i></button>
             <button onclick="endCall()" style="width:68px;height:68px;border-radius:50%;background:#ef4444;border:none;color:white;font-size:1.4rem;cursor:pointer;"><i class="fas fa-phone-slash"></i></button>
             <button onclick="toggleCamera()" id="camBtn" style="width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,0.15);border:none;color:white;font-size:1.2rem;cursor:pointer;"><i class="fas fa-video" id="camIcon"></i></button>
+            <button onclick="toggleRecord()" id="recBtn" style="display:none;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,0.15);border:none;color:white;font-size:1.1rem;cursor:pointer;"><i class="fas fa-circle" id="recIcon" style="color:#ef4444;"></i></button>
             <button onclick="toggleSpeaker()" id="speakerBtn" style="width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,0.15);border:none;color:white;font-size:1.2rem;cursor:pointer;"><i class="fas fa-volume-up"></i></button>
         </div>
     </div>
@@ -9665,7 +9668,7 @@ window.openVideoViewer = function (url, name) {
 };
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261212-1030';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261213-0500';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -11721,15 +11724,15 @@ navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e
 let _audioCtx = null;
 // نصوص المكالمات (رسائل الصفحة) بثلاث لغات
 const CALLTXT = {
-    ar: { cam_fail: 'تعذر تشغيل الكاميرا — ستكون المكالمة صوتية فقط', connected: '🟢 متصل', weak: '⚠️ الاتصال ضعيف...', conn_failed: 'تعذر إنشاء الاتصال — قد تمنعه الشبكة. تحقق من إعداد خادم TURN في إعدادات المكالمات',
+    ar: { rec_start:'تسجيل المكالمة', rec_on:'🔴 جارٍ تسجيل المكالمة', rec_saved:'تم حفظ التسجيل في التنزيلات', rec_other:'الطرف الآخر يسجّل هذه المكالمة', rec_fail:'تعذّر التسجيل على هذا الجهاز', cam_fail: 'تعذر تشغيل الكاميرا — ستكون المكالمة صوتية فقط', connected: '🟢 متصل', weak: '⚠️ الاتصال ضعيف...', conn_failed: 'تعذر إنشاء الاتصال — قد تمنعه الشبكة. تحقق من إعداد خادم TURN في إعدادات المكالمات',
           in_call: 'هناك مكالمة جارية', need_https: 'المكالمات تتطلب فتح التطبيق عبر رابط HTTPS (وليس كملف على الهاتف)', calling: 'جاري الاتصال...', ringing_dev: 'يرنّ عند المستلم…', no_answer: 'لم يتم الرد على المكالمة',
           start_failed: 'تعذر بدء المكالمة — تحقق من إذن الميكروفون والكاميرا', ended: 'انتهت المكالمة', answer_failed: 'تعذر الرد على المكالمة', incoming: 'مكالمة واردة',
           video: 'مكالمة فيديو', audio: 'مكالمة صوتية', declined: 'تم رفض المكالمة', busy: 'الطرف الآخر في مكالمة أخرى', admin: 'الإدارة', employee: 'موظف' },
-    en: { cam_fail: 'Camera unavailable — the call will be audio only', connected: '🟢 Connected', weak: '⚠️ Weak connection...', conn_failed: 'Could not establish the connection — the network may block it. Check the TURN server in call settings',
+    en: { rec_start:'Record call', rec_on:'🔴 Recording call', rec_saved:'Recording saved to Downloads', rec_other:'The other party is recording this call', rec_fail:'Recording is not supported on this device', cam_fail: 'Camera unavailable — the call will be audio only', connected: '🟢 Connected', weak: '⚠️ Weak connection...', conn_failed: 'Could not establish the connection — the network may block it. Check the TURN server in call settings',
           in_call: 'A call is already in progress', need_https: 'Calls require opening the app over HTTPS (not as a local file)', calling: 'Calling...', ringing_dev: 'Ringing…', no_answer: 'The call was not answered',
           start_failed: 'Could not start the call — check microphone and camera permission', ended: 'Call ended', answer_failed: 'Could not answer the call', incoming: 'Incoming call',
           video: 'Video call', audio: 'Voice call', declined: 'The call was declined', busy: 'The other person is on another call', admin: 'Management', employee: 'Employee' },
-    fr: { cam_fail: 'Caméra indisponible — l\'appel sera audio uniquement', connected: '🟢 Connecté', weak: '⚠️ Connexion faible...', conn_failed: 'Connexion impossible — le réseau la bloque peut-être. Vérifiez le serveur TURN dans les paramètres d\'appel',
+    fr: { rec_start:'Enregistrer l\'appel', rec_on:'🔴 Enregistrement en cours', rec_saved:'Enregistrement sauvegardé dans Téléchargements', rec_other:'L\'autre personne enregistre cet appel', rec_fail:'Enregistrement non pris en charge', cam_fail: 'Caméra indisponible — l\'appel sera audio uniquement', connected: '🟢 Connecté', weak: '⚠️ Connexion faible...', conn_failed: 'Connexion impossible — le réseau la bloque peut-être. Vérifiez le serveur TURN dans les paramètres d\'appel',
           in_call: 'Un appel est déjà en cours', need_https: 'Les appels nécessitent d\'ouvrir l\'application en HTTPS (pas comme fichier local)', calling: 'Appel en cours...', ringing_dev: 'Ça sonne…', no_answer: 'L\'appel est resté sans réponse',
           start_failed: 'Impossible de démarrer l\'appel — vérifiez l\'autorisation du micro et de la caméra', ended: 'Appel terminé', answer_failed: 'Impossible de répondre à l\'appel', incoming: 'Appel entrant',
           video: 'Appel vidéo', audio: 'Appel vocal', declined: 'L\'appel a été refusé', busy: 'Votre correspondant est déjà en ligne', admin: 'La direction', employee: 'Employé' }
@@ -11921,6 +11924,98 @@ let _discTimer = null, _incomingTimer = null, _connectedSoundPlayed = false;
 // سجل المكالمة في المحادثة: وقت الاتصال الفعلي، نتيجة الرفض، الموظف صاحب المحادثة، ومهلة الرنين عند المتصل
 let _callConnectedAt = 0, _callOutcome = '', _callEmpId = null, _ringTimeout = null;
 
+
+// ─── عدّاد المكالمة ───
+let _callTimerInt = null;
+function fmtCallTime(sec) {
+    const m = Math.floor(sec / 60), h = Math.floor(m / 60);
+    const pad = n => String(n).padStart(2, '0');
+    return (h > 0 ? pad(h) + ':' : '') + pad(m % 60) + ':' + pad(sec % 60);
+}
+function startCallTimer() {
+    const el = document.getElementById('callTimer'); if (!el || _callTimerInt) return;
+    el.style.display = 'block';
+    const tick = () => { el.textContent = fmtCallTime(Math.max(0, Math.floor((Date.now() - (_callConnectedAt || Date.now())) / 1000))); };
+    tick(); _callTimerInt = setInterval(tick, 1000);
+    const rb = document.getElementById('recBtn');
+    if (rb && window.MediaRecorder && (window.AudioContext || window.webkitAudioContext)) rb.style.display = '';
+    watchCallRecording();
+}
+function stopCallTimer() {
+    clearInterval(_callTimerInt); _callTimerInt = null;
+    const el = document.getElementById('callTimer'); if (el) { el.style.display = 'none'; el.textContent = '00:00'; }
+    const rb = document.getElementById('recBtn'); if (rb) rb.style.display = 'none';
+    const bn = document.getElementById('callRecBanner'); if (bn) bn.style.display = 'none';
+}
+
+// ─── تسجيل صوت المكالمة (يُحفظ في تنزيلات الهاتف) ───
+// يظهر للطرفين مؤشر «جارٍ التسجيل» احترامًا للخصوصية
+let _rec = null, _recCtx = null, _recChunks = [], _recRef = null;
+function watchCallRecording() {
+    if (!_callId || _recRef) return;
+    const mine = isAdmin ? 'admin' : 'emp';
+    _recRef = database.ref(`calls/${_callId}/recording`);
+    let warned = false;
+    _recRef.on('value', sn => {
+        const v = sn.val() || {};
+        const other = isAdmin ? !!v.emp : !!v.admin;
+        const bn = document.getElementById('callRecBanner'); if (!bn) return;
+        if (other) { bn.textContent = '🔴 ' + ct('rec_other'); bn.style.display = 'block'; if (!warned) { warned = true; showToast(ct('rec_other'), 'warning'); } }
+        else if (_rec) { bn.textContent = ct('rec_on'); bn.style.display = 'block'; }
+        else bn.style.display = 'none';
+    });
+}
+function toggleRecord() { if (_rec) stopRecording(true); else startRecording(); }
+function startRecording() {
+    try {
+        const ra = document.getElementById('remoteAudio');
+        const remote = ra && ra.srcObject;
+        if (!_localStream || !remote || !window.MediaRecorder) { showToast(ct('rec_fail'), 'warning'); return; }
+        const AC = window.AudioContext || window.webkitAudioContext;
+        _recCtx = new AC();
+        const dest = _recCtx.createMediaStreamDestination();
+        const la = _localStream.getAudioTracks();
+        if (la.length) _recCtx.createMediaStreamSource(new MediaStream(la)).connect(dest);
+        if (remote.getAudioTracks().length) _recCtx.createMediaStreamSource(remote).connect(dest);
+        const mimes = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+        const mt = mimes.find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+        _recChunks = [];
+        _rec = new MediaRecorder(dest.stream, mt ? { mimeType: mt } : undefined);
+        _rec.ondataavailable = e => { if (e.data && e.data.size) _recChunks.push(e.data); };
+        const t0 = Date.now(), recObj = _rec;
+        _rec.onstop = () => { finishRecording(recObj.mimeType || mt || 'audio/webm', t0); };
+        _rec.start(1000);
+        if (_callId) database.ref(`calls/${_callId}/recording/${isAdmin ? 'admin' : 'emp'}`).set(true);
+        const ic = document.getElementById('recIcon'); if (ic) ic.className = 'fas fa-stop';
+        const bn = document.getElementById('callRecBanner'); if (bn) { bn.textContent = ct('rec_on'); bn.style.display = 'block'; }
+    } catch (e) { console.warn('rec', e); _rec = null; showToast(ct('rec_fail'), 'danger'); }
+}
+function stopRecording(userAction) {
+    if (!_rec) return;
+    try { if (_rec.state !== 'inactive') _rec.stop(); } catch (e) {}
+    _rec = null;
+    try { if (_callId) database.ref(`calls/${_callId}/recording/${isAdmin ? 'admin' : 'emp'}`).remove(); } catch (e) {}
+    const ic = document.getElementById('recIcon'); if (ic) ic.className = 'fas fa-circle';
+}
+function finishRecording(mime, t0) {
+    try { if (_recCtx) _recCtx.close(); } catch (e) {} _recCtx = null;
+    if (!_recChunks.length) return;
+    const blob = new Blob(_recChunks, { type: mime }); _recChunks = [];
+    const ext = /mp4/.test(mime) ? 'm4a' : /ogg/.test(mime) ? 'ogg' : 'webm';
+    const d = new Date(), pad = n => String(n).padStart(2, '0');
+    const name = `BC_call_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.${ext}`;
+    if (window.BCNative && BCNative.saveFile) {
+        const fr = new FileReader();
+        fr.onload = () => { try { BCNative.saveFile(name, mime, String(fr.result).split(',')[1] || ''); showToast(ct('rec_saved'), 'success'); } catch (e) { showToast(ct('rec_fail'), 'danger'); } };
+        fr.readAsDataURL(blob);
+    } else {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.appendChild(a); a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+        showToast(ct('rec_saved'), 'success');
+    }
+}
+
 function resetCallState() {
     _callConnectedAt = 0; _callOutcome = ''; clearTimeout(_ringTimeout);
     _remoteDescSet = false; _applyingAnswer = false; _pendingRemoteCands = []; _localCandBuf = []; _callNodeReady = false;
@@ -11978,6 +12073,7 @@ function watchPc(pc) {
         if (st === 'connected') {
             clearTimeout(_discTimer);
             if (!_callConnectedAt) _callConnectedAt = Date.now();
+            startCallTimer();
             setCallStatus(ct('connected'));
             if (!_connectedSoundPlayed) { _connectedSoundPlayed = true; stopAllSounds(); if (_isCaller) playConnectedSound(); }
         } else if (st === 'disconnected') {
@@ -12165,6 +12261,8 @@ function rejectCall(reason) {
 // ─── إنهاء المكالمة (skipWrite: الطرف الآخر أنهاها أصلاً فلا نكتب في القاعدة) ───
 function endCall(skipWrite) {
     const wasActive = !!(_pc || _callId || _localStream);
+    stopRecording(false); stopCallTimer();
+    try { if (_recRef) { _recRef.off(); _recRef = null; } } catch (e) {}
     const id = _callId, caller = _isCaller, ref = _callRef, unanswered = !_remoteDescSet;
     const logInfo = { ready: _callNodeReady, connectedAt: _callConnectedAt, outcome: _callOutcome, empId: _callEmpId, type: _callType };
     try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) {}
