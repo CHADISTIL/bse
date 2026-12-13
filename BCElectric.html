@@ -9683,7 +9683,7 @@ window.openVideoViewer = function (url, name) {
 };
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261213-1200';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261213-1130';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -12226,12 +12226,12 @@ async function startCall(type) {
         });
         _callNodeReady = true;
         flushLocalCandidates('callerCandidates');
-        // إن لم يردّ أحد خلال 45 ثانية (مثلاً هاتفه مغلق) أنهِ المكالمة وسجّلها «لم يُرَدّ عليها»
+        // إن لم يردّ أحد خلال 65 ثانية (مثلاً هاتفه مغلق) أنهِ المكالمة وسجّلها «لم يُرَدّ عليها»
         const _thisCall = _callId;
         clearTimeout(_ringTimeout);
         _ringTimeout = setTimeout(() => {
             if (_isCaller && _callId === _thisCall && !_remoteDescSet) { showToast(ct('no_answer'), 'warning'); endCall(); }
-        }, 45000);
+        }, 65000);
 
         _callRef = database.ref(`calls/${_callId}`);
 
@@ -12475,7 +12475,7 @@ function listenForIncomingCalls() {
         if (!call || call.status !== 'ringing') return;
         if (String(call.callerId) === myId) return;
         // تجاهل المكالمات القديمة (أكثر من 30 ثانية)
-        if (Date.now() - (call.timestamp || 0) > 30000) return;
+        if (Date.now() - (call.timestamp || 0) > 60000) return;
         // مشغول بمكالمة أخرى: ارفض تلقائياً
         if (_pc || _callId) { database.ref(`calls/${snap.key}`).update({ status: 'rejected', reason: 'busy' }); return; }
         presentIncomingCall(snap.key, call);
@@ -12496,7 +12496,7 @@ function presentIncomingCall(callId, call) {
     clearTimeout(_incomingTimer);
     _incomingTimer = setTimeout(() => {
         if (window._pendingCall?.callId === callId && document.getElementById('incomingCallBanner').style.display !== 'none') rejectCall('timeout');
-    }, 30000);
+    }, 60000);
 }
 // أوقف الرنين وأخفِ شاشة الاتصال الوارد فور انتهاء المكالمة (قطعها المتصل أو أجاب جهاز آخر أو انتهت المهلة)
 let _incWatchRef = null;
@@ -12523,7 +12523,7 @@ function showIncomingFromId(callId, silent, autoAnswer) {
     if (!callId || _pc || _callId) { bcCallReady(); return; }
     database.ref(`calls/${callId}`).once('value', snap => {
         const call = snap.val();
-        const fresh = call && call.status === 'ringing' && (Date.now() - (call.timestamp || 0) < 45000);
+        const fresh = call && call.status === 'ringing' && (Date.now() - (call.timestamp || 0) < 65000);
         if (!fresh) { bcCallReady(); if (!silent) showToast(t('call_ended'), 'info'); return; }
         presentIncomingCall(callId, call);
         // الرد من إشعار التطبيق: نقبل المكالمة فورًا بدل انتظار ضغطة ثانية

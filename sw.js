@@ -15,8 +15,8 @@ const DB_URL  = 'https://faddi-410e9-default-rtdb.firebaseio.com';
 const ICON    = 'https://chadistil.github.io/bse/icon-192.png';
 const BADGE   = 'https://chadistil.github.io/bse/icon-72.png';
 
-const CALL_RING_MS   = 30000;   // مدة بقاء إشعار الرنين
-const CALL_STALE_MS  = 40000;   // رسالة وصلت متأخرة عن هذا → تُعرض كمكالمة فائتة لا كرنين
+const CALL_RING_MS   = 60000;   // مدة بقاء إشعار الرنين
+const CALL_STALE_MS  = 70000;   // رسالة وصلت متأخرة عن هذا → تُعرض كمكالمة فائتة لا كرنين
 // اهتزاز طويل متكرر يشبه الرنين (اهتزاز/إيقاف بالمللي ثانية)
 const CALL_VIBRATE = [700, 300, 700, 300, 700, 300, 700, 300, 700, 300, 700, 300, 700];
 
