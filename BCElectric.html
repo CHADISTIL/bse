@@ -3,6 +3,14 @@
 <head>
 <script>
 window._preload = new URLSearchParams(location.search).get('preload') === '1';   // صفحة مجهّزة في الخلفية أثناء الرنين: بلا أصوات ولا نوافذ
+(function () { try { const q = new URLSearchParams(location.search);
+  if (q.get('accept') === '1' && q.get('callId')) {
+    const c = document.createElement('div'); c.id = 'bootCallCover';
+    c.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:linear-gradient(160deg,#1A3178,#2348AA);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Cairo,sans-serif';
+    c.innerHTML = '<div style="width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:2.4rem">📞</div><div style="font-size:1.1rem;font-weight:800">' + (q.get('callerName') || '') + '</div><div style="opacity:.8;font-size:.9rem">جارٍ الاتصال…</div>';
+    document.documentElement.appendChild(c);
+    setTimeout(function () { var x = document.getElementById('bootCallCover'); if (x) x.remove(); }, 25000);
+  } } catch (e) {} })();
 /* فتح التطبيق للرد على مكالمة: ابدأ تجهيز الميكروفون فورًا بالتوازي مع تحميل الصفحة */
 (function () { try { const q = new URLSearchParams(location.search);
   if (q.get('accept') === '1' && q.get('callId') && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
@@ -1500,6 +1508,16 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
 .gc-ctl button{width:54px;height:54px;border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:1.15rem;cursor:pointer}
 .gc-ctl button.off{background:#ef4444}.gc-ctl button.on{background:#22c55e}
 .gc-ctl button.end{width:66px;height:66px;background:#ef4444;font-size:1.35rem}
+.cc-bar{width:100%;display:flex;flex-direction:column;align-items:center;gap:16px;padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px))}
+.cc-row{display:flex;justify-content:center;gap:6px;background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);border-radius:26px;padding:12px 8px;width:100%;max-width:430px}
+.cc-i{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:0}
+.cc-i>button{width:52px;height:52px;border-radius:50%;border:none;background:rgba(255,255,255,.16);color:#fff;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .12s,background .15s}
+.cc-i>button:active{transform:scale(.9)}
+.cc-i>button.off{background:#ef4444}.cc-i>button.on{background:#22c55e}
+.cc-i>span{color:#fff;font-size:.66rem;opacity:.85;font-weight:700;text-align:center;white-space:nowrap;font-family:Cairo,sans-serif}
+.cc-i:has(>button[style*="display:none"]),.cc-i:has(>button[style*="display: none"]){display:none}
+.cc-end{width:72px;height:72px;border-radius:50%;border:none;background:linear-gradient(135deg,#f87171,#dc2626);color:#fff;font-size:1.5rem;box-shadow:0 8px 22px rgba(220,38,38,.45);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .12s}
+.cc-end:active{transform:scale(.92)}
 .gc-pick{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;font-family:Cairo,sans-serif}
 .gc-pick-sheet{width:100%;max-height:75vh;background:#fff;color:#111827;border-radius:22px 22px 0 0;padding:14px 14px 18px;display:flex;flex-direction:column}
 .gc-pick-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.gc-pick-h button{border:none;background:#f1f5f9;border-radius:50%;width:34px;height:34px}
@@ -1839,13 +1857,15 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         <div id="callTimer" style="display:none;color:rgba(255,255,255,0.85);font-size:1.5rem;font-weight:700;font-family:monospace;letter-spacing:2px;direction:ltr;margin-bottom:6px;">00:00</div>
         <div id="callRecBanner" style="display:none;color:#fecaca;font-size:0.78rem;font-weight:700;font-family:Cairo,sans-serif;margin-bottom:8px;text-align:center;"></div>
         <!-- أزرار التحكم -->
-        <div style="display:flex;gap:11px;justify-content:center;align-items:center;flex-wrap:wrap;">
-            <button onclick="toggleMute()" id="muteBtn" style="width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,0.15);border:none;color:white;font-size:1.2rem;cursor:pointer;"><i class="fas fa-microphone" id="muteIcon"></i></button>
-            <button onclick="endCall()" style="width:68px;height:68px;border-radius:50%;background:#ef4444;border:none;color:white;font-size:1.4rem;cursor:pointer;"><i class="fas fa-phone-slash"></i></button>
-            <button onclick="toggleCamera()" id="camBtn" style="width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,0.15);border:none;color:white;font-size:1.2rem;cursor:pointer;"><i class="fas fa-video" id="camIcon"></i></button>
-            <button onclick="toggleRecord()" id="recBtn" style="display:none;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,0.15);border:none;color:white;font-size:1.1rem;cursor:pointer;"><i class="fas fa-circle" id="recIcon" style="color:#ef4444;"></i></button>
-            <button onclick="gcAddPicker()" id="addPartyBtn" title="+" style="display:none;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,0.15);border:none;color:white;font-size:1.15rem;cursor:pointer;"><i class="fas fa-user-plus"></i></button>
-            <button onclick="toggleSpeaker()" id="speakerBtn" style="width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,0.15);border:none;color:white;font-size:1.2rem;cursor:pointer;"><i class="fas fa-volume-up"></i></button>
+        <div class="cc-bar">
+            <div class="cc-row">
+                <div class="cc-i"><button type="button" onclick="toggleMute()" id="muteBtn"><i class="fas fa-microphone" id="muteIcon"></i></button><span data-cc="cc_mute"></span></div>
+                <div class="cc-i"><button type="button" onclick="toggleCamera()" id="camBtn"><i class="fas fa-video" id="camIcon"></i></button><span data-cc="cc_cam"></span></div>
+                <div class="cc-i"><button type="button" onclick="toggleSpeaker()" id="speakerBtn"><i class="fas fa-volume-up"></i></button><span data-cc="cc_spk"></span></div>
+                <div class="cc-i"><button type="button" onclick="toggleRecord()" id="recBtn" style="display:none"><i class="fas fa-circle" id="recIcon" style="color:#ef4444;"></i></button><span data-cc="cc_rec"></span></div>
+                <div class="cc-i"><button type="button" onclick="gcAddPicker()" id="addPartyBtn" style="display:none"><i class="fas fa-user-plus"></i></button><span data-cc="cc_add"></span></div>
+            </div>
+            <button type="button" class="cc-end" onclick="endCall()"><i class="fas fa-phone-slash"></i></button>
         </div>
     </div>
 
@@ -1853,12 +1873,14 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
     <div id="gcModal">
         <div class="gc-top"><div><b id="gcTitle"></b><small id="gcSub"></small></div><span id="gcTimer">00:00</span></div>
         <div id="gcGrid" class="gc-grid n1"></div>
-        <div class="gc-ctl">
-            <button type="button" id="gcMute" onclick="gcToggleMute()"><i class="fas fa-microphone"></i></button>
-            <button type="button" id="gcCam" onclick="gcToggleCam()"><i class="fas fa-video"></i></button>
-            <button type="button" id="gcAdd" onclick="gcAddPicker()" style="display:none"><i class="fas fa-user-plus"></i></button>
-            <button type="button" id="gcSpk" onclick="gcToggleSpk()"><i class="fas fa-volume-up"></i></button>
-            <button type="button" class="end" onclick="gcLeave()"><i class="fas fa-phone-slash"></i></button>
+        <div class="cc-bar">
+            <div class="cc-row">
+                <div class="cc-i"><button type="button" id="gcMute" onclick="gcToggleMute()"><i class="fas fa-microphone"></i></button><span data-cc="cc_mute"></span></div>
+                <div class="cc-i"><button type="button" id="gcCam" onclick="gcToggleCam()"><i class="fas fa-video"></i></button><span data-cc="cc_cam"></span></div>
+                <div class="cc-i"><button type="button" id="gcSpk" onclick="gcToggleSpk()"><i class="fas fa-volume-up"></i></button><span data-cc="cc_spk"></span></div>
+                <div class="cc-i"><button type="button" id="gcAdd" onclick="gcAddPicker()" style="display:none"><i class="fas fa-user-plus"></i></button><span data-cc="cc_add"></span></div>
+            </div>
+            <button type="button" class="cc-end" onclick="gcLeave()"><i class="fas fa-phone-slash"></i></button>
         </div>
     </div>
 
@@ -9745,7 +9767,7 @@ window.openVideoViewer = function (url, name) {
 };
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261214-0300';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261214-0330';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -12427,6 +12449,7 @@ function rejectCall(reason) {
 
 // ─── إنهاء المكالمة (skipWrite: الطرف الآخر أنهاها أصلاً فلا نكتب في القاعدة) ───
 function endCall(skipWrite) {
+    bcCallReady();
     const wasActive = !!(_pc || _callId || _localStream);
     stopRecording(false); stopCallTimer();
     try { if (window.BCNative && BCNative.callEnded) BCNative.callEnded(); } catch (e) {}
@@ -12512,6 +12535,7 @@ function toggleSpeaker() {
 function showCallModal(type) {
     // يطلب من النظام معاملة الصفحة كمكالمة (يخفض/يوقف صوت التطبيقات الأخرى حيث يدعم المتصفح ذلك)
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+    ccLabels(); bcCallReady();
     const modal = document.getElementById('callModal');
     { const ab = document.getElementById('addPartyBtn'); if (ab) ab.style.display = isAdmin ? '' : 'none'; }
     modal.style.display = 'flex';
@@ -12605,7 +12629,7 @@ function watchIncomingEnd(callId) {
         if (st === 'ended' || st === null) showToast(dt('missed_toast'), 'warning');
     });
 }
-function bcCallReady() { try { if (window.BCNative && BCNative.callUiReady) BCNative.callUiReady(); } catch (e) {} }
+function bcCallReady() { try { const c = document.getElementById('bootCallCover'); if (c) c.remove(); } catch (e) {} try { if (window.BCNative && BCNative.callUiReady) BCNative.callUiReady(); } catch (e) {} }
 function showIncomingFromId(callId, silent, autoAnswer) {
     if (!callId || _pc || _callId || GC) { bcCallReady(); return; }
     database.ref(`calls/${callId}`).once('value', snap => {
@@ -12614,7 +12638,7 @@ function showIncomingFromId(callId, silent, autoAnswer) {
         if (!fresh) { bcCallReady(); if (!silent) showToast(t('call_ended'), 'info'); return; }
         presentIncomingCall(callId, call);
         // الرد من إشعار التطبيق: نقبل المكالمة فورًا بدل انتظار ضغطة ثانية
-        if (autoAnswer) { try { answerCall(); } catch (e) {} setTimeout(bcCallReady, 600); }
+        if (autoAnswer) { try { answerCall(); } catch (e) {} setTimeout(bcCallReady, 20000); }
         else bcCallReady();
     });
 }
@@ -12631,9 +12655,10 @@ function handleLaunchCall() {
 // ═══════════════ مكالمات جماعية (شبكة Mesh عبر Firebase) ═══════════════
 const GC_MAX_VIDEO = 4;
 let GC = null, _gcMig = false;
-Object.assign(CALLTXT.ar, { gc_title: 'مكالمة جماعية', gc_joined: '{n} انضم إلى المكالمة', gc_left: '{n} غادر المكالمة', gc_declined: '{n} رفض المكالمة', gc_noans: '{n} لم يردّ', gc_calling: 'يتصل…', gc_video_full: 'الفيديو يتسع لأربعة أشخاص فقط — انضممت بالصوت', gc_add: 'إضافة طرف', gc_pick: 'اختر من تريد إضافته للمكالمة', gc_none: 'لا يوجد من يمكن إضافته', gc_alone: 'أنت وحدك في المكالمة', gc_you: 'أنت', gc_do_add: 'إضافة', gc_sfx: 'مكالمة جماعية', gc_ppl: '{n} مشارك' });
-Object.assign(CALLTXT.en, { gc_title: 'Group call', gc_joined: '{n} joined the call', gc_left: '{n} left the call', gc_declined: '{n} declined', gc_noans: '{n} did not answer', gc_calling: 'Calling…', gc_video_full: 'Video is limited to 4 people — you joined with audio only', gc_add: 'Add person', gc_pick: 'Choose who to add to the call', gc_none: 'Nobody available to add', gc_alone: 'You are alone in the call', gc_you: 'You', gc_do_add: 'Add', gc_sfx: 'Group call', gc_ppl: '{n} participants' });
-Object.assign(CALLTXT.fr, { gc_title: 'Appel de groupe', gc_joined: '{n} a rejoint l\'appel', gc_left: '{n} a quitté l\'appel', gc_declined: '{n} a refusé', gc_noans: '{n} n\'a pas répondu', gc_calling: 'Appel…', gc_video_full: 'La vidéo est limitée à 4 personnes — vous avez rejoint en audio', gc_add: 'Ajouter', gc_pick: 'Choisissez qui ajouter à l\'appel', gc_none: 'Personne à ajouter', gc_alone: 'Vous êtes seul dans l\'appel', gc_you: 'Vous', gc_do_add: 'Ajouter', gc_sfx: 'Appel de groupe', gc_ppl: '{n} participants' });
+Object.assign(CALLTXT.ar, { cc_mute: 'كتم', cc_cam: 'الكاميرا', cc_spk: 'المكبّر', cc_rec: 'تسجيل', cc_add: 'إضافة', gc_title: 'مكالمة جماعية', gc_joined: '{n} انضم إلى المكالمة', gc_left: '{n} غادر المكالمة', gc_declined: '{n} رفض المكالمة', gc_noans: '{n} لم يردّ', gc_calling: 'يتصل…', gc_video_full: 'الفيديو يتسع لأربعة أشخاص فقط — انضممت بالصوت', gc_add: 'إضافة طرف', gc_pick: 'اختر من تريد إضافته للمكالمة', gc_none: 'لا يوجد من يمكن إضافته', gc_alone: 'أنت وحدك في المكالمة', gc_you: 'أنت', gc_do_add: 'إضافة', gc_sfx: 'مكالمة جماعية', gc_ppl: '{n} مشارك' });
+Object.assign(CALLTXT.en, { cc_mute: 'Mute', cc_cam: 'Camera', cc_spk: 'Speaker', cc_rec: 'Record', cc_add: 'Add', gc_title: 'Group call', gc_joined: '{n} joined the call', gc_left: '{n} left the call', gc_declined: '{n} declined', gc_noans: '{n} did not answer', gc_calling: 'Calling…', gc_video_full: 'Video is limited to 4 people — you joined with audio only', gc_add: 'Add person', gc_pick: 'Choose who to add to the call', gc_none: 'Nobody available to add', gc_alone: 'You are alone in the call', gc_you: 'You', gc_do_add: 'Add', gc_sfx: 'Group call', gc_ppl: '{n} participants' });
+Object.assign(CALLTXT.fr, { cc_mute: 'Muet', cc_cam: 'Caméra', cc_spk: 'Haut-parleur', cc_rec: 'Enreg.', cc_add: 'Ajouter', gc_title: 'Appel de groupe', gc_joined: '{n} a rejoint l\'appel', gc_left: '{n} a quitté l\'appel', gc_declined: '{n} a refusé', gc_noans: '{n} n\'a pas répondu', gc_calling: 'Appel…', gc_video_full: 'La vidéo est limitée à 4 personnes — vous avez rejoint en audio', gc_add: 'Ajouter', gc_pick: 'Choisissez qui ajouter à l\'appel', gc_none: 'Personne à ajouter', gc_alone: 'Vous êtes seul dans l\'appel', gc_you: 'Vous', gc_do_add: 'Ajouter', gc_sfx: 'Appel de groupe', gc_ppl: '{n} participants' });
+function ccLabels() { document.querySelectorAll('[data-cc]').forEach(el => { el.textContent = ct(el.dataset.cc); }); }
 function gcT(k, n) { return ct(k).replace('{n}', n == null ? '' : n); }
 function gcMyId() { return isAdmin ? 'admin' : String(currentEmpId); }
 function gcMyName() { return isAdmin ? ct('admin') : ((currentEmpData && currentEmpData.name) || ct('employee')); }
@@ -12684,6 +12709,7 @@ function gcRender() {
     cb.firstChild.className = 'fas ' + (me.cam === false ? 'fa-video-slash' : 'fa-video');
 }
 function gcShow() {
+    ccLabels(); bcCallReady();
     const m = $id('gcModal');
     $id('gcTitle').textContent = GC.title || ct('gc_title');
     $id('gcTimer').textContent = '00:00';
