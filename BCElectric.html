@@ -9772,7 +9772,7 @@ window.openVideoViewer = function (url, name) {
 };
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261214-1000';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261214-1045';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -12525,22 +12525,30 @@ function toggleCamera() {
 let _facing = 'user';
 async function _swapVideoTrack(stream, senders) {
     const next = _facing === 'user' ? 'environment' : 'user';
-    const ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: next } } });
-    const nt = ns.getVideoTracks()[0]; if (!nt) return false;
     const old = stream.getVideoTracks()[0];
-    if (old) nt.enabled = old.enabled;
+    const wasOn = old ? old.enabled : true;
+    // أندرويد لا يسمح بفتح كاميرتين معًا: نوقف الحالية أولًا ثم نفتح الأخرى
+    if (old) { try { old.stop(); } catch (e) {} }
+    let ns = null, used = next;
+    try { ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { exact: next } } }); }
+    catch (e1) {
+        try { ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: next } } }); }
+        catch (e2) { ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: _facing } } }); used = _facing; }
+    }
+    const nt = ns.getVideoTracks()[0]; if (!nt) return false;
+    nt.enabled = wasOn;
     for (const sn of senders) { try { await sn.replaceTrack(nt); } catch (e) {} }
-    if (old) { stream.removeTrack(old); old.stop(); }
+    if (old) { try { stream.removeTrack(old); } catch (e) {} }
     stream.addTrack(nt);
-    _facing = next;
+    _facing = used;
     return true;
 }
 async function flipCamera() {
     if (!_localStream) return;
     try {
         const senders = _pc ? _pc.getSenders().filter(s => s.track && s.track.kind === 'video') : [];
-        if (await _swapVideoTrack(_localStream, senders)) { const lv = document.getElementById('localVideo'); lv.srcObject = _localStream; lv.play().catch(() => {}); }
-    } catch (e) { showToast(ct('start_failed'), 'warning'); }
+        const okf = await _swapVideoTrack(_localStream, senders); const lv = document.getElementById('localVideo'); lv.srcObject = _localStream; lv.play().catch(() => {}); if (!okf) showToast(ct('flip_failed'), 'warning');
+    } catch (e) { showToast(ct('flip_failed'), 'warning'); }
 }
 function hideVidPrep() { const v = document.getElementById('vidPrep'); if (v) v.style.display = 'none'; clearTimeout(window._vpT); }
 function showVidPrep() {
@@ -12712,9 +12720,9 @@ function handleLaunchCall() {
 // ═══════════════ مكالمات جماعية (شبكة Mesh عبر Firebase) ═══════════════
 const GC_MAX_VIDEO = 4;
 let GC = null, _gcMig = false;
-Object.assign(CALLTXT.ar, { vid_prep: 'جارٍ تجهيز الفيديو…', cc_mute: 'كتم', cc_cam: 'الكاميرا', cc_spk: 'المكبّر', cc_rec: 'تسجيل', cc_add: 'إضافة', gc_title: 'مكالمة جماعية', gc_joined: '{n} انضم إلى المكالمة', gc_left: '{n} غادر المكالمة', gc_declined: '{n} رفض المكالمة', gc_noans: '{n} لم يردّ', gc_calling: 'يتصل…', gc_video_full: 'الفيديو يتسع لأربعة أشخاص فقط — انضممت بالصوت', gc_add: 'إضافة طرف', gc_pick: 'اختر من تريد إضافته للمكالمة', gc_none: 'لا يوجد من يمكن إضافته', gc_alone: 'أنت وحدك في المكالمة', gc_you: 'أنت', gc_do_add: 'إضافة', gc_sfx: 'مكالمة جماعية', gc_ppl: '{n} مشارك' });
-Object.assign(CALLTXT.en, { vid_prep: 'Preparing video…', cc_mute: 'Mute', cc_cam: 'Camera', cc_spk: 'Speaker', cc_rec: 'Record', cc_add: 'Add', gc_title: 'Group call', gc_joined: '{n} joined the call', gc_left: '{n} left the call', gc_declined: '{n} declined', gc_noans: '{n} did not answer', gc_calling: 'Calling…', gc_video_full: 'Video is limited to 4 people — you joined with audio only', gc_add: 'Add person', gc_pick: 'Choose who to add to the call', gc_none: 'Nobody available to add', gc_alone: 'You are alone in the call', gc_you: 'You', gc_do_add: 'Add', gc_sfx: 'Group call', gc_ppl: '{n} participants' });
-Object.assign(CALLTXT.fr, { vid_prep: 'Préparation de la vidéo…', cc_mute: 'Muet', cc_cam: 'Caméra', cc_spk: 'Haut-parleur', cc_rec: 'Enreg.', cc_add: 'Ajouter', gc_title: 'Appel de groupe', gc_joined: '{n} a rejoint l\'appel', gc_left: '{n} a quitté l\'appel', gc_declined: '{n} a refusé', gc_noans: '{n} n\'a pas répondu', gc_calling: 'Appel…', gc_video_full: 'La vidéo est limitée à 4 personnes — vous avez rejoint en audio', gc_add: 'Ajouter', gc_pick: 'Choisissez qui ajouter à l\'appel', gc_none: 'Personne à ajouter', gc_alone: 'Vous êtes seul dans l\'appel', gc_you: 'Vous', gc_do_add: 'Ajouter', gc_sfx: 'Appel de groupe', gc_ppl: '{n} participants' });
+Object.assign(CALLTXT.ar, { flip_failed: 'تعذّر تبديل الكاميرا على هذا الجهاز', vid_prep: 'جارٍ تجهيز الفيديو…', cc_mute: 'كتم', cc_cam: 'الكاميرا', cc_spk: 'المكبّر', cc_rec: 'تسجيل', cc_add: 'إضافة', gc_title: 'مكالمة جماعية', gc_joined: '{n} انضم إلى المكالمة', gc_left: '{n} غادر المكالمة', gc_declined: '{n} رفض المكالمة', gc_noans: '{n} لم يردّ', gc_calling: 'يتصل…', gc_video_full: 'الفيديو يتسع لأربعة أشخاص فقط — انضممت بالصوت', gc_add: 'إضافة طرف', gc_pick: 'اختر من تريد إضافته للمكالمة', gc_none: 'لا يوجد من يمكن إضافته', gc_alone: 'أنت وحدك في المكالمة', gc_you: 'أنت', gc_do_add: 'إضافة', gc_sfx: 'مكالمة جماعية', gc_ppl: '{n} مشارك' });
+Object.assign(CALLTXT.en, { flip_failed: 'Could not switch camera on this device', vid_prep: 'Preparing video…', cc_mute: 'Mute', cc_cam: 'Camera', cc_spk: 'Speaker', cc_rec: 'Record', cc_add: 'Add', gc_title: 'Group call', gc_joined: '{n} joined the call', gc_left: '{n} left the call', gc_declined: '{n} declined', gc_noans: '{n} did not answer', gc_calling: 'Calling…', gc_video_full: 'Video is limited to 4 people — you joined with audio only', gc_add: 'Add person', gc_pick: 'Choose who to add to the call', gc_none: 'Nobody available to add', gc_alone: 'You are alone in the call', gc_you: 'You', gc_do_add: 'Add', gc_sfx: 'Group call', gc_ppl: '{n} participants' });
+Object.assign(CALLTXT.fr, { flip_failed: 'Impossible de changer de caméra sur cet appareil', vid_prep: 'Préparation de la vidéo…', cc_mute: 'Muet', cc_cam: 'Caméra', cc_spk: 'Haut-parleur', cc_rec: 'Enreg.', cc_add: 'Ajouter', gc_title: 'Appel de groupe', gc_joined: '{n} a rejoint l\'appel', gc_left: '{n} a quitté l\'appel', gc_declined: '{n} a refusé', gc_noans: '{n} n\'a pas répondu', gc_calling: 'Appel…', gc_video_full: 'La vidéo est limitée à 4 personnes — vous avez rejoint en audio', gc_add: 'Ajouter', gc_pick: 'Choisissez qui ajouter à l\'appel', gc_none: 'Personne à ajouter', gc_alone: 'Vous êtes seul dans l\'appel', gc_you: 'Vous', gc_do_add: 'Ajouter', gc_sfx: 'Appel de groupe', gc_ppl: '{n} participants' });
 function ccLabels() { document.querySelectorAll('[data-cc]').forEach(el => { el.textContent = ct(el.dataset.cc); }); }
 function gcT(k, n) { return ct(k).replace('{n}', n == null ? '' : n); }
 function gcMyId() { return isAdmin ? 'admin' : String(currentEmpId); }
@@ -12983,8 +12991,8 @@ async function gcFlipCam() {
     if (!GC || !GC.hasVid) return;
     try {
         const senders = []; Object.values(GC.peers).forEach(P => P.pc.getSenders().forEach(sn => { if (sn.track && sn.track.kind === 'video') senders.push(sn); }));
-        if (await _swapVideoTrack(GC.stream, senders)) { const T = GC.tiles[GC.me]; if (T) { T.v.srcObject = GC.stream; T.v.play().catch(() => {}); } }
-    } catch (e) { showToast(ct('start_failed'), 'warning'); }
+        const okg = await _swapVideoTrack(GC.stream, senders); const T = GC.tiles[GC.me]; if (T) { T.v.srcObject = GC.stream; T.v.play().catch(() => {}); } if (!okg) showToast(ct('flip_failed'), 'warning');
+    } catch (e) { showToast(ct('flip_failed'), 'warning'); }
 }
 function gcToggleSpk() {
     if (!GC || !(window.BCNative && BCNative.setSpeaker)) return;
