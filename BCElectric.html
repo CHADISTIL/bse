@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script>
+window._preload = new URLSearchParams(location.search).get('preload') === '1';   // صفحة مجهّزة في الخلفية أثناء الرنين: بلا أصوات ولا نوافذ
 /* فتح التطبيق للرد على مكالمة: ابدأ تجهيز الميكروفون فورًا بالتوازي مع تحميل الصفحة */
 (function () { try { const q = new URLSearchParams(location.search);
   if (q.get('accept') === '1' && q.get('callId') && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
@@ -2295,6 +2296,7 @@ const SND = { send: 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYw
 const _sndEl = {};
 let _sndLast = {};
 function playSnd(n) {
+    if (window._preload) return;
     try {
         if (localStorage.getItem('snd_off') === '1' || !SND[n]) return;
         const now = Date.now(); if (_sndLast[n] && now - _sndLast[n] < 350) return;   // لا تكرار متتابع
@@ -9743,7 +9745,7 @@ window.openVideoViewer = function (url, name) {
 };
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261214-0235';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261214-0300';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -12553,6 +12555,7 @@ function listenForIncomingCalls() {
         });
     }
     database.ref('calls').orderByChild('receiverId').equalTo(myId).on('child_added', snap => {
+        if (window._preload) return;   // صفحة مجهّزة في الخلفية: لا ترنّ ولا تعرض
         const call = snap.val();
         if (!call || call.status !== 'ringing') return;
         if (String(call.callerId) === myId) return;
