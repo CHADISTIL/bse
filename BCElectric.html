@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>
+/* فتح التطبيق للرد على مكالمة: ابدأ تجهيز الميكروفون فورًا بالتوازي مع تحميل الصفحة */
+(function () { try { const q = new URLSearchParams(location.search);
+  if (q.get('accept') === '1' && q.get('callId') && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    window._earlyMedia = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).catch(function () { return null; });
+    setTimeout(function () { if (window._earlyMedia) { window._earlyMedia.then(function (st) { if (st) st.getTracks().forEach(function (t) { t.stop(); }); }); window._earlyMedia = null; } }, 30000);
+  } } catch (e) {} })();
+</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>BC Electric</title>
@@ -6598,7 +6606,7 @@ function showAdminUI() {
     document.getElementById('welcomePage').style.display = 'none';
     document.getElementById('employeeProfilePage').style.display = 'none';
     // تشغيل مستمع إشعارات الهاتف
-    setTimeout(() => { _lastNotifTime = Date.now(); startFirebaseNotifListener(); listenForIncomingCalls(); if (typeof subscribeToPush === 'function') subscribeToPush(); }, 1000);
+    setTimeout(() => { _lastNotifTime = Date.now(); startFirebaseNotifListener(); listenForIncomingCalls(); if (typeof subscribeToPush === 'function') subscribeToPush(); }, new URLSearchParams(location.search).get('callId') ? 0 : 1000);
     document.getElementById('adminHeader').style.display = 'block';
     document.getElementById('addBtn').style.display = 'flex';
     const supBtn = document.getElementById('adminSettingsSupervisorBtn');
@@ -6679,7 +6687,7 @@ function showEmployeeUI() {
     document.getElementById('addBtn').style.display = 'none';
     updateEmployeeProfile(); renderDirectHistory(); updateNotificationBadge();
     // تشغيل مستمع إشعارات الهاتف للموظف
-    setTimeout(() => { _lastNotifTime = Date.now(); startFirebaseNotifListener(); if(currentEmpData) scheduleMonthEndWarning(currentEmpData); listenForIncomingCalls(); if (typeof subscribeToPush === 'function') subscribeToPush(); }, 1200);
+    setTimeout(() => { _lastNotifTime = Date.now(); startFirebaseNotifListener(); if(currentEmpData) scheduleMonthEndWarning(currentEmpData); listenForIncomingCalls(); if (typeof subscribeToPush === 'function') subscribeToPush(); }, new URLSearchParams(location.search).get('callId') ? 0 : 1200);
     // popup الحصص المعلقة فور الدخول
     setTimeout(() => checkAndShowSharePopup(), 900);
     // نافذة أول الشهر للموظف
@@ -9735,7 +9743,7 @@ window.openVideoViewer = function (url, name) {
 };
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261214-0030';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261214-0235';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -12190,6 +12198,10 @@ async function flushRemoteCandidates() {
 
 // الميكروفون (+ الكاميرا للفيديو، مع رجوع للصوت فقط إن تعذرت الكاميرا)
 async function getCallMedia(type) {
+    if (type !== 'video' && window._earlyMedia) {
+        const early = await window._earlyMedia; window._earlyMedia = null;
+        if (early && early.active) return early;
+    }
     const audio = { echoCancellation: true, noiseSuppression: true };
     try {
         return await navigator.mediaDevices.getUserMedia({ audio, video: type === 'video' ? { facingMode: 'user' } : false });
