@@ -7,7 +7,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
   if (q.get('accept') === '1' && q.get('callId')) {
     const c = document.createElement('div'); c.id = 'bootCallCover';
     c.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:linear-gradient(160deg,#1A3178,#2348AA);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Cairo,sans-serif';
-    c.innerHTML = '<div style="width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:2.4rem">📞</div><div style="font-size:1.1rem;font-weight:800">' + (q.get('callerName') || '') + '</div><div style="opacity:.8;font-size:.9rem">جارٍ الاتصال…</div>';
+    c.innerHTML = '<div style="width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;"><svg width="44" height="44" viewBox="0 0 24 24" fill="#fff"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></div><div style="font-size:1.1rem;font-weight:800">' + (q.get('callerName') || '') + '</div><div style="opacity:.8;font-size:.9rem">جارٍ الاتصال…</div>';
     document.documentElement.appendChild(c);
     setTimeout(function () { var x = document.getElementById('bootCallCover'); if (x) x.remove(); }, 25000);
   } } catch (e) {} })();
@@ -1518,6 +1518,9 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
 .cc-i:has(>button[style*="display:none"]),.cc-i:has(>button[style*="display: none"]){display:none}
 .cc-end{width:72px;height:72px;border-radius:50%;border:none;background:linear-gradient(135deg,#f87171,#dc2626);color:#fff;font-size:1.5rem;box-shadow:0 8px 22px rgba(220,38,38,.45);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .12s}
 .cc-end:active{transform:scale(.92)}
+.vp-spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;animation:vpSpin .8s linear infinite}
+@keyframes vpSpin{to{transform:rotate(360deg)}}
+.gc-flip{position:absolute;top:8px;right:8px;z-index:3;width:34px;height:34px;border-radius:50%;border:none;background:rgba(0,0,0,.5);color:#fff;font-size:.85rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .gc-pick{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;font-family:Cairo,sans-serif}
 .gc-pick-sheet{width:100%;max-height:75vh;background:#fff;color:#111827;border-radius:22px 22px 0 0;padding:14px 14px 18px;display:flex;flex-direction:column}
 .gc-pick-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.gc-pick-h button{border:none;background:#f1f5f9;border-radius:50%;width:34px;height:34px}
@@ -1846,7 +1849,9 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
     <div id="callModal" style="display:none;position:fixed;inset:0;background:#0a0a1a;z-index:9999;flex-direction:column;pointer-events:none;align-items:center;justify-content:space-between;padding:40px 20px 50px;">
         <!-- Videos -->
         <div id="videoArea" style="width:100%;flex:1;position:relative;display:flex;align-items:center;justify-content:center;">
-            <video id="remoteVideo" autoplay playsinline style="width:100%;max-height:60vh;border-radius:16px;background:#111;object-fit:cover;"></video>
+            <video id="remoteVideo" autoplay playsinline style="width:100%;height:100%;border-radius:22px;background:#111;object-fit:cover;"></video>
+            <div id="vidPrep" style="display:none;position:absolute;inset:0;border-radius:22px;background:linear-gradient(170deg,#16203a,#0c1226);flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;font-family:Cairo,sans-serif;"><div id="vidPrepAv" style="width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#1d4ed8);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:800;animation:pulse 1.6s infinite;"></div><div style="display:flex;align-items:center;gap:10px;font-size:.88rem;opacity:.85;"><span class="vp-spin"></span><span id="vidPrepTx"></span></div></div>
+            <button type="button" id="flipCamBtn" onclick="flipCamera()" style="display:none;position:absolute;bottom:128px;right:16px;z-index:3;width:34px;height:34px;border-radius:50%;border:none;background:rgba(0,0,0,.55);color:#fff;font-size:.85rem;cursor:pointer;align-items:center;justify-content:center;backdrop-filter:blur(6px);"><i class="fas fa-camera-rotate"></i></button>
             <video id="localVideo"  autoplay playsinline muted style="position:absolute;bottom:10px;right:10px;width:100px;height:140px;border-radius:12px;background:#222;object-fit:cover;border:2px solid #fff3;"></video>
             <div id="callStatus" style="position:absolute;top:16px;left:50%;transform:translateX(-50%);color:white;font-family:Cairo,sans-serif;font-size:0.9rem;background:rgba(0,0,0,0.5);padding:6px 16px;border-radius:20px;">جاري الاتصال...</div>
             <!-- مشاركون إضافيون -->
@@ -9767,7 +9772,7 @@ window.openVideoViewer = function (url, name) {
 };
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261214-0350';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261214-1000';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -12516,6 +12521,38 @@ function toggleCamera() {
     document.getElementById('camBtn').style.background = _mutedVideo ? '#ef4444' : 'rgba(255,255,255,0.15)';
 }
 
+// ─── تبديل الكاميرا الأمامية/الخلفية ───
+let _facing = 'user';
+async function _swapVideoTrack(stream, senders) {
+    const next = _facing === 'user' ? 'environment' : 'user';
+    const ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: next } } });
+    const nt = ns.getVideoTracks()[0]; if (!nt) return false;
+    const old = stream.getVideoTracks()[0];
+    if (old) nt.enabled = old.enabled;
+    for (const sn of senders) { try { await sn.replaceTrack(nt); } catch (e) {} }
+    if (old) { stream.removeTrack(old); old.stop(); }
+    stream.addTrack(nt);
+    _facing = next;
+    return true;
+}
+async function flipCamera() {
+    if (!_localStream) return;
+    try {
+        const senders = _pc ? _pc.getSenders().filter(s => s.track && s.track.kind === 'video') : [];
+        if (await _swapVideoTrack(_localStream, senders)) { const lv = document.getElementById('localVideo'); lv.srcObject = _localStream; lv.play().catch(() => {}); }
+    } catch (e) { showToast(ct('start_failed'), 'warning'); }
+}
+function hideVidPrep() { const v = document.getElementById('vidPrep'); if (v) v.style.display = 'none'; clearTimeout(window._vpT); }
+function showVidPrep() {
+    const v = document.getElementById('vidPrep'); if (!v) return;
+    document.getElementById('vidPrepTx').textContent = ct('vid_prep');
+    const pr = window._callPeer || {}, ph = callPhotoUrl(pr.role, pr.id), av = document.getElementById('vidPrepAv');
+    av.innerHTML = ph ? '' : '<i class="fas fa-video"></i>'; av.style.backgroundImage = ph ? 'url("' + ph + '"), linear-gradient(135deg,#3b82f6,#1d4ed8)' : '';
+    v.style.display = 'flex';
+    const rv = document.getElementById('remoteVideo'); rv.onplaying = hideVidPrep;
+    clearTimeout(window._vpT); window._vpT = setTimeout(hideVidPrep, 25000);
+}
+
 // ─── تبديل السماعة (كتم صوت الطرف الآخر) ───
 let _spkOn = false;
 function _spkPaint() { const b = document.getElementById('speakerBtn'); if (b) b.style.background = _spkOn ? '#22c55e' : 'rgba(255,255,255,0.15)'; }
@@ -12546,6 +12583,9 @@ function showCallModal(type) {
     document.querySelectorAll('.audio-call-icon').forEach(el => el.remove());
     document.getElementById('videoArea').style.display = 'flex';
     document.getElementById('remoteVideo').style.display = isVideo ? 'block' : 'none';
+    _facing = 'user'; hideVidPrep();
+    { const fb = document.getElementById('flipCamBtn'); if (fb) fb.style.display = isVideo ? 'flex' : 'none'; }
+    if (isVideo) showVidPrep();
     document.getElementById('localVideo').style.display = isVideo ? 'block' : 'none';
     document.getElementById('camBtn').style.display = isVideo ? '' : 'none';
     // إعادة ضبط أزرار التحكم
@@ -12672,9 +12712,9 @@ function handleLaunchCall() {
 // ═══════════════ مكالمات جماعية (شبكة Mesh عبر Firebase) ═══════════════
 const GC_MAX_VIDEO = 4;
 let GC = null, _gcMig = false;
-Object.assign(CALLTXT.ar, { cc_mute: 'كتم', cc_cam: 'الكاميرا', cc_spk: 'المكبّر', cc_rec: 'تسجيل', cc_add: 'إضافة', gc_title: 'مكالمة جماعية', gc_joined: '{n} انضم إلى المكالمة', gc_left: '{n} غادر المكالمة', gc_declined: '{n} رفض المكالمة', gc_noans: '{n} لم يردّ', gc_calling: 'يتصل…', gc_video_full: 'الفيديو يتسع لأربعة أشخاص فقط — انضممت بالصوت', gc_add: 'إضافة طرف', gc_pick: 'اختر من تريد إضافته للمكالمة', gc_none: 'لا يوجد من يمكن إضافته', gc_alone: 'أنت وحدك في المكالمة', gc_you: 'أنت', gc_do_add: 'إضافة', gc_sfx: 'مكالمة جماعية', gc_ppl: '{n} مشارك' });
-Object.assign(CALLTXT.en, { cc_mute: 'Mute', cc_cam: 'Camera', cc_spk: 'Speaker', cc_rec: 'Record', cc_add: 'Add', gc_title: 'Group call', gc_joined: '{n} joined the call', gc_left: '{n} left the call', gc_declined: '{n} declined', gc_noans: '{n} did not answer', gc_calling: 'Calling…', gc_video_full: 'Video is limited to 4 people — you joined with audio only', gc_add: 'Add person', gc_pick: 'Choose who to add to the call', gc_none: 'Nobody available to add', gc_alone: 'You are alone in the call', gc_you: 'You', gc_do_add: 'Add', gc_sfx: 'Group call', gc_ppl: '{n} participants' });
-Object.assign(CALLTXT.fr, { cc_mute: 'Muet', cc_cam: 'Caméra', cc_spk: 'Haut-parleur', cc_rec: 'Enreg.', cc_add: 'Ajouter', gc_title: 'Appel de groupe', gc_joined: '{n} a rejoint l\'appel', gc_left: '{n} a quitté l\'appel', gc_declined: '{n} a refusé', gc_noans: '{n} n\'a pas répondu', gc_calling: 'Appel…', gc_video_full: 'La vidéo est limitée à 4 personnes — vous avez rejoint en audio', gc_add: 'Ajouter', gc_pick: 'Choisissez qui ajouter à l\'appel', gc_none: 'Personne à ajouter', gc_alone: 'Vous êtes seul dans l\'appel', gc_you: 'Vous', gc_do_add: 'Ajouter', gc_sfx: 'Appel de groupe', gc_ppl: '{n} participants' });
+Object.assign(CALLTXT.ar, { vid_prep: 'جارٍ تجهيز الفيديو…', cc_mute: 'كتم', cc_cam: 'الكاميرا', cc_spk: 'المكبّر', cc_rec: 'تسجيل', cc_add: 'إضافة', gc_title: 'مكالمة جماعية', gc_joined: '{n} انضم إلى المكالمة', gc_left: '{n} غادر المكالمة', gc_declined: '{n} رفض المكالمة', gc_noans: '{n} لم يردّ', gc_calling: 'يتصل…', gc_video_full: 'الفيديو يتسع لأربعة أشخاص فقط — انضممت بالصوت', gc_add: 'إضافة طرف', gc_pick: 'اختر من تريد إضافته للمكالمة', gc_none: 'لا يوجد من يمكن إضافته', gc_alone: 'أنت وحدك في المكالمة', gc_you: 'أنت', gc_do_add: 'إضافة', gc_sfx: 'مكالمة جماعية', gc_ppl: '{n} مشارك' });
+Object.assign(CALLTXT.en, { vid_prep: 'Preparing video…', cc_mute: 'Mute', cc_cam: 'Camera', cc_spk: 'Speaker', cc_rec: 'Record', cc_add: 'Add', gc_title: 'Group call', gc_joined: '{n} joined the call', gc_left: '{n} left the call', gc_declined: '{n} declined', gc_noans: '{n} did not answer', gc_calling: 'Calling…', gc_video_full: 'Video is limited to 4 people — you joined with audio only', gc_add: 'Add person', gc_pick: 'Choose who to add to the call', gc_none: 'Nobody available to add', gc_alone: 'You are alone in the call', gc_you: 'You', gc_do_add: 'Add', gc_sfx: 'Group call', gc_ppl: '{n} participants' });
+Object.assign(CALLTXT.fr, { vid_prep: 'Préparation de la vidéo…', cc_mute: 'Muet', cc_cam: 'Caméra', cc_spk: 'Haut-parleur', cc_rec: 'Enreg.', cc_add: 'Ajouter', gc_title: 'Appel de groupe', gc_joined: '{n} a rejoint l\'appel', gc_left: '{n} a quitté l\'appel', gc_declined: '{n} a refusé', gc_noans: '{n} n\'a pas répondu', gc_calling: 'Appel…', gc_video_full: 'La vidéo est limitée à 4 personnes — vous avez rejoint en audio', gc_add: 'Ajouter', gc_pick: 'Choisissez qui ajouter à l\'appel', gc_none: 'Personne à ajouter', gc_alone: 'Vous êtes seul dans l\'appel', gc_you: 'Vous', gc_do_add: 'Ajouter', gc_sfx: 'Appel de groupe', gc_ppl: '{n} participants' });
 function ccLabels() { document.querySelectorAll('[data-cc]').forEach(el => { el.textContent = ct(el.dataset.cc); }); }
 function gcT(k, n) { return ct(k).replace('{n}', n == null ? '' : n); }
 function gcMyId() { return isAdmin ? 'admin' : String(currentEmpId); }
@@ -12785,6 +12825,7 @@ async function gcJoin(room, stream, type, opts) {
     GC.parts[me] = { name: GC.name, video: hasVid, cam: hasVid, muted: false };
     const L = gcTile(me, GC.name);
     L.v.srcObject = stream; try { L.v.play().catch(() => {}); } catch (e) {}
+    if (hasVid) { const fb = document.createElement('button'); fb.type = 'button'; fb.className = 'gc-flip'; fb.innerHTML = '<i class="fas fa-camera-rotate"></i>'; fb.onclick = gcFlipCam; L.el.appendChild(fb); }
     gcWatchSpeak(me, stream);
     gcRender();
     const pRef = database.ref(`gcalls/${room}/p`); GC.refs.push(pRef);
@@ -12937,6 +12978,13 @@ function gcToggleCam() {
     if (!GC || !GC.hasVid) return; const p = GC.parts[GC.me] || {}, on = p.cam === false;
     GC.stream.getVideoTracks().forEach(t => { t.enabled = on; });
     GC.meRef.update({ cam: on });
+}
+async function gcFlipCam() {
+    if (!GC || !GC.hasVid) return;
+    try {
+        const senders = []; Object.values(GC.peers).forEach(P => P.pc.getSenders().forEach(sn => { if (sn.track && sn.track.kind === 'video') senders.push(sn); }));
+        if (await _swapVideoTrack(GC.stream, senders)) { const T = GC.tiles[GC.me]; if (T) { T.v.srcObject = GC.stream; T.v.play().catch(() => {}); } }
+    } catch (e) { showToast(ct('start_failed'), 'warning'); }
 }
 function gcToggleSpk() {
     if (!GC || !(window.BCNative && BCNative.setSpeaker)) return;
