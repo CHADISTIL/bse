@@ -1888,7 +1888,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
     <div id="incomingCallBanner" style="display:none;position:fixed;inset:0;background:linear-gradient(180deg,#0f1f4e 0%,#1a1a2e 100%);z-index:9998;flex-direction:column;align-items:center;justify-content:space-between;padding:80px 30px 60px;pointer-events:none;">
         <!-- أيقونة المتصل -->
         <div style="display:flex;flex-direction:column;align-items:center;gap:16px;">
-            <div style="width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#1d4ed8);display:flex;align-items:center;justify-content:center;font-size:2.5rem;color:white;box-shadow:0 0 0 12px rgba(59,130,246,0.15),0 0 0 24px rgba(59,130,246,0.08);animation:pulse 2s infinite;">
+            <div id="incomingCallAv" style="width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#1d4ed8);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:2.5rem;color:white;box-shadow:0 0 0 12px rgba(59,130,246,0.15),0 0 0 24px rgba(59,130,246,0.08);animation:pulse 2s infinite;">
                 <i id="incomingCallIcon" class="fas fa-phone"></i>
             </div>
             <div style="color:white;font-size:1.4rem;font-weight:800;font-family:Cairo,sans-serif;text-align:center;" id="incomingCallName"></div>
@@ -9767,7 +9767,7 @@ window.openVideoViewer = function (url, name) {
 };
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261214-0330';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261214-0350';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -12284,6 +12284,7 @@ async function startCall(type) {
     _isCaller = true;
     _callId = `call_${currentEmpId}_${Date.now()}`;
     _callEmpId = currentEmpId; // المحادثة التي يُسجَّل فيها سجل المكالمة
+    window._callPeer = isAdmin ? { role: 'employee', id: currentEmpId } : { role: 'admin', id: 'admin' };
 
     try {
         _localStream = await getCallMedia(type);
@@ -12384,6 +12385,7 @@ async function answerCall() {
     const callData = window._pendingCall;
     if (!callData) return;
     if (callData.room) return gcAnswer(callData);
+    window._callPeer = { role: callData.callerRole, id: callData.callerId };
     if (_pc || _callId) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         showToast(ct('need_https'), 'danger'); return;
@@ -12560,6 +12562,8 @@ function showCallModal(type) {
         icon.className = 'audio-call-icon';
         icon.style.cssText = 'width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,#1e3a8a,#3b82f6);display:flex;align-items:center;justify-content:center;font-size:2.5rem;color:white;animation:pulse 1.5s infinite;';
         icon.innerHTML = '<i class="fas fa-phone"></i>';
+        const pr = window._callPeer || {}; const ph = callPhotoUrl(pr.role, pr.id);
+        if (ph) { icon.style.backgroundSize = 'cover'; icon.style.backgroundPosition = 'center'; paintCallCircle(icon, ph, icon.firstChild); }
         document.getElementById('videoArea').appendChild(icon);
     }
 }
@@ -12593,13 +12597,26 @@ function listenForIncomingCalls() {
     });
 }
 
+// صورة الطرف الآخر داخل دائرة الاتصال بدل أيقونة الهاتف (صورة الموظف، أو شعار التطبيق للإدارة)
+function callPhotoUrl(role, id) {
+    if (role === 'admin' || String(id) === 'admin') return 'icon-192.png';
+    const e = (typeof employees !== 'undefined' && employees) ? employees.find(x => String(x.id) === String(id)) : null;
+    const u = e && e.img ? String(e.img) : '';
+    return (u.startsWith('http') || u.startsWith('data:')) ? u : '';
+}
+function paintCallCircle(el, url, iconEl) {
+    if (!el) return;
+    if (url) { el.style.backgroundImage = 'url("' + url.replace(/"/g, '%22') + '"), linear-gradient(135deg,#3b82f6,#1d4ed8)'; if (iconEl) iconEl.style.display = 'none'; }
+    else { el.style.backgroundImage = ''; if (iconEl) iconEl.style.display = ''; }
+}
 // عرض شاشة المكالمة الواردة (يُستعمل للمكالمات الحية وعند فتح التطبيق من إشعار)
 function presentIncomingCall(callId, call) {
     const dispName = call.callerRole === 'admin' ? ct('admin') : (call.callerName || ct('incoming'));
-    window._pendingCall = { callId, callerName: dispName, callType: call.type, room: call.room || null };
+    window._pendingCall = { callId, callerName: dispName, callType: call.type, room: call.room || null, callerRole: call.callerRole, callerId: call.callerId };
     document.getElementById('incomingCallName').textContent = dispName;
     document.getElementById('incomingCallType').textContent = (call.type === 'video' ? ct('video') : ct('audio')) + (call.room ? ' · ' + ct('gc_sfx') : '');
     document.getElementById('incomingCallIcon').className = call.type === 'video' ? 'fas fa-video' : 'fas fa-phone';
+    paintCallCircle(document.getElementById('incomingCallAv'), callPhotoUrl(call.callerRole, call.callerId), document.getElementById('incomingCallIcon'));
     const b = document.getElementById('incomingCallBanner'); b.style.display = 'flex'; b.style.pointerEvents = 'auto';
     startRinging(); // نغمة رنين للمستقبل
     watchIncomingEnd(callId);
