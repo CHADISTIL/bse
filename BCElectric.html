@@ -48,6 +48,14 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         @keyframes msgWiggle{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(-14deg)}20%{transform:rotate(12deg)}30%{transform:rotate(-9deg)}40%{transform:rotate(6deg)}50%{transform:rotate(0)}}
         @keyframes msgPop{from{transform:scale(0)}60%{transform:scale(1.25)}to{transform:scale(1)}}
         @keyframes voicePulse { 0%,100%{opacity:1} 50%{opacity:.25} }
+        .msg-link{color:inherit;text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+        .lpv{display:block;width:240px;max-width:100%;border-radius:12px;overflow:hidden;background:rgba(0,0,0,.12);margin-top:6px;text-decoration:none;color:inherit;cursor:pointer;direction:ltr;text-align:left}
+        .chat-message.admin .lpv{background:rgba(100,116,139,.12)}
+        .lpv img{display:block;width:100%;max-height:140px;object-fit:cover;background:rgba(0,0,0,.1)}
+        .lpv .lpt{padding:8px 10px 9px}
+        .lpv .lps{font-size:.64rem;font-weight:700;opacity:.65;text-transform:uppercase;letter-spacing:.3px}
+        .lpv .lph{font-size:.8rem;font-weight:800;margin-top:2px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+        .lpv .lpd{font-size:.7rem;opacity:.75;margin-top:2px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
         .vidmsg{position:relative;width:240px;max-width:100%;border-radius:14px;overflow:hidden;background:#0b1220;margin-bottom:4px;direction:ltr;-webkit-touch-callout:none}
         .vidmsg video{display:block;width:100%;height:auto;min-height:130px;max-height:260px;object-fit:contain;background:#0b1220}
         .vidmsg .vbig{position:absolute;left:50%;top:calc(50% - 16px);transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#fff;background:linear-gradient(135deg,var(--primary-mid,#1e3a8a),var(--primary-light,#2563eb));box-shadow:0 6px 18px rgba(0,0,0,.4);transition:opacity .2s,transform .15s}
@@ -9461,7 +9469,7 @@ function chatBubble(m, cont) {
     } else if (m.type === 'audio') {
         inner = `<div class="vmsg" data-src="${puEsc(m.fileData || '')}" data-dur="${Number(m.duration) || 0}"><button type="button" class="vp" aria-label="${t('voice_play')}"><i class="fas fa-play"></i></button><div class="vb"><div class="vw">${voiceBars(m.id || m.timestamp)}</div><div class="vm"><span class="vt">${voiceFmt(m.duration)}</span><button type="button" class="vs">1×</button></div></div></div>`;
     } else {
-        inner = hlText(m.text || '');
+        inner = linkifyHtml(m.text || '');
     }
     const mine = isMine(m);
     // ✓ رمادية = أُرسلت · ✓ زرقاء = وصلت إلى هاتف المستقبِل (متصل) · ✓✓ زرقاء = قُرئت (في المجموعة: قرأها الجميع)
@@ -9478,6 +9486,7 @@ function chatBubble(m, cont) {
     const im = div.querySelector('.chat-img');
     if (im) { im.src = m.fileData; im.onclick = () => { if (div._lp) return; openImageViewer(m.fileData, m.fileName); }; }
     const vidm = div.querySelector('.vidmsg'); if (vidm) vidBind(vidm, m);
+    if (!m.type || m.type === 'text') { try { chatLinkExtras(div, m); } catch (e) {} }
     const cfile = div.querySelector('.chat-file');
     if (cfile) {
         cfile.onclick = ev => { if (div._lp) return; if (ev.target.closest('.cf-dl')) { bcDownload(m.fileData, m.fileName || 'file'); return; } bcDownload(m.fileData, m.fileName || 'file'); };
@@ -9857,7 +9866,7 @@ window.openVideoViewer = function (url, name) {
             <div id="vvN" style="flex:1;min-width:0;font-size:0.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;"></div>
             <button type="button" id="vvD" style="background:rgba(255,255,255,0.15);border:none;color:white;width:40px;height:40px;border-radius:50%;font-size:1.05rem;cursor:pointer;flex-shrink:0;"><i class="fas fa-download"></i></button>
         </div>
-        <div style="flex:1;display:flex;align-items:center;justify-content:center;min-height:0;"><video controls autoplay playsinline style="max-width:100%;max-height:100%;"></video></div>`;
+        <div style="flex:1;position:relative;min-height:0;"><video controls autoplay playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;"></video></div>`;
     document.body.appendChild(v);
     $id('vvN').textContent = name || ''; const vd = v.querySelector('video'); vd.src = url;
     $id('vvD').onclick = () => bcDownload(url, name || 'video.mp4');
@@ -9865,7 +9874,7 @@ window.openVideoViewer = function (url, name) {
 };
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261215-0330';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261215-0400';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -10005,6 +10014,62 @@ function voiceBars(seed) {
     let out = '', v = 0.5;
     for (let i = 0; i < 34; i++) { h = Math.imul(h ^ (h >>> 15), 2246822507); h ^= h >>> 13; const r = ((h >>> 0) % 1000) / 1000; v = Math.max(0.18, Math.min(1, v * 0.45 + r * 0.7)); out += `<i style="height:${Math.round(14 + v * 86)}%"></i>`; }
     return out;
+}
+// ─── الروابط داخل الرسائل: نص قابل للنقر + (فيديو/صورة مباشرة أو بطاقة معاينة) ───
+const URL_RE = /https?:\/\/[^\s<>"']+/gi;
+const IMG_URL_RE = /\.(jpe?g|png|gif|webp|bmp|avif|svg)(\?[^#]*)?(#.*)?$/i;
+const VID_URL_RE = /\.(mp4|mov|webm|m4v|3gp|mkv)(\?[^#]*)?(#.*)?$/i;
+function trimUrl(u) { return u.replace(/[).,;!?،؛\]]+$/, ''); }
+function linkifyHtml(raw) {
+    raw = String(raw == null ? '' : raw);
+    let out = '', last = 0, m; URL_RE.lastIndex = 0;
+    while ((m = URL_RE.exec(raw))) {
+        const u = trimUrl(m[0]);
+        out += hlText(raw.slice(last, m.index));
+        out += `<a class="msg-link" href="${puEsc(u)}" target="_blank" rel="noopener noreferrer">${hlText(u)}</a>`;
+        last = m.index + u.length; URL_RE.lastIndex = last;
+    }
+    return out + hlText(raw.slice(last));
+}
+const _lpCache = new Map();
+async function linkPreviewData(u) {
+    if (_lpCache.has(u)) return _lpCache.get(u);
+    let d = null;
+    try {
+        if (_workerUrl) {
+            const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 8000);
+            const r = await fetch(_workerUrl + '/link-preview?url=' + encodeURIComponent(u), { signal: ctl.signal }); clearTimeout(tm);
+            const j = await r.json(); if (j && (j.title || j.image)) d = j;
+        }
+    } catch (e) {}
+    _lpCache.set(u, d); return d;
+}
+function chatLinkExtras(div, m) {
+    const u0 = (String(m.text || '').match(/https?:\/\/[^\s<>"']+/i) || [])[0]; if (!u0) return;
+    const u = trimUrl(u0), slot = document.createElement('div');
+    const sm = div.querySelector('small'); const bub = { appendChild: x => { sm ? div.insertBefore(x, sm) : div.appendChild(x); return x; } };
+    if (VID_URL_RE.test(u)) {
+        const nm = decodeURIComponent((u.split('?')[0].split('/').pop()) || 'video.mp4');
+        slot.innerHTML = `<div class="vidmsg" style="margin-top:6px;"><video preload="metadata" playsinline></video><button type="button" class="vbig" aria-label="play"><i class="fas fa-play"></i></button>
+            <div class="vbar"><span class="vtm">0:00</span><div class="vsk"><div><i></i></div></div><button type="button" class="vbt vfs" aria-label="fullscreen"><i class="fas fa-expand"></i></button><button type="button" class="vbt vdl" aria-label="download"><i class="fas fa-download"></i></button></div></div>`;
+        bub.appendChild(slot); vidBind(slot.firstElementChild, { fileData: u, fileName: nm });
+    } else if (IMG_URL_RE.test(u)) {
+        const im = document.createElement('img'); im.className = 'chat-img'; im.loading = 'lazy';
+        im.style.cssText = 'pointer-events:auto;max-width:200px;max-height:200px;border-radius:10px;cursor:pointer;display:block;margin-top:6px;';
+        im.onerror = () => im.remove();
+        im.onclick = () => { if (div._lp) return; openImageViewer(u, decodeURIComponent(u.split('?')[0].split('/').pop() || '')); };
+        im.src = u; bub.appendChild(im);
+    } else {
+        linkPreviewData(u).then(d => {
+            if (!d || !div.isConnected) return;
+            const a = document.createElement('a'); a.className = 'lpv'; a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer';
+            a.innerHTML = (d.image ? `<img alt="" loading="lazy">` : '') + `<div class="lpt"><div class="lps"></div><div class="lph"></div><div class="lpd"></div></div>`;
+            a.querySelector('.lps').textContent = d.site || ''; a.querySelector('.lph').textContent = d.title || '';
+            const dd = a.querySelector('.lpd'); if (d.desc) dd.textContent = d.desc; else dd.remove();
+            const im = a.querySelector('img'); if (im) { im.onerror = () => im.remove(); im.src = d.image; }
+            bub.appendChild(a);
+        });
+    }
 }
 // مشغّل الفيديو داخل الدردشة (نفس تصميم مشغّل الرسائل الصوتية)
 let _vidPlaying = null;
