@@ -1275,7 +1275,6 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         body.bubble #appContainer { visibility:hidden; }
         body.bubble #chatModal { visibility:visible; padding:0 !important; background:var(--bg); }
         body.bubble #chatModal .modal-sheet { max-width:none !important; border-radius:0 !important; }
-        body.bubble #chatModal .chat-back { display:none !important; }
 
         /* ═══ WELCOME v2 ═══ */
         .wl2-hero { position:relative; overflow:hidden; text-align:center; color:#fff; padding:64px 20px 26px; border-radius:30px; background:linear-gradient(145deg,var(--primary),var(--primary-light),var(--accent)); box-shadow:var(--sh-lg); }
@@ -1846,7 +1845,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
                 <button onclick="startCall('audio')" data-i18n-title="audio_call" title="Audio" class="chat-hd-btn chat-call a"><i class="fas fa-phone"></i></button>
                 <button onclick="startCall('video')" data-i18n-title="video_call" title="Video" class="chat-hd-btn chat-call v"><i class="fas fa-video"></i></button>
                 <button type="button" class="chat-hd-btn" onclick="openChatSettings()"><i class="fas fa-gear"></i></button>
-                <button type="button" class="chat-hd-btn chat-back" onclick="closeModal('chatModal')" aria-label="close"><i class="fas fa-times"></i></button>
+                <button type="button" class="chat-hd-btn chat-back" onclick="if(document.body.classList.contains('bubble')&&window.BCNative&&BCNative.closePanel){BCNative.closePanel();return}closeModal('chatModal')" aria-label="close"><i class="fas fa-times"></i></button>
             </div>
             <div id="chatSearchBar"><i class="fas fa-magnifying-glass" style="color:var(--text-secondary);margin-inline-start:8px;"></i><input id="chatSearchInp" type="text" oninput="chatSearchInput(this.value)"><span class="cs-n" id="chatSearchN"></span><button type="button" class="cs-b" onclick="chatSearchStep(-1)"><i class="fas fa-chevron-up"></i></button><button type="button" class="cs-b" onclick="chatSearchStep(1)"><i class="fas fa-chevron-down"></i></button><button type="button" class="cs-b" onclick="chatSearchToggle()"><i class="fas fa-times"></i></button></div>
             <div class="chat-wrap">
@@ -9920,7 +9919,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261215-0830';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261215-0930';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
