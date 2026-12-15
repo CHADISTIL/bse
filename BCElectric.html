@@ -48,7 +48,8 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         @keyframes msgWiggle{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(-14deg)}20%{transform:rotate(12deg)}30%{transform:rotate(-9deg)}40%{transform:rotate(6deg)}50%{transform:rotate(0)}}
         @keyframes msgPop{from{transform:scale(0)}60%{transform:scale(1.25)}to{transform:scale(1)}}
         @keyframes voicePulse { 0%,100%{opacity:1} 50%{opacity:.25} }
-        .msg-link{color:inherit;text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+        .msg-link{color:inherit;text-decoration:underline;text-underline-offset:2px;word-break:break-all;direction:ltr;unicode-bidi:isolate;display:inline-block;max-width:100%;vertical-align:bottom}
+        .msg-link .lk-ic{width:15px;height:15px;border-radius:4px;vertical-align:-3px;margin-inline-end:5px;background:rgba(255,255,255,.85);object-fit:contain}
         .lpv{display:block;width:240px;max-width:100%;border-radius:12px;overflow:hidden;background:rgba(0,0,0,.12);margin-top:6px;text-decoration:none;color:inherit;cursor:pointer;direction:ltr;text-align:left}
         .chat-message.admin .lpv{background:rgba(100,116,139,.12)}
         .lpv img{display:block;width:100%;max-height:140px;object-fit:cover;background:rgba(0,0,0,.1)}
@@ -9874,7 +9875,7 @@ window.openVideoViewer = function (url, name) {
 };
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261215-0400';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261215-0430';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -10020,29 +10021,35 @@ const URL_RE = /https?:\/\/[^\s<>"']+/gi;
 const IMG_URL_RE = /\.(jpe?g|png|gif|webp|bmp|avif|svg)(\?[^#]*)?(#.*)?$/i;
 const VID_URL_RE = /\.(mp4|mov|webm|m4v|3gp|mkv)(\?[^#]*)?(#.*)?$/i;
 function trimUrl(u) { return u.replace(/[).,;!?،؛\]]+$/, ''); }
+// عرض مختصر للرابط: النطاق + أول 5 رموز بعده ثم «…»
+function shortUrl(u) {
+    const m = u.match(/^https?:\/\/([^\/?#]+)(.*)$/i); if (!m) return u;
+    const rest = m[2] === '/' ? '' : m[2];
+    return m[1] + (rest.length > 5 ? rest.slice(0, 5) + '…' : rest);
+}
+function linkHost(u) { const m = u.match(/^(https?:\/\/[^\/?#]+)/i); return m ? m[1] : ''; }
 function linkifyHtml(raw) {
     raw = String(raw == null ? '' : raw);
     let out = '', last = 0, m; URL_RE.lastIndex = 0;
     while ((m = URL_RE.exec(raw))) {
         const u = trimUrl(m[0]);
         out += hlText(raw.slice(last, m.index));
-        out += `<a class="msg-link" href="${puEsc(u)}" target="_blank" rel="noopener noreferrer">${hlText(u)}</a>`;
+        out += `<a class="msg-link" href="${puEsc(u)}" target="_blank" rel="noopener noreferrer" title="${puEsc(u)}"><img class="lk-ic" alt="" src="${puEsc(linkHost(u))}/favicon.ico" onerror="this.style.display='none'">${hlText(shortUrl(u))}</a>`;
         last = m.index + u.length; URL_RE.lastIndex = last;
     }
     return out + hlText(raw.slice(last));
 }
 const _lpCache = new Map();
 async function linkPreviewData(u) {
-    if (_lpCache.has(u)) return _lpCache.get(u);
+    const c = _lpCache.get(u); if (c && (c.d || Date.now() - c.t < 60000)) return c.d;
     let d = null;
     try {
-        if (_workerUrl) {
-            const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 8000);
-            const r = await fetch(_workerUrl + '/link-preview?url=' + encodeURIComponent(u), { signal: ctl.signal }); clearTimeout(tm);
-            const j = await r.json(); if (j && (j.title || j.image)) d = j;
-        }
-    } catch (e) {}
-    _lpCache.set(u, d); return d;
+        const base = _workerUrl || 'https://bc-electric-push.jawrab.workers.dev';
+        const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 10000);
+        const r = await fetch(base + '/link-preview?url=' + encodeURIComponent(u), { signal: ctl.signal }); clearTimeout(tm);
+        const j = await r.json(); if (j && (j.title || j.image)) d = j;
+    } catch (e) { console.warn('link-preview', e && e.message); }
+    _lpCache.set(u, { d, t: Date.now() }); return d;
 }
 function chatLinkExtras(div, m) {
     const u0 = (String(m.text || '').match(/https?:\/\/[^\s<>"']+/i) || [])[0]; if (!u0) return;
