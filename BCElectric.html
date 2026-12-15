@@ -9848,7 +9848,7 @@ window.openVideoViewer = function (url, name) {
 };
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261215-0300';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261215-0310';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -9870,7 +9870,7 @@ async function checkForUpdate() {
     if (_updShown || !navigator.onLine) return;
     try {
         const r = await fetch(location.pathname + '?_=' + Date.now(), { cache: 'no-store' });
-        const m = (await r.text()).match(/^const APP_VERSION = '20261215-0300']+)'/m);
+        const m = (await r.text()).match(/^const APP_VERSION = '([^']+)'/m);
         if (m && m[1] !== APP_VERSION) showUpdateBanner();
     } catch (e) {}
 }
