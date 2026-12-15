@@ -9857,25 +9857,55 @@ function openChatMedia(tab) {
     o.querySelectorAll('.md-tab').forEach(b => { b.onclick = () => { cur.tab = b.dataset.t; draw(); }; });
     draw();
 }
-window.openVideoViewer = function (url, name) {
+window.openVideoViewer = function (url, name, startAt) {
     $id('vidViewer')?.remove();
     const v = document.createElement('div');
     v.id = 'vidViewer';
-    v.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:5300;display:flex;flex-direction:column;';
-    v.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;color:white;gap:10px;">
-            <button id="vvX" style="background:rgba(255,255,255,0.15);border:none;color:white;width:40px;height:40px;border-radius:50%;font-size:1.1rem;cursor:pointer;flex-shrink:0;"><i class="fas fa-times"></i></button>
+    v.style.cssText = 'position:fixed;inset:0;background:#000;z-index:99990;display:flex;flex-direction:column;direction:ltr;';
+    v.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;color:white;gap:10px;position:relative;z-index:3;background:linear-gradient(rgba(0,0,0,.7),transparent);">
+            <button type="button" id="vvX" style="background:rgba(255,255,255,0.15);border:none;color:white;width:40px;height:40px;border-radius:50%;font-size:1.1rem;cursor:pointer;flex-shrink:0;"><i class="fas fa-times"></i></button>
             <div id="vvN" style="flex:1;min-width:0;font-size:0.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;"></div>
             <button type="button" id="vvD" style="background:rgba(255,255,255,0.15);border:none;color:white;width:40px;height:40px;border-radius:50%;font-size:1.05rem;cursor:pointer;flex-shrink:0;"><i class="fas fa-download"></i></button>
         </div>
-        <div style="flex:1;position:relative;min-height:0;"><video controls autoplay playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;"></video></div>`;
+        <div id="vvBox" style="flex:1;position:relative;min-height:0;margin-top:-64px;">
+            <video id="vvV" playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;"></video>
+            <button type="button" id="vvBig" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:72px;height:72px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#fff;background:linear-gradient(135deg,var(--primary-mid,#1e3a8a),var(--primary-light,#2563eb));box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:2;"><i class="fas fa-play" style="margin-left:4px;"></i></button>
+            <div id="vvBar" style="position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:30px 16px calc(14px + env(safe-area-inset-bottom,0px));color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75));z-index:2;">
+                <button type="button" id="vvP" style="border:none;background:rgba(255,255,255,.18);color:#fff;width:40px;height:40px;border-radius:50%;font-size:.95rem;cursor:pointer;flex:0 0 auto;"><i class="fas fa-play"></i></button>
+                <span id="vvT" style="font-size:.74rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;">0:00</span>
+                <div id="vvS" style="flex:1;height:28px;display:flex;align-items:center;cursor:pointer;touch-action:none;"><div style="width:100%;height:5px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden;"><i id="vvF" style="display:block;height:100%;width:0;background:#fff;border-radius:3px;"></i></div></div>
+                <button type="button" id="vvM" style="border:none;background:rgba(255,255,255,.18);color:#fff;width:40px;height:40px;border-radius:50%;font-size:.9rem;cursor:pointer;flex:0 0 auto;"><i class="fas fa-volume-high"></i></button>
+            </div>
+        </div>`;
     document.body.appendChild(v);
-    $id('vvN').textContent = name || ''; const vd = v.querySelector('video'); vd.src = url;
+    $id('vvN').textContent = name || '';
+    const vd = $id('vvV'), big = $id('vvBig'), bar = $id('vvBar');
+    const fmt = x => { x = Math.max(0, Math.floor(x || 0)); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); };
+    const upd = () => { const d = vd.duration; $id('vvF').style.width = (isFinite(d) && d ? vd.currentTime / d * 100 : 0) + '%'; $id('vvT').textContent = fmt(vd.currentTime) + ' / ' + fmt(d); };
+    const paintP = () => { $id('vvP').innerHTML = '<i class="fas ' + (vd.paused ? 'fa-play' : 'fa-pause') + '"></i>'; big.style.display = vd.paused ? 'flex' : 'none'; };
+    let hideT = null;
+    const showBar = () => { bar.style.opacity = '1'; clearTimeout(hideT); if (!vd.paused) hideT = setTimeout(() => { bar.style.opacity = '0'; }, 2800); };
+    const toggle = () => { if (vd.paused) vd.play().catch(() => {}); else vd.pause(); };
+    vd.onplay = () => { paintP(); showBar(); }; vd.onpause = () => { paintP(); showBar(); };
+    vd.ontimeupdate = upd; vd.onloadedmetadata = () => { if (startAt) { try { vd.currentTime = startAt; } catch (e) {} } upd(); };
+    vd.onended = () => { vd.currentTime = 0; paintP(); };
+    vd.onerror = () => showToast(t('voice_fail'), 'warning');
+    big.onclick = toggle; $id('vvP').onclick = toggle;
+    vd.onclick = () => { if (bar.style.opacity === '0') showBar(); else toggle(); };
+    $id('vvM').onclick = () => { vd.muted = !vd.muted; $id('vvM').innerHTML = '<i class="fas ' + (vd.muted ? 'fa-volume-xmark' : 'fa-volume-high') + '"></i>'; };
+    const sk = $id('vvS'); let drag = false;
+    const seek = ev => { const r = sk.getBoundingClientRect(), f = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)); if (isFinite(vd.duration)) { try { vd.currentTime = f * vd.duration; } catch (e) {} upd(); } };
+    sk.onpointerdown = ev => { drag = true; try { sk.setPointerCapture(ev.pointerId); } catch (e) {} seek(ev); showBar(); };
+    sk.onpointermove = ev => { if (drag) seek(ev); }; sk.onpointerup = sk.onpointercancel = () => { drag = false; };
     $id('vvD').onclick = () => bcDownload(url, name || 'video.mp4');
-    $id('vvX').onclick = () => { try { vd.pause(); } catch (e) {} v.remove(); };
+    $id('vvX').onclick = () => { try { vd.pause(); } catch (e) {} clearTimeout(hideT); v.remove(); };
+    vd.src = url; paintP(); upd();
+    vd.play().catch(() => {});
 };
 
+
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261215-0450';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261215-0510';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -10100,7 +10130,7 @@ function vidBind(el, m) {
     sk.onpointerdown = ev => { ev.stopPropagation(); drag = true; try { sk.setPointerCapture(ev.pointerId); } catch (e) {} seek(ev); };
     sk.onpointermove = ev => { if (drag) seek(ev); };
     sk.onpointerup = sk.onpointercancel = () => { drag = false; };
-    el.querySelector('.vfs').onclick = ev => { ev.stopPropagation(); try { vd.pause(); } catch (e) {} openVideoViewer(m.fileData, m.fileName); };
+    el.querySelector('.vfs').onclick = ev => { ev.stopPropagation(); const t0 = vd.currentTime; try { vd.pause(); } catch (e) {} openVideoViewer(m.fileData, m.fileName, t0); };
     el.querySelector('.vdl').onclick = ev => { ev.stopPropagation(); bcDownload(m.fileData, m.fileName || 'video.mp4'); };
 }
 function voiceBind(el) {
