@@ -9294,6 +9294,23 @@ function chatResetUI() {
     _chatQ = ''; _chatHits = []; _chatHitI = -1;
     const b = $id('chatSearchBar'), i = $id('chatSearchInp'); if (b) b.style.display = 'none'; if (i) i.value = '';
 }
+// تثبيت العرض عند آخر رسالة أثناء فتح الدردشة: تأخر وصول الرسائل/الصور لا يرفع الصفحة
+(function () {
+    let stick = false, tm = null;
+    function bind() {
+        const d = document.getElementById('chatMessagesList'); if (!d || d._sb) return; d._sb = 1;
+        const go = () => { if (stick && !_chatQ) d.scrollTop = d.scrollHeight; };
+        try { new MutationObserver(go).observe(d, { childList: true, subtree: true }); } catch (e) {}
+        try { new ResizeObserver(go).observe(d); } catch (e) {}
+        d.addEventListener('load', go, true); d.addEventListener('loadedmetadata', go, true);
+        ['touchstart', 'wheel'].forEach(ev => d.addEventListener(ev, () => { stick = false; }, { passive: true }));
+    }
+    window.chatStickBottom = function (ms) {
+        stick = true; clearTimeout(tm); tm = setTimeout(() => { stick = false; }, ms || 2500);
+        bind();
+        const d = document.getElementById('chatMessagesList'); if (d && !_chatQ) d.scrollTop = d.scrollHeight;
+    };
+})();
 function openChat(suspId) {
     // suspId: موظف معلَّق الخدمات يراسل الإدارة دون تسجيل دخول (لا مكالمات ولا ملفات)
     _suspChatId = (suspId != null) ? suspId : null;
@@ -9305,6 +9322,7 @@ function openChat(suspId) {
     const fl = document.querySelector('#chatModal label[for="fileInput"]'); if (fl) fl.style.display = susp ? 'none' : '';
     const mb = $id('micBtn'); if (mb) mb.style.display = (susp || !window.MediaRecorder || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) ? 'none' : '';
     $id('chatModal').style.display = 'flex';
+    chatStickBottom(2500);
     loadMessages();
     if (!susp) setTimeout(maybeAskPermissions, 500);
 }
@@ -9317,6 +9335,7 @@ function openGroupChat(gid) {
     const fl = document.querySelector('#chatModal label[for="fileInput"]'); if (fl) fl.style.display = '';
     const mb = $id('micBtn'); if (mb) mb.style.display = (!window.MediaRecorder || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) ? 'none' : '';
     $id('chatModal').style.display = 'flex';
+    chatStickBottom(2500);
     loadMessages();
 }
 function openChatAsAdmin(id) { closeModal('hiddenEmployeesModal'); currentEmpId = id; currentEmpData = employees.find(e => e.id == id); openChat(); }
@@ -9919,7 +9938,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261215-0930';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261215-1000';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
