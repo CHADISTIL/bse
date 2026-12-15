@@ -1273,6 +1273,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         /* ═══ غلاف أندرويد: وضع الفقاعة ═══ */
         body.bubble { background:var(--bg); }
         body.bubble #appContainer { visibility:hidden; }
+        body.bubble #callModal, body.bubble #gcModal { visibility:visible; }
         body.bubble #chatModal { visibility:visible; padding:0 !important; background:var(--bg); }
         body.bubble #chatModal .modal-sheet { max-width:none !important; border-radius:0 !important; }
 
@@ -9331,7 +9332,7 @@ function openGroupChat(gid) {
     _suspChatId = null; _chatCtx = { gid }; chatResetUI();
     chatHdFill();
     $id('clearChatBtn').style.display = isAdmin ? 'block' : 'none';
-    document.querySelectorAll('#chatModal button[onclick^="startCall"]').forEach(b => { b.style.display = document.body.classList.contains('bubble') ? 'none' : ''; });
+    document.querySelectorAll('#chatModal button[onclick^="startCall"]').forEach(b => { b.style.display = ''; });
     const fl = document.querySelector('#chatModal label[for="fileInput"]'); if (fl) fl.style.display = '';
     const mb = $id('micBtn'); if (mb) mb.style.display = (!window.MediaRecorder || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) ? 'none' : '';
     $id('chatModal').style.display = 'flex';
@@ -9959,7 +9960,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261215-1040';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261215-1310';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -12670,11 +12671,9 @@ function watchPc(pc) {
 
 // ─── بدء مكالمة ───
 async function startCall(type) {
-    if (_chatCtx) { startGroupCall(type); return; }   // داخل مجموعة: مكالمة جماعية
-    // من الفقاعة: نفتح التطبيق كاملاً ونبدأ الاتصال هناك
-    if (document.body.classList.contains('bubble') && window.BCNative && BCNative.openMainCall) {
-        try { BCNative.openMainCall(String(currentEmpId), isAdmin ? 'admin' : 'emp', type); return; } catch (e) {}
-    }
+    if (_chatCtx) { if (document.body.classList.contains('bubble') && window.BCNative && BCNative.panelFull) { try { BCNative.panelFull(true); } catch (e) {} } startGroupCall(type); return; }   // داخل مجموعة: مكالمة جماعية
+    // من لوحة الفقاعة: تبدأ المكالمة داخل اللوحة نفسها فورًا (تتحول لملء الشاشة)
+    if (document.body.classList.contains('bubble') && window.BCNative && BCNative.panelFull) { try { BCNative.panelFull(true); } catch (e) {} }
     if (_pc || _callId || GC) { showToast(ct('in_call'), 'warning'); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         showToast(ct('need_https'), 'danger'); return;
@@ -13013,6 +13012,7 @@ function showCallModal(type) {
 
 // ─── استمع للمكالمات الواردة ───
 function listenForIncomingCalls() {
+    if (document.body.classList.contains('bubble')) return;   // الرنين الوارد تتولاه شاشة التطبيق الأصلية
     if (window._callListenerOn) return;
     window._callListenerOn = true;
     handleLaunchCall();
