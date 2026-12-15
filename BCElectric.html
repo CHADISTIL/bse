@@ -5165,9 +5165,10 @@ function cfRender() {
         const th = x.kind === 'img' ? `<img src="${puEsc(x.m.fileData)}" loading="lazy" style="width:44px;height:44px;border-radius:10px;object-fit:cover;">` : `<span style="width:44px;height:44px;border-radius:10px;background:var(--bg2);display:flex;align-items:center;justify-content:center;color:var(--primary-mid);"><i class="fas ${ic[x.kind]}"></i></span>`;
         return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-light);">${th}
             <div style="flex:1;min-width:0;"><div style="font-size:.8rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${puEsc(nm)}</div><div style="font-size:.68rem;color:var(--text-secondary);">${puEsc(x.en || '')} · ${d}${x.m.fileSize ? ' · ' + puEsc(x.m.fileSize) : ''}</div></div>
-            <a href="${puEsc(x.m.fileData)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm" title="${dt('cf_open')}"><i class="fas fa-up-right-from-square"></i></a>
+            <button type="button" class="btn btn-outline btn-sm cf-dlb" data-id="${puEsc(x.m.id)}"><i class="fas fa-download"></i></button>
             <button type="button" class="btn btn-danger btn-sm" onclick="cfDelete(${x.eid},'${x.m.id}')"><i class="fas fa-trash"></i></button></div>`;
     }).join('') : `<p style="text-align:center;padding:22px;color:var(--text-secondary);font-size:.8rem;">${dt('cf_none')}</p>`;
+    document.querySelectorAll('#cfList .cf-dlb').forEach(b => { const x = rows.find(r => String(r.m.id) === b.dataset.id); if (x) b.onclick = () => bcDownload(x.m.fileData, x.m.fileName || 'file'); });
 }
 // حذف مباشر من Cloudinary عبر الـ Worker (السرّ محفوظ في Cloudflare لا في التطبيق)
 async function cldDestroy(urls) {
@@ -9003,32 +9004,99 @@ function fmtMsgDate(m) {
     return formatNotifTime(m && m.time);
 }
 
-// عرض الصورة بالحجم الكامل (انقر على الصورة؛ انقر على الخلفية أو ✕ للإغلاق؛ انقر على الصورة للتكبير)
+// ─── تحميل ملف إلى الجهاز (التطبيق: مجلد التنزيلات/BC Electric، المتصفح: تنزيل عادي) ───
+const DLTX = { ar: ['جارٍ التحميل…', 'تم الحفظ في التنزيلات', 'تعذر التحميل'], en: ['Downloading…', 'Saved to Downloads', 'Download failed'], fr: ['Téléchargement…', 'Enregistré dans Téléchargements', 'Échec du téléchargement'] };
+window.bcDownload = async function (url, name) {
+    const L = DLTX[currentLang] || DLTX.ar; name = name || 'file';
+    try {
+        showToast(L[0], 'info');
+        const r = await fetch(url); const b = await r.blob();
+        if (window.BCNative && BCNative.saveFile) {
+            const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(b); });
+            if (BCNative.saveFile(name, b.type || 'application/octet-stream', b64)) showToast(L[1], 'success'); else showToast(L[2], 'danger');
+        } else {
+            const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name;
+            document.body.appendChild(a); a.click();
+            setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+            showToast(L[1], 'success');
+        }
+    } catch (e) {
+        try { const a = document.createElement('a'); a.href = url; a.download = name; a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove(); } catch (e2) { showToast(L[2], 'danger'); }
+    }
+};
+
+// عرض الصورة بالحجم الكامل: نقر مزدوج للتكبير، قرص بإصبعين للتكبير/التصغير، سحب لتحريك الصورة
 window.openImageViewer = function(url, name) {
     document.getElementById('imgViewer')?.remove();
     const v = document.createElement('div');
     v.id = 'imgViewer';
-    v.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.94);z-index:5300;display:flex;flex-direction:column;';
-    v.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;color:white;gap:10px;">
-            <button style="background:rgba(255,255,255,0.15);border:none;color:white;width:40px;height:40px;border-radius:50%;font-size:1.1rem;cursor:pointer;flex-shrink:0;" onclick="document.getElementById('imgViewer').remove()"><i class="fas fa-times"></i></button>
-            <div style="flex:1;min-width:0;font-size:0.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;"></div>
-            <a id="imgViewerOpen" target="_blank" rel="noopener" style="background:rgba(255,255,255,0.15);color:white;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;text-decoration:none;"><i class="fas fa-up-right-from-square"></i></a>
+    v.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:5300;display:flex;flex-direction:column;';
+    v.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;color:white;gap:10px;position:relative;z-index:2;">
+            <button type="button" id="ivX" style="background:rgba(255,255,255,0.15);border:none;color:white;width:40px;height:40px;border-radius:50%;font-size:1.1rem;cursor:pointer;flex-shrink:0;"><i class="fas fa-times"></i></button>
+            <div id="ivN" style="flex:1;min-width:0;font-size:0.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;"></div>
+            <button type="button" id="ivD" style="background:rgba(255,255,255,0.15);border:none;color:white;width:40px;height:40px;border-radius:50%;font-size:1.05rem;cursor:pointer;flex-shrink:0;"><i class="fas fa-download"></i></button>
         </div>
-        <div id="imgViewerBox" style="flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;" onclick="if(event.target===this)document.getElementById('imgViewer').remove()">
-            <img id="imgViewerImg" style="pointer-events:auto;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;">
+        <div id="imgViewerBox" style="flex:1;overflow:hidden;position:relative;touch-action:none;">
+            <img id="imgViewerImg" draggable="false" style="position:absolute;left:50%;top:50%;max-width:100%;max-height:100%;transform-origin:0 0;user-select:none;-webkit-user-drag:none;will-change:transform;">
         </div>`;
     document.body.appendChild(v);
-    v.children[0].children[1].textContent = name || '';
-    const img = document.getElementById('imgViewerImg'); img.src = url;
-    document.getElementById('imgViewerOpen').href = url;
-    let zoomed = false;
-    img.onclick = () => {
-        zoomed = !zoomed;
-        const box = document.getElementById('imgViewerBox');
-        img.style.maxWidth = zoomed ? 'none' : '100%'; img.style.maxHeight = zoomed ? 'none' : '100%';
-        img.style.width = zoomed ? '200%' : ''; img.style.cursor = zoomed ? 'zoom-out' : 'zoom-in';
-        box.style.alignItems = zoomed ? 'flex-start' : 'center'; box.style.justifyContent = zoomed ? 'flex-start' : 'center';
+    v.querySelector('#ivN').textContent = name || '';
+    v.querySelector('#ivX').onclick = () => v.remove();
+    v.querySelector('#ivD').onclick = () => bcDownload(url, name || 'image.jpg');
+    const box = v.querySelector('#imgViewerBox'), img = v.querySelector('#imgViewerImg');
+    let sc = 1, tx = 0, ty = 0, base = { w: 0, h: 0 };
+    const apply = () => { img.style.transform = `translate(${tx}px,${ty}px) scale(${sc})`; };
+    const clamp = () => {
+        const bw = box.clientWidth, bh = box.clientHeight, w = base.w * sc, h = base.h * sc;
+        const ox = (bw - w) / 2, oy = (bh - h) / 2;     // موضع الزاوية العلوية اليسرى عند التمركز
+        tx = w <= bw ? ox : Math.min(0, Math.max(bw - w, tx));
+        ty = h <= bh ? oy : Math.min(0, Math.max(bh - h, ty));
     };
+    const fit = () => {
+        const bw = box.clientWidth, bh = box.clientHeight, nw = img.naturalWidth || 1, nh = img.naturalHeight || 1;
+        const r = Math.min(bw / nw, bh / nh, 1 * Math.max(1, 1));
+        const k = Math.min(bw / nw, bh / nh);
+        base = { w: nw * k, h: nh * k };
+        img.style.width = base.w + 'px'; img.style.height = base.h + 'px'; img.style.maxWidth = 'none'; img.style.maxHeight = 'none';
+        img.style.left = '0'; img.style.top = '0';
+        sc = 1; clamp(); apply();
+    };
+    img.onload = fit; img.src = url; if (img.complete) fit();
+    const zoomAt = (cx, cy, ns) => {
+        ns = Math.max(1, Math.min(6, ns));
+        const k = ns / sc, r = box.getBoundingClientRect(), px = cx - r.left, py = cy - r.top;
+        tx = px - (px - tx) * k; ty = py - (py - ty) * k; sc = ns; clamp(); apply();
+    };
+    const pts = new Map(); let pd = 0, lastTap = 0, moved = false, startX = 0, startY = 0;
+    box.addEventListener('pointerdown', e => {
+        box.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        moved = false; startX = e.clientX; startY = e.clientY;
+        if (pts.size === 2) { const [a, b] = [...pts.values()]; pd = Math.hypot(a.x - b.x, a.y - b.y); }
+    });
+    box.addEventListener('pointermove', e => {
+        const p = pts.get(e.pointerId); if (!p) return;
+        if (pts.size === 2) {
+            pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+            if (pd) zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, sc * d / pd);
+            pd = d; moved = true; return;
+        }
+        const dx = e.clientX - p.x, dy = e.clientY - p.y;
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 6) moved = true;
+        if (sc > 1) { tx += dx; ty += dy; clamp(); apply(); }
+    });
+    const up = e => {
+        pts.delete(e.pointerId); pd = 0;
+        if (e.type === 'pointerup' && !moved && pts.size === 0) {
+            const now = Date.now();
+            if (now - lastTap < 300) { lastTap = 0; if (sc > 1.05) { sc = 1; clamp(); apply(); } else zoomAt(e.clientX, e.clientY, 2.5); }
+            else lastTap = now;
+        }
+    };
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    box.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, sc * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); }, { passive: false });
+    window.addEventListener('resize', fit, { once: true });
 };
 
 // قائمة الضغط المطول على رسالة: نسخ النص (للنصوص) وحذف (للإدارة)
@@ -9366,11 +9434,13 @@ function chatBubble(m, cont) {
     } else if (m.type === 'file') {
         const ext = (m.fileName || '').split('.').pop().toLowerCase();
         const icon = { pdf: 'fa-file-pdf', doc: 'fa-file-word', docx: 'fa-file-word', xls: 'fa-file-excel', xlsx: 'fa-file-excel', mp3: 'fa-file-audio', mp4: 'fa-file-video' }[ext] || 'fa-file';
-        inner = `<a href="${m.fileData}" download="${puEsc(m.fileName || 'file')}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none;background:rgba(0,0,0,0.1);padding:8px 12px;border-radius:10px;margin-bottom:4px;">
-            <i class="fas ${icon}" style="font-size:1.4rem;"></i>
-            <div><div style="font-size:0.85rem;font-weight:600;">${hlText(m.fileName || t('file_label'))}</div><div style="font-size:0.72rem;opacity:0.7;">${m.fileSize || ''}</div></div>
-            <i class="fas fa-download" style="margin-right:auto;opacity:0.7;"></i>
-        </a>`;
+        const isV = (VID_RE.test(m.fileName || '') || /^data:video\//.test(m.fileData || ''));
+        inner = `<div class="chat-file" style="display:flex;align-items:center;gap:8px;color:inherit;cursor:pointer;background:rgba(0,0,0,0.1);padding:8px 12px;border-radius:10px;margin-bottom:4px;">
+            <i class="fas ${isV ? 'fa-file-video' : icon}" style="font-size:1.4rem;"></i>
+            <div style="min-width:0;"><div style="font-size:0.85rem;font-weight:600;">${hlText(m.fileName || t('file_label'))}</div><div style="font-size:0.72rem;opacity:0.7;">${m.fileSize || ''}</div></div>
+            <span class="cf-play" style="margin-right:auto;display:${isV ? 'inline-flex' : 'none'};width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.18);align-items:center;justify-content:center;"><i class="fas fa-play" style="font-size:.7rem;"></i></span>
+            <button type="button" class="cf-dl" style="${isV ? '' : 'margin-right:auto;'}border:none;background:rgba(0,0,0,.18);color:inherit;width:30px;height:30px;border-radius:50%;cursor:pointer;"><i class="fas fa-download" style="font-size:.75rem;"></i></button>
+        </div>`;
     } else if (m.type === 'audio') {
         inner = `<div class="vmsg" data-src="${puEsc(m.fileData || '')}" data-dur="${Number(m.duration) || 0}"><button type="button" class="vp" aria-label="${t('voice_play')}"><i class="fas fa-play"></i></button><div class="vb"><div class="vw">${voiceBars(m.id || m.timestamp)}</div><div class="vm"><span class="vt">${voiceFmt(m.duration)}</span><button type="button" class="vs">1×</button></div></div></div>`;
     } else {
@@ -9390,6 +9460,11 @@ function chatBubble(m, cont) {
     const vm = div.querySelector('.vmsg'); if (vm) voiceBind(vm);
     const im = div.querySelector('.chat-img');
     if (im) { im.src = m.fileData; im.onclick = () => { if (div._lp) return; openImageViewer(m.fileData, m.fileName); }; }
+    const cfile = div.querySelector('.chat-file');
+    if (cfile) {
+        const isV = VID_RE.test(m.fileName || '') || /^data:video\//.test(m.fileData || '');
+        cfile.onclick = ev => { if (div._lp) return; if (ev.target.closest('.cf-dl')) { bcDownload(m.fileData, m.fileName || 'file'); return; } if (isV) openVideoViewer(m.fileData, m.fileName); else bcDownload(m.fileData, m.fileName || 'file'); };
+    }
     if (_chatQ && _chatHits.includes(m.id)) { div.classList.add('shit'); if (_chatHits[_chatHitI] === m.id) div.classList.add('shit-cur'); }
     return div;
 }
@@ -9741,9 +9816,9 @@ function openChatMedia(tab) {
             body.innerHTML = `<div class="ch-list" style="max-height:55vh;">${items.map((m, i) => {
                 const ext = (m.fileName || '').split('.').pop().toLowerCase();
                 const icon = { pdf: 'fa-file-pdf', doc: 'fa-file-word', docx: 'fa-file-word', xls: 'fa-file-excel', xlsx: 'fa-file-excel', mp3: 'fa-file-audio' }[ext] || 'fa-file';
-                return `<a class="ch-row" data-i="${i}" target="_blank" rel="noopener" download style="text-decoration:none;"><div class="ch-av" style="background:linear-gradient(135deg,#64748b,#94a3b8);"><i class="fas ${icon}"></i></div><div class="ch-tx"><b>${puEsc(m.fileName || t('file_label'))}</b><span>${puEsc(m.fileSize || '')} · ${fmtMsgDate(m)}</span></div><i class="fas fa-download" style="color:var(--text-secondary);"></i></a>`;
+                return `<a class="ch-row" data-i="${i}" style="text-decoration:none;cursor:pointer;"><div class="ch-av" style="background:linear-gradient(135deg,#64748b,#94a3b8);"><i class="fas ${icon}"></i></div><div class="ch-tx"><b>${puEsc(m.fileName || t('file_label'))}</b><span>${puEsc(m.fileSize || '')} · ${fmtMsgDate(m)}</span></div><i class="fas fa-download" style="color:var(--text-secondary);"></i></a>`;
             }).join('')}</div>`;
-            body.querySelectorAll('a[data-i]').forEach(a => { const m = items[a.dataset.i]; a.href = m.fileData; a.setAttribute('download', m.fileName || 'file'); });
+            body.querySelectorAll('a[data-i]').forEach(a => { const m = items[a.dataset.i]; a.onclick = () => bcDownload(m.fileData, m.fileName || 'file'); });
         } else {
             body.innerHTML = `<div class="md-grid">${items.map((m, i) => `<div class="md-cell" data-i="${i}">${cur.tab === 'img' ? '<img alt="">' : '<video preload="metadata" muted playsinline></video><div class="pl"><i class="fas fa-play"></i></div>'}</div>`).join('')}</div>`;
             body.querySelectorAll('.md-cell').forEach(c => {
@@ -9763,17 +9838,17 @@ window.openVideoViewer = function (url, name) {
     v.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;color:white;gap:10px;">
             <button id="vvX" style="background:rgba(255,255,255,0.15);border:none;color:white;width:40px;height:40px;border-radius:50%;font-size:1.1rem;cursor:pointer;flex-shrink:0;"><i class="fas fa-times"></i></button>
             <div id="vvN" style="flex:1;min-width:0;font-size:0.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;"></div>
-            <a id="vvD" download style="background:rgba(255,255,255,0.15);color:white;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;text-decoration:none;"><i class="fas fa-download"></i></a>
+            <button type="button" id="vvD" style="background:rgba(255,255,255,0.15);border:none;color:white;width:40px;height:40px;border-radius:50%;font-size:1.05rem;cursor:pointer;flex-shrink:0;"><i class="fas fa-download"></i></button>
         </div>
         <div style="flex:1;display:flex;align-items:center;justify-content:center;min-height:0;"><video controls autoplay playsinline style="max-width:100%;max-height:100%;"></video></div>`;
     document.body.appendChild(v);
     $id('vvN').textContent = name || ''; const vd = v.querySelector('video'); vd.src = url;
-    const a = $id('vvD'); a.href = url; a.setAttribute('download', name || 'video');
+    $id('vvD').onclick = () => bcDownload(url, name || 'video.mp4');
     $id('vvX').onclick = () => { try { vd.pause(); } catch (e) {} v.remove(); };
 };
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261215-0130';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261215-0300';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -9795,7 +9870,7 @@ async function checkForUpdate() {
     if (_updShown || !navigator.onLine) return;
     try {
         const r = await fetch(location.pathname + '?_=' + Date.now(), { cache: 'no-store' });
-        const m = (await r.text()).match(/^const APP_VERSION = '([^']+)'/m);
+        const m = (await r.text()).match(/^const APP_VERSION = '20261215-0300']+)'/m);
         if (m && m[1] !== APP_VERSION) showUpdateBanner();
     } catch (e) {}
 }
