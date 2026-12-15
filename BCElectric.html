@@ -50,13 +50,24 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         @keyframes voicePulse { 0%,100%{opacity:1} 50%{opacity:.25} }
         .msg-link{color:inherit;text-decoration:underline;text-underline-offset:2px;word-break:break-all;direction:ltr;unicode-bidi:isolate;display:inline-block;max-width:100%;vertical-align:bottom}
         .msg-link .lk-ic{width:15px;height:15px;border-radius:4px;vertical-align:-3px;margin-inline-end:5px;background:rgba(255,255,255,.85);object-fit:contain}
-        .lpv{display:block;width:240px;max-width:100%;border-radius:12px;overflow:hidden;background:rgba(0,0,0,.12);margin-top:6px;text-decoration:none;color:inherit;cursor:pointer;direction:ltr;text-align:left}
-        .chat-message.admin .lpv{background:rgba(100,116,139,.12)}
-        .lpv img{display:block;width:100%;max-height:140px;object-fit:cover;background:rgba(0,0,0,.1)}
-        .lpv .lpt{padding:8px 10px 9px}
-        .lpv .lps{font-size:.64rem;font-weight:700;opacity:.65;text-transform:uppercase;letter-spacing:.3px}
-        .lpv .lph{font-size:.8rem;font-weight:800;margin-top:2px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-        .lpv .lpd{font-size:.7rem;opacity:.75;margin-top:2px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+        .lpv{display:block;width:250px;max-width:100%;border-radius:14px;overflow:hidden;background:rgba(0,0,0,.14);margin-top:6px;text-decoration:none;color:inherit;cursor:pointer;direction:ltr;text-align:left;position:relative}
+        .chat-message.admin .lpv, .chat-message:not(.employee) .lpv{background:rgba(100,116,139,.13)}
+        .lpv .lpi{display:block;width:100%;aspect-ratio:1.91/1;object-fit:cover;background:rgba(0,0,0,.12)}
+        .lpv .lpp{position:absolute;left:50%;top:0;margin-top:calc((250px / 1.91) / 2 - 22px);transform:translateX(-50%);width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.95rem}
+        .lpv .lpt{padding:9px 11px 10px}
+        .lpv .lps{display:flex;align-items:center;gap:6px;font-size:.64rem;font-weight:700;opacity:.7;text-transform:uppercase;letter-spacing:.3px}
+        .lpv .lps img{width:13px;height:13px;border-radius:3px;object-fit:contain}
+        .lpv .lph{font-size:.82rem;font-weight:800;margin-top:3px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;direction:auto;unicode-bidi:plaintext;text-align:start}
+        .lpv .lpd{font-size:.7rem;opacity:.75;margin-top:3px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;unicode-bidi:plaintext;text-align:start}
+        .lpv.app{display:block;padding:12px}
+        .lpv.app .apr{display:flex;gap:12px;align-items:center}
+        .lpv.app .apic{width:62px;height:62px;border-radius:15px;object-fit:cover;flex:0 0 auto;background:rgba(0,0,0,.15)}
+        .lpv.app .apn{min-width:0;flex:1}
+        .lpv.app .apn b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.9rem;line-height:1.25;unicode-bidi:plaintext;text-align:start}
+        .lpv.app .apn span{display:block;font-size:.7rem;opacity:.75;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext;text-align:start}
+        .lpv.app .apb{display:flex;align-items:center;justify-content:space-between;margin-top:11px;gap:10px}
+        .lpv.app .apb em{font-style:normal;font-size:.7rem;font-weight:700;opacity:.85}
+        .lpv.app .apb u{flex:1;text-decoration:none;text-align:center;border-radius:20px;padding:8px 12px;font-size:.78rem;font-weight:800;color:#fff;background:linear-gradient(135deg,#0f9d58,#34a853);display:flex;align-items:center;justify-content:center;gap:7px}
         .vidmsg{position:relative;width:240px;max-width:100%;border-radius:14px;overflow:hidden;background:#0b1220;margin-bottom:4px;direction:ltr;-webkit-touch-callout:none}
         .vidmsg video{display:block;width:100%;height:auto;min-height:130px;max-height:260px;object-fit:contain;background:#0b1220}
         .vidmsg .vbig{position:absolute;left:50%;top:calc(50% - 16px);transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#fff;background:linear-gradient(135deg,var(--primary-mid,#1e3a8a),var(--primary-light,#2563eb));box-shadow:0 6px 18px rgba(0,0,0,.4);transition:opacity .2s,transform .15s}
@@ -9265,7 +9276,11 @@ function msgSnippet(m) {
     if (m.type === 'image') return '📷 ' + t('photo');
     if (m.type === 'file') return '📎 ' + (m.fileName || t('file_label'));
     if (m.type === 'audio') return '🎤 ' + voiceFmt(m.duration);
-    return String(m.text || '').slice(0, 90);
+    const tx = String(m.text || ''), mu = tx.match(/^\s*(https?:\/\/[^\s<>"']+)\s*$/i);
+    if (mu) { try { const u = trimUrl(mu[1]), h = new URL(u).hostname.replace(/^www\./, ''), N = NTX[currentLang] || NTX.ar;
+        if (VID_URL_RE.test(u)) return N.video; if (IMG_URL_RE.test(u)) return N.photo; if (/(^|\.)(youtube\.com|youtu\.be)$/.test(h)) return N.yt;
+        return (h === 'play.google.com' && /\/store\/apps\/details/.test(u)) ? N.appx : N.link(h); } catch (e) {} }
+    return tx.slice(0, 90);
 }
 function hlText(raw) {
     raw = String(raw == null ? '' : raw);
@@ -9594,7 +9609,7 @@ async function sendFile(input) {
         const msg = Object.assign(chatMsgBase(now), { type: isImage ? 'image' : 'file', fileData: data, fileName: file.name, fileSize: sizeStr });
         await database.ref(`${chatPath()}/${msg.id}`).set(msg);
         playSnd('send');
-        chatNotify(isImage ? '📷' : `📎 ${file.name}`, isImage ? 'image' : 'file', now);
+        chatNotify(fileNotifText(file.name, isImage), isImage ? 'image' : 'file', now);
     }
 }
 function sendMessage() {
@@ -9603,7 +9618,7 @@ function sendMessage() {
     const now = Date.now(), msg = Object.assign(chatMsgBase(now), { text: txt });
     Promise.all([
         database.ref(`${chatPath()}/${msg.id}`).set(msg),
-        chatNotify(txt, '', now)
+        linkNotifText(txt).then(nt => chatNotify(nt, '', now))
     ]).then(() => { $id('chatInput').value = ''; playSnd('send'); });
 }
 
@@ -9905,7 +9920,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261215-0510';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261215-0830';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -10051,6 +10066,49 @@ const URL_RE = /https?:\/\/[^\s<>"']+/gi;
 const IMG_URL_RE = /\.(jpe?g|png|gif|webp|bmp|avif|svg)(\?[^#]*)?(#.*)?$/i;
 const VID_URL_RE = /\.(mp4|mov|webm|m4v|3gp|mkv)(\?[^#]*)?(#.*)?$/i;
 function trimUrl(u) { return u.replace(/[).,;!?،؛\]]+$/, ''); }
+// سلسلة بدائل أيقونة الموقع: /favicon.ico ثم أيقونة الصفحة عبر الـ Worker ثم الإخفاء
+window.bcIcErr = function (img) {
+    if (img.dataset.try !== '1') {
+        img.dataset.try = '1';
+        const base = _workerUrl || 'https://bc-electric-push.jawrab.workers.dev';
+        img.src = base + '/favicon?host=' + encodeURIComponent(img.dataset.h || '');
+    } else img.style.display = 'none';
+};
+const APPTX = { ar: { install: 'تحميل التطبيق' }, en: { install: 'Install' }, fr: { install: 'Installer' } };
+const NTX = {
+    ar: { video: 'تم إرسال فيديو', photo: 'تم إرسال صورة', yt: 'تم إرسال فيديو يوتيوب', app: n => 'تم إرسال رابط تحميل تطبيق ' + n, appx: 'تم إرسال رابط تحميل تطبيق من Google Play', link: h => 'تم إرسال رابط من ' + h, file: (l, n) => 'تم إرسال ملف ' + l + (n ? ': ' + n : ''), voice: 'تم إرسال رسالة صوتية' },
+    en: { video: 'Sent a video', photo: 'Sent a photo', yt: 'Sent a YouTube video', app: n => 'Sent a download link for ' + n, appx: 'Sent an app download link from Google Play', link: h => 'Sent a link from ' + h, file: (l, n) => 'Sent a ' + l + ' file' + (n ? ': ' + n : ''), voice: 'Sent a voice message' },
+    fr: { video: 'Vidéo envoyée', photo: 'Photo envoyée', yt: 'Vidéo YouTube envoyée', app: n => 'Lien de téléchargement de ' + n + ' envoyé', appx: "Lien d'application Google Play envoyé", link: h => 'Lien envoyé depuis ' + h, file: (l, n) => 'Fichier ' + l + ' envoyé' + (n ? ' : ' + n : ''), voice: 'Message vocal envoyé' }
+};
+function fileKindLabel(name) {
+    const e = (String(name || '').split('.').pop() || '').toLowerCase();
+    const M = { pdf: 'PDF', doc: 'Word', docx: 'Word', xls: 'Excel', xlsx: 'Excel', csv: 'Excel', ppt: 'PowerPoint', pptx: 'PowerPoint', zip: 'ZIP', rar: 'RAR', '7z': '7Z', txt: 'TXT', apk: 'APK', mp3: 'MP3', wav: 'WAV', json: 'JSON' };
+    return M[e] || (e && e.length <= 5 ? e.toUpperCase() : (currentLang === 'ar' ? '' : 'file')) || '';
+}
+function fileNotifText(name, isImage) {
+    const N = NTX[currentLang] || NTX.ar;
+    if (isImage) return N.photo;
+    if (VID_RE.test(name || '')) return N.video;
+    return N.file(fileKindLabel(name), name);
+}
+// نص الإشعار لرسالة نصية تحتوي رابطًا: يوصف الرابط بدل عرضه
+async function linkNotifText(txt) {
+    const N = NTX[currentLang] || NTX.ar;
+    const m = String(txt).match(/https?:\/\/[^\s<>"']+/i); if (!m) return txt;
+    const u = trimUrl(m[0]); let host = '';
+    try { host = new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return txt; }
+    let label;
+    if (VID_URL_RE.test(u)) label = N.video;
+    else if (IMG_URL_RE.test(u)) label = N.photo;
+    else if (/(^|\.)(youtube\.com|youtu\.be)$/.test(host)) label = N.yt;
+    else if (host === 'play.google.com' && /\/store\/apps\/details/.test(u)) {
+        let nm = '';
+        try { const d = await Promise.race([linkPreviewData(u), new Promise(r => setTimeout(() => r(null), 2500))]); nm = d && d.title; } catch (e) {}
+        label = nm ? N.app(nm) : N.appx;
+    } else label = N.link(host);
+    const rest = String(txt).replace(m[0], '').trim();
+    return rest ? String(txt).replace(m[0], host) : label;
+}
 // عرض مختصر للرابط: النطاق + أول 5 رموز بعده ثم «…»
 function shortUrl(u) {
     const m = u.match(/^https?:\/\/([^\/?#]+)(.*)$/i); if (!m) return u;
@@ -10064,7 +10122,7 @@ function linkifyHtml(raw) {
     while ((m = URL_RE.exec(raw))) {
         const u = trimUrl(m[0]);
         out += hlText(raw.slice(last, m.index));
-        out += `<a class="msg-link" href="${puEsc(u)}" target="_blank" rel="noopener noreferrer" title="${puEsc(u)}"><img class="lk-ic" alt="" src="${puEsc(linkHost(u))}/favicon.ico" onerror="this.style.display='none'">${hlText(shortUrl(u))}</a>`;
+        out += `<a class="msg-link" href="${puEsc(u)}" target="_blank" rel="noopener noreferrer" title="${puEsc(u)}"><img class="lk-ic" alt="" src="${puEsc(linkHost(u))}/favicon.ico" data-h="${puEsc(linkHost(u).replace(/^https?:\/\//, ''))}" onerror="bcIcErr(this)">${hlText(shortUrl(u))}</a>`;
         last = m.index + u.length; URL_RE.lastIndex = last;
     }
     return out + hlText(raw.slice(last));
@@ -10102,11 +10160,30 @@ function chatLinkExtras(div, m) {
     } else {
         linkPreviewData(u).then(d => {
             if (!d || !div.isConnected) return;
-            const a = document.createElement('a'); a.className = 'lpv'; a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer';
-            a.innerHTML = (d.image ? `<img alt="" loading="lazy">` : '') + `<div class="lpt"><div class="lps"></div><div class="lph"></div><div class="lpd"></div></div>`;
-            a.querySelector('.lps').textContent = d.site || ''; a.querySelector('.lph').textContent = d.title || '';
-            const dd = a.querySelector('.lpd'); if (d.desc) dd.textContent = d.desc; else dd.remove();
-            const im = a.querySelector('img'); if (im) { im.onerror = () => im.remove(); im.src = d.image; }
+            const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer';
+            const L = APPTX[currentLang] || APPTX.ar; const host = linkHost(u).replace(/^https?:\/\//, '');
+            if (d.kind === 'app') {
+                if (!d.title) return;
+                a.className = 'lpv app';
+                a.innerHTML = `<div class="apr"><img class="apic" alt=""><div class="apn"><b></b><span class="apd"></span><span class="apc"></span></div></div>
+                    <div class="apb"><em></em><u><i class="fab fa-google-play"></i><span></span></u></div>`;
+                a.querySelector('b').textContent = d.title;
+                a.querySelector('.apd').textContent = d.dev || '';
+                a.querySelector('.apc').textContent = [d.cat, ''].filter(Boolean).join(' ');
+                if (!d.dev) a.querySelector('.apd').remove(); if (!d.cat) a.querySelector('.apc').remove();
+                const im = a.querySelector('img'); if (d.icon) { im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = d.icon; } else im.style.visibility = 'hidden';
+                a.querySelector('em').textContent = d.rating ? d.rating.toFixed(1) + ' ★' : 'Google Play';
+                a.querySelector('u span').textContent = L.install;
+            } else {
+                a.className = 'lpv';
+                a.innerHTML = (d.image ? `<img class="lpi" alt="" loading="lazy">` : '') + (d.image && d.kind === 'video' ? `<span class="lpp"><i class="fas fa-play" style="margin-left:3px;"></i></span>` : '') +
+                    `<div class="lpt"><div class="lps"><img alt=""><span></span></div><div class="lph"></div><div class="lpd"></div></div>`;
+                a.querySelector('.lps span').textContent = d.site || host;
+                const ic = a.querySelector('.lps img'); ic.dataset.h = host; ic.onerror = () => bcIcErr(ic); ic.src = 'https://' + host + '/favicon.ico';
+                const hh = a.querySelector('.lph'); if (d.title) hh.textContent = d.title; else hh.remove();
+                const dd = a.querySelector('.lpd'); if (d.desc) dd.textContent = d.desc; else dd.remove();
+                const im = a.querySelector('.lpi'); if (im) { im.onerror = () => { im.remove(); const pp = a.querySelector('.lpp'); if (pp) pp.remove(); }; im.src = d.image; }
+            }
             bub.appendChild(a);
         });
     }
