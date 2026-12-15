@@ -9875,7 +9875,7 @@ window.openVideoViewer = function (url, name) {
 };
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261215-0430';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261215-0450';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -10043,12 +10043,15 @@ const _lpCache = new Map();
 async function linkPreviewData(u) {
     const c = _lpCache.get(u); if (c && (c.d || Date.now() - c.t < 60000)) return c.d;
     let d = null;
-    try {
-        const base = _workerUrl || 'https://bc-electric-push.jawrab.workers.dev';
-        const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 10000);
-        const r = await fetch(base + '/link-preview?url=' + encodeURIComponent(u), { signal: ctl.signal }); clearTimeout(tm);
-        const j = await r.json(); if (j && (j.title || j.image)) d = j;
-    } catch (e) { console.warn('link-preview', e && e.message); }
+    const bases = [...new Set([_workerUrl, 'https://bc-electric-push.jawrab.workers.dev'].filter(Boolean))];
+    for (const base of bases) {
+        try {
+            const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 10000);
+            const r = await fetch(base + '/link-preview?url=' + encodeURIComponent(u), { signal: ctl.signal }); clearTimeout(tm);
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            const j = await r.json(); if (j && (j.title || j.image)) { d = j; break; } else console.error('link-preview: empty result');
+        } catch (e) { console.error('link-preview ' + (e && (e.name + ': ' + e.message))); }
+    }
     _lpCache.set(u, { d, t: Date.now() }); return d;
 }
 function chatLinkExtras(div, m) {
