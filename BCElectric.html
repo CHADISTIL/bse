@@ -9258,6 +9258,7 @@ function renderCallLogItem(m) {
 // ═══════════════════════════════════════════════════════════════
 let _chatCtx = null;                                   // {gid} عند فتح مجموعة، وإلا محادثة خاصة مع الإدارة
 let _replyTo = null, _chatMs = [], _chatQ = '', _chatHits = [], _chatHitI = -1;
+const CHAT_PAGE = 30; let _chatShown = CHAT_PAGE, _chatForceBottom = true, _chatNoPin = false, _chatAnchor = null, _chatLoadingMore = false;
 let _chatRef = null, _chatInit = false, _chatKnown = new Set();
 let _grpRef = null, _groups = {};
 function $id(i) { return document.getElementById(i); }
@@ -9292,7 +9293,7 @@ function hlText(raw) {
 // ─── فتح المحادثات ───
 function chatResetUI() {
     clearReply();
-    _chatQ = ''; _chatHits = []; _chatHitI = -1;
+    _chatQ = ''; _chatHits = []; _chatHitI = -1; _chatShown = CHAT_PAGE; _chatForceBottom = true;
     const b = $id('chatSearchBar'), i = $id('chatSearchInp'); if (b) b.style.display = 'none'; if (i) i.value = '';
 }
 // تثبيت العرض عند آخر رسالة أثناء فتح الدردشة: تأخر وصول الرسائل/الصور لا يرفع الصفحة
@@ -9357,7 +9358,11 @@ function clearReply() { _replyTo = null; const st = $id('replyStrip'); if (st) s
 function takeReply() { const r = _replyTo; clearReply(); return r; }
 function chatScrollToMsg(id) {
     const d = $id('chatMessagesList'); if (!d || !id) return;
-    const el = d.querySelector(`[data-mid="${String(id).replace(/"/g, '')}"]`);
+    let el = d.querySelector(`[data-mid="${String(id).replace(/"/g, '')}"]`);
+    if (!el && _chatMs.some(m => String(m.id) === String(id))) {
+        _chatShown = _chatMs.length; _chatNoPin = true; chatRender(); _chatNoPin = false;
+        el = d.querySelector(`[data-mid="${String(id).replace(/"/g, '')}"]`);
+    }
     if (!el) { showToast(dt('cx_msg_gone'), 'warning'); return; }
     el.scrollIntoView({ block: 'center', behavior: 'smooth' });
     el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
@@ -9462,6 +9467,7 @@ function chatToBottom() { const d = $id('chatMessagesList'); if (d) d.scrollTo({
 function chatScrollWatch() {
     const d = $id('chatMessagesList'), b = $id('chatToBottom'); if (!d || !b) return;
     b.classList.toggle('show', d.scrollHeight - d.scrollTop - d.clientHeight > 220);
+    if (d.scrollTop < 160 && !_chatQ && _chatShown < _chatMs.length) chatLoadMore();
 }
 function chatFitViewport() {
     const m = $id('chatModal'), vv = window.visualViewport; if (!m) return;
@@ -9538,9 +9544,14 @@ function chatRender() {
         ms.forEach(m => { if (m.type !== 'call' && (String(m.text || '').toLowerCase().includes(ql) || String(m.fileName || '').toLowerCase().includes(ql))) _chatHits.push(m.id); });
         if (_chatHitI < 0 || _chatHitI >= _chatHits.length) _chatHitI = _chatHits.length - 1;
     }
+    // نعرض آخر الرسائل فقط (تحميل أسرع)؛ الأقدم تُضاف تدريجيًا عند صعود المستخدم
+    const nearBottom = !d.childElementCount || (d.scrollHeight - d.scrollTop - d.clientHeight < 170);
+    const shown = _chatQ ? ms : ms.slice(-_chatShown);
+    const hasMore = shown.length < ms.length;
     d.innerHTML = ms.length ? '' : `<p style="text-align:center; padding:30px; color:var(--text-secondary);">${t('no_messages')}</p>`;
+    if (hasMore) { const mo = document.createElement('div'); mo.className = 'chat-more'; mo.style.cssText = 'text-align:center;padding:10px;color:var(--text-secondary);font-size:.75rem;'; mo.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; d.appendChild(mo); }
     let lastDay = '', prev = null;
-    ms.forEach(m => {
+    shown.forEach(m => {
         const day = m.timestamp ? new Date(m.timestamp).toDateString() : '';
         if (day && day !== lastDay) { const dv = document.createElement('div'); dv.className = 'chat-day'; dv.textContent = chatDayLabel(m.timestamp); d.appendChild(dv); lastDay = day; prev = null; }
         const cont = !!(prev && prev.type !== 'call' && m.type !== 'call' && sameSender(prev, m) && Math.abs((m.timestamp || 0) - (prev.timestamp || 0)) < 5 * 60000);
@@ -9548,14 +9559,29 @@ function chatRender() {
         prev = m;
     });
     chatSearchUI();
-    if (!_chatQ) d.scrollTop = d.scrollHeight;
+    if (_chatAnchor) {
+        // تحميل رسائل أقدم: نُبقي الرسالة التي كان المستخدم يقرؤها في مكانها
+        d.scrollTop = d.scrollHeight - _chatAnchor.h + _chatAnchor.t; _chatAnchor = null; _chatLoadingMore = false;
+    } else if (!_chatQ && !_chatNoPin && (nearBottom || _chatForceBottom)) {
+        d.scrollTop = d.scrollHeight;
+        try { chatStickBottom(_chatForceBottom ? 1800 : 1200); } catch (e) {}   // الصور المتأخرة لا ترفع الصفحة
+    }
+    _chatForceBottom = false;
     chatScrollWatch();
+}
+// الصعود لأعلى القائمة: نُظهر دفعة أقدم
+function chatLoadMore() {
+    const d = $id('chatMessagesList'); if (!d || _chatQ || _chatLoadingMore || _chatShown >= _chatMs.length) return;
+    _chatLoadingMore = true;
+    _chatAnchor = { h: d.scrollHeight, t: d.scrollTop };
+    _chatShown += CHAT_PAGE;
+    chatRender();
 }
 function loadMessages() {
     // أوقف المستمع السابق حتى لا تتراكم المستمعات عند فتح المحادثة أكثر من مرة
     try { if (_chatRef) _chatRef.off(); } catch (e) {}
     _chatRef = database.ref(chatPath());
-    _chatInit = false; _chatKnown = new Set(); _chatMs = [];
+    _chatInit = false; _chatKnown = new Set(); _chatMs = []; _chatShown = CHAT_PAGE; _chatForceBottom = true;
     const ctx = _chatCtx;
     _chatRef.on('value', s => {
         if (ctx !== _chatCtx) return;                         // تغيّرت المحادثة أثناء الانتظار
@@ -9607,6 +9633,7 @@ setInterval(() => { try { if (document.body.classList.contains('bubble') && wind
 
 // ─── الإرسال (نص/ملف/صوت) مشترك بين الخاصة والمجموعة ───
 function chatMsgBase(now) {
+    _chatForceBottom = true;
     const o = { id: `msg-${now}${Math.floor(Math.random() * 900 + 100)}`, sender: myRole(), time: new Date(now).toLocaleTimeString('en-GB'), timestamp: now };
     if (_chatCtx) { o.senderId = isAdmin ? 'admin' : currentEmpId; o.senderName = myLabel(); } else o.read = false;
     const rp = takeReply(); if (rp) o.replyTo = rp;
@@ -9960,7 +9987,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261215-1340';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261215-2050';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
