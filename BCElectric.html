@@ -9563,25 +9563,46 @@ function loadMessages() {
         chatRender();
         // صوت الاستلام لكل رسالة جديدة من الطرف الآخر أثناء فتح المحادثة
         try {
-            let incoming = false;
-            _chatMs.forEach(m => { if (m && m.id && !_chatKnown.has(m.id)) { _chatKnown.add(m.id); if (_chatInit && m.type !== 'call' && !isMine(m)) incoming = true; } });
-            _chatInit = true; if (incoming) playSnd('recv');
-        } catch (e) {}
-        // الرسائل الواردة من الطرف الآخر تُعتبر مقروءة ما دامت المحادثة مفتوحة
-        const cm = $id('chatModal');
-        if (cm && cm.style.display !== 'none' && _chatMs.length) {
-            const up = {};
-            if (_chatCtx) {
-                _chatMs.forEach(m => { if (m.id && m.type !== 'call' && !isMine(m) && !(m.readBy && m.readBy[myKey()])) up[m.id + '/readBy/' + myKey()] = true; });
-                const g = _groups[_chatCtx.gid];
-                if (g && g.unread && Number(g.unread[myKey()])) { try { database.ref(`groups/${_chatCtx.gid}/unread/${myKey()}`).set(0); } catch (e) {} }
-            } else {
-                _chatMs.forEach(m => { if (m.id && m.sender === (isAdmin ? 'employee' : 'admin') && !m.read) up[m.id + '/read'] = true; });
+            let incN = 0;
+            _chatMs.forEach(m => { if (m && m.id && !_chatKnown.has(m.id)) { _chatKnown.add(m.id); if (_chatInit && m.type !== 'call' && !isMine(m)) incN++; } });
+            _chatInit = true;
+            if (incN) {
+                if (panelHiddenNow() && window.BCNative && BCNative.headMsg) {
+                    // اللوحة مخفية: الأولوية لفقاعة التطبيق (نغمتها وعدّادها) لا لصوت الصفحة
+                    window._hiddenUnread = (window._hiddenUnread || 0) + incN;
+                    const lm = [..._chatMs].reverse().find(m => m && m.type !== 'call' && !isMine(m));
+                    try { BCNative.headMsg(String(window._hiddenUnread), lm ? msgSnippet(lm) : ''); } catch (e) {}
+                } else playSnd('recv');
             }
-            if (Object.keys(up).length) { try { database.ref(chatPath()).update(up); } catch (e) {} }
-        }
+        } catch (e) {}
+        chatMarkRead();
     });
 }
+// الرسائل الواردة تُعتبر مقروءة ما دامت المحادثة مفتوحة وظاهرة (لا وهي مخفية خلف الفقاعة)
+function chatMarkRead() {
+    if (panelHiddenNow()) return;
+    const cm = $id('chatModal');
+    if (cm && cm.style.display !== 'none' && _chatMs.length) {
+        const up = {};
+        if (_chatCtx) {
+            _chatMs.forEach(m => { if (m.id && m.type !== 'call' && !isMine(m) && !(m.readBy && m.readBy[myKey()])) up[m.id + '/readBy/' + myKey()] = true; });
+            const g = _groups[_chatCtx.gid];
+            if (g && g.unread && Number(g.unread[myKey()])) { try { database.ref(`groups/${_chatCtx.gid}/unread/${myKey()}`).set(0); } catch (e) {} }
+        } else {
+            _chatMs.forEach(m => { if (m.id && m.sender === (isAdmin ? 'employee' : 'admin') && !m.read) up[m.id + '/read'] = true; });
+        }
+        if (Object.keys(up).length) { try { database.ref(chatPath()).update(up); } catch (e) {} }
+    }
+}
+// تُستدعى من التطبيق عند إظهار لوحة الدردشة
+function panelHiddenNow() { try { return !!(document.body.classList.contains('bubble') && window.BCNative && BCNative.panelHidden && BCNative.panelHidden()); } catch (e) { return false; } }
+window.bcPanelShown = function () {
+    window._hiddenUnread = 0;
+    try { chatMarkRead(); } catch (e) {}
+    try { chatStickBottom(2500); } catch (e) {}
+};
+// نبضة: تُعلم التطبيق أن الصفحة حيّة في الخلفية وتكتشف الرسائل فلا حاجة لإشعار الـ Worker
+setInterval(() => { try { if (document.body.classList.contains('bubble') && window.BCNative && BCNative.headAlive) BCNative.headAlive(); } catch (e) {} }, 15000);
 
 // ─── الإرسال (نص/ملف/صوت) مشترك بين الخاصة والمجموعة ───
 function chatMsgBase(now) {
@@ -9938,7 +9959,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261215-1000';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261215-1040';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
