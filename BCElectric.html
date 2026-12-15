@@ -48,6 +48,18 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         @keyframes msgWiggle{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(-14deg)}20%{transform:rotate(12deg)}30%{transform:rotate(-9deg)}40%{transform:rotate(6deg)}50%{transform:rotate(0)}}
         @keyframes msgPop{from{transform:scale(0)}60%{transform:scale(1.25)}to{transform:scale(1)}}
         @keyframes voicePulse { 0%,100%{opacity:1} 50%{opacity:.25} }
+        .vidmsg{position:relative;width:240px;max-width:100%;border-radius:14px;overflow:hidden;background:#0b1220;margin-bottom:4px;direction:ltr;-webkit-touch-callout:none}
+        .vidmsg video{display:block;width:100%;height:auto;min-height:130px;max-height:260px;object-fit:contain;background:#0b1220}
+        .vidmsg .vbig{position:absolute;left:50%;top:calc(50% - 16px);transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#fff;background:linear-gradient(135deg,var(--primary-mid,#1e3a8a),var(--primary-light,#2563eb));box-shadow:0 6px 18px rgba(0,0,0,.4);transition:opacity .2s,transform .15s}
+        .vidmsg .vbig i{margin-left:3px}
+        .vidmsg.playing .vbig{opacity:0;pointer-events:none}
+        .vidmsg .vbar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:18px 10px 7px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+        .vidmsg .vsk{flex:1;height:18px;display:flex;align-items:center;cursor:pointer;touch-action:none}
+        .vidmsg .vsk>div{width:100%;height:4px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden}
+        .vidmsg .vsk>div>i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
+        .vidmsg .vtm{font-size:.66rem;font-weight:700;font-variant-numeric:tabular-nums;opacity:.9;white-space:nowrap}
+        .vidmsg .vbt{border:none;background:rgba(255,255,255,.2);color:#fff;width:28px;height:28px;border-radius:50%;font-size:.7rem;cursor:pointer;flex:0 0 auto}
+        .vidmsg .vbt:active{transform:scale(.9)}
         .vmsg{direction:ltr;display:flex;align-items:center;gap:11px;width:236px;max-width:100%;padding:1px 0 2px;--vbar:rgba(100,116,139,.35);--vfill:var(--primary-mid,#1e3a8a)}
         .chat-message.emp .vmsg{--vbar:rgba(255,255,255,.38);--vfill:#fff}
         .vmsg .vp{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.95rem;background:linear-gradient(135deg,var(--primary-mid,#1e3a8a),var(--primary-light,#2563eb));color:#fff;box-shadow:0 4px 12px rgba(30,58,138,.3);transition:transform .15s}
@@ -9435,12 +9447,17 @@ function chatBubble(m, cont) {
         const ext = (m.fileName || '').split('.').pop().toLowerCase();
         const icon = { pdf: 'fa-file-pdf', doc: 'fa-file-word', docx: 'fa-file-word', xls: 'fa-file-excel', xlsx: 'fa-file-excel', mp3: 'fa-file-audio', mp4: 'fa-file-video' }[ext] || 'fa-file';
         const isV = (VID_RE.test(m.fileName || '') || /^data:video\//.test(m.fileData || ''));
+        if (isV) {
+            inner = `<div class="vidmsg"><video preload="metadata" playsinline></video><button type="button" class="vbig" aria-label="play"><i class="fas fa-play"></i></button>
+                <div class="vbar"><span class="vtm">0:00</span><div class="vsk"><div><i></i></div></div><button type="button" class="vbt vfs" aria-label="fullscreen"><i class="fas fa-expand"></i></button><button type="button" class="vbt vdl" aria-label="download"><i class="fas fa-download"></i></button></div></div>`;
+            if (m.fileName) inner += `<small style="opacity:0.7;display:block;">${hlText(m.fileName)}</small>`;
+        } else {
         inner = `<div class="chat-file" style="display:flex;align-items:center;gap:8px;color:inherit;cursor:pointer;background:rgba(0,0,0,0.1);padding:8px 12px;border-radius:10px;margin-bottom:4px;">
-            <i class="fas ${isV ? 'fa-file-video' : icon}" style="font-size:1.4rem;"></i>
+            <i class="fas ${icon}" style="font-size:1.4rem;"></i>
             <div style="min-width:0;"><div style="font-size:0.85rem;font-weight:600;">${hlText(m.fileName || t('file_label'))}</div><div style="font-size:0.72rem;opacity:0.7;">${m.fileSize || ''}</div></div>
-            <span class="cf-play" style="margin-right:auto;display:${isV ? 'inline-flex' : 'none'};width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.18);align-items:center;justify-content:center;"><i class="fas fa-play" style="font-size:.7rem;"></i></span>
-            <button type="button" class="cf-dl" style="${isV ? '' : 'margin-right:auto;'}border:none;background:rgba(0,0,0,.18);color:inherit;width:30px;height:30px;border-radius:50%;cursor:pointer;"><i class="fas fa-download" style="font-size:.75rem;"></i></button>
+            <button type="button" class="cf-dl" style="margin-right:auto;border:none;background:rgba(0,0,0,.18);color:inherit;width:30px;height:30px;border-radius:50%;cursor:pointer;"><i class="fas fa-download" style="font-size:.75rem;"></i></button>
         </div>`;
+        }
     } else if (m.type === 'audio') {
         inner = `<div class="vmsg" data-src="${puEsc(m.fileData || '')}" data-dur="${Number(m.duration) || 0}"><button type="button" class="vp" aria-label="${t('voice_play')}"><i class="fas fa-play"></i></button><div class="vb"><div class="vw">${voiceBars(m.id || m.timestamp)}</div><div class="vm"><span class="vt">${voiceFmt(m.duration)}</span><button type="button" class="vs">1×</button></div></div></div>`;
     } else {
@@ -9460,10 +9477,10 @@ function chatBubble(m, cont) {
     const vm = div.querySelector('.vmsg'); if (vm) voiceBind(vm);
     const im = div.querySelector('.chat-img');
     if (im) { im.src = m.fileData; im.onclick = () => { if (div._lp) return; openImageViewer(m.fileData, m.fileName); }; }
+    const vidm = div.querySelector('.vidmsg'); if (vidm) vidBind(vidm, m);
     const cfile = div.querySelector('.chat-file');
     if (cfile) {
-        const isV = VID_RE.test(m.fileName || '') || /^data:video\//.test(m.fileData || '');
-        cfile.onclick = ev => { if (div._lp) return; if (ev.target.closest('.cf-dl')) { bcDownload(m.fileData, m.fileName || 'file'); return; } if (isV) openVideoViewer(m.fileData, m.fileName); else bcDownload(m.fileData, m.fileName || 'file'); };
+        cfile.onclick = ev => { if (div._lp) return; if (ev.target.closest('.cf-dl')) { bcDownload(m.fileData, m.fileName || 'file'); return; } bcDownload(m.fileData, m.fileName || 'file'); };
     }
     if (_chatQ && _chatHits.includes(m.id)) { div.classList.add('shit'); if (_chatHits[_chatHitI] === m.id) div.classList.add('shit-cur'); }
     return div;
@@ -9848,7 +9865,7 @@ window.openVideoViewer = function (url, name) {
 };
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261215-0310';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261215-0330';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -9988,6 +10005,28 @@ function voiceBars(seed) {
     let out = '', v = 0.5;
     for (let i = 0; i < 34; i++) { h = Math.imul(h ^ (h >>> 15), 2246822507); h ^= h >>> 13; const r = ((h >>> 0) % 1000) / 1000; v = Math.max(0.18, Math.min(1, v * 0.45 + r * 0.7)); out += `<i style="height:${Math.round(14 + v * 86)}%"></i>`; }
     return out;
+}
+// مشغّل الفيديو داخل الدردشة (نفس تصميم مشغّل الرسائل الصوتية)
+let _vidPlaying = null;
+function vidBind(el, m) {
+    const vd = el.querySelector('video'), big = el.querySelector('.vbig'), tm = el.querySelector('.vtm'), sk = el.querySelector('.vsk'), fill = sk.querySelector('i');
+    const fmt = x => { x = Math.max(0, Math.floor(x || 0)); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); };
+    vd.src = m.fileData;
+    const upd = () => { const d = vd.duration; fill.style.width = (isFinite(d) && d ? vd.currentTime / d * 100 : 0) + '%'; tm.textContent = (vd.paused && !vd.currentTime) ? fmt(d) : fmt(vd.currentTime) + ' / ' + fmt(d); };
+    vd.onloadedmetadata = upd; vd.ontimeupdate = upd;
+    vd.onplay = () => { el.classList.add('playing'); if (_vidPlaying && _vidPlaying !== vd) { try { _vidPlaying.pause(); } catch (e) {} } _vidPlaying = vd; };
+    vd.onpause = () => { el.classList.remove('playing'); };
+    vd.onended = () => { el.classList.remove('playing'); vd.currentTime = 0; upd(); };
+    vd.onerror = () => showToast(t('voice_fail'), 'warning');
+    const toggle = ev => { ev.stopPropagation(); if (vd.paused) vd.play().catch(() => {}); else vd.pause(); };
+    big.onclick = toggle; vd.onclick = toggle;
+    const seek = ev => { const r = sk.getBoundingClientRect(), f = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)); if (isFinite(vd.duration)) { try { vd.currentTime = f * vd.duration; } catch (e) {} upd(); } };
+    let drag = false;
+    sk.onpointerdown = ev => { ev.stopPropagation(); drag = true; try { sk.setPointerCapture(ev.pointerId); } catch (e) {} seek(ev); };
+    sk.onpointermove = ev => { if (drag) seek(ev); };
+    sk.onpointerup = sk.onpointercancel = () => { drag = false; };
+    el.querySelector('.vfs').onclick = ev => { ev.stopPropagation(); try { vd.pause(); } catch (e) {} openVideoViewer(m.fileData, m.fileName); };
+    el.querySelector('.vdl').onclick = ev => { ev.stopPropagation(); bcDownload(m.fileData, m.fileName || 'video.mp4'); };
 }
 function voiceBind(el) {
     const btn = el.querySelector('.vp'), wv = el.querySelector('.vw'), bars = [...wv.children], tm = el.querySelector('.vt'), sp = el.querySelector('.vs');
