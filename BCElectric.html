@@ -10009,7 +10009,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261216-0830';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261216-0900';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -12099,20 +12099,21 @@ function startFirebaseNotifListener() {
 // صفحة اللوحة (الفقاعة): رسالة لمحادثة أخرى تُوصَل للفقاعة مباشرة دون انتظار الوركر
 function bcBgNotify(n, title, msg) {
     try {
-        if (!document.body.classList.contains('bubble') || !window.BCNative || !BCNative.bgMsg) return false;
+        const inBubble = document.body.classList.contains('bubble');
+        if (!window.BCNative || !BCNative.bgMsg || !(inBubble || window._bg)) return false;
         let emp, role = isAdmin ? 'admin' : 'employee', ttl, members = '';
         if (n.type === 'group_message' && n.groupId) {
             emp = 'g:' + n.groupId; ttl = n.groupName || '';
             const g = _groups[n.groupId] || {};
             members = Object.keys(g.members || {}).filter(k => /^\d+$/.test(k)).slice(0, 4).join(',');
-            if (_chatCtx && String(_chatCtx.gid) === String(n.groupId)) return true;
+            if (inBubble && _chatCtx && String(_chatCtx.gid) === String(n.groupId)) return true;
         } else if (n.type === 'new_message' && n.employeeId != null) {
             emp = String(isAdmin ? n.employeeId : currentEmpId);
             if (isAdmin) {
                 const ee = (typeof employees !== 'undefined' ? employees : []).find(x => String(x.id) === emp);
                 ttl = n.employeeName || (ee && ee.name) || title;
             } else ttl = t('admin');
-            if (!_chatCtx && String(currentEmpId) === emp && $id('chatModal') && $id('chatModal').style.display === 'flex') return true;
+            if (inBubble && !_chatCtx && String(currentEmpId) === emp && $id('chatModal') && $id('chatModal').style.display === 'flex') return true;
             markDelivered(n.employeeId);
         } else return false;
         BCNative.bgMsg(emp, role, ttl, msg, members);
