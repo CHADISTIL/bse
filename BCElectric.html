@@ -2211,6 +2211,13 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
     <div id="themeSwitcherPanel" onclick="if(event.target===this)closeThemeSwitcher()">
         <div class="theme-panel-card">
             <h3><i class="fas fa-palette" style="color:var(--accent);"></i> <span data-i18n="theme_settings">إعدادات المظهر</span></h3>
+            <div class="bcBatRow" style="display:none;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg2);border-radius:var(--r);margin-bottom:10px;cursor:pointer;border:1.5px solid var(--border-light);" onclick="bcBatteryAsk()">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="width:36px;height:36px;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--success-bg),#a7f3d0);display:flex;align-items:center;justify-content:center;"><i class="fas fa-battery-full" style="color:var(--success);font-size:1rem;"></i></div>
+                    <div><div style="font-weight:700;font-size:0.88rem;color:var(--text);">إلغاء تحسين البطارية</div><div class="bcBatSub" style="font-size:0.72rem;color:var(--text-secondary);">لوصول الرسائل فوراً والتطبيق في الخلفية</div></div>
+                </div>
+                <i class="fas fa-chevron-left" style="color:var(--text-secondary);font-size:0.8rem;"></i>
+            </div>
             <div class="dark-toggle-row">
                 <div>
                     <div style="font-size:0.88rem; font-weight:700;" data-i18n="dark_mode">الوضع الليلي</div>
@@ -2262,6 +2269,13 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
                 <i class="fas fa-cog" style="color:var(--accent);"></i>
                 <span data-i18n="settings">الإعدادات</span>
             </h3>
+            <div class="bcBatRow" style="display:none;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg2);border-radius:var(--r);margin-bottom:10px;cursor:pointer;border:1.5px solid var(--border-light);" onclick="bcBatteryAsk()">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="width:36px;height:36px;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--success-bg),#a7f3d0);display:flex;align-items:center;justify-content:center;"><i class="fas fa-battery-full" style="color:var(--success);font-size:1rem;"></i></div>
+                    <div><div style="font-weight:700;font-size:0.88rem;color:var(--text);">إلغاء تحسين البطارية</div><div class="bcBatSub" style="font-size:0.72rem;color:var(--text-secondary);">لوصول الرسائل فوراً والتطبيق في الخلفية</div></div>
+                </div>
+                <i class="fas fa-chevron-left" style="color:var(--text-secondary);font-size:0.8rem;"></i>
+            </div>
             <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg2);border-radius:var(--r);margin-bottom:10px;cursor:pointer;border:1.5px solid var(--border-light);" onclick="closeAdminSettings();openNotifications()">
                 <div style="display:flex;align-items:center;gap:10px;">
                     <div style="width:36px;height:36px;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--warning-bg),#fde68a);display:flex;align-items:center;justify-content:center;">
@@ -10009,7 +10023,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261216-0915';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261216-1330';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -11748,6 +11762,21 @@ function closeThemeSwitcher() {
     if (panel) panel.classList.remove('show');
 }
 
+
+function bcBatteryAsk() { try { if (window.BCNative && BCNative.requestBattery) BCNative.requestBattery(); } catch (e) {} setTimeout(bcBatteryPaint, 1500); }
+function bcBatteryPaint() {
+    try {
+        if (!(window.BCNative && BCNative.requestBattery)) return;
+        const ok = BCNative.batteryOk ? BCNative.batteryOk() : false;
+        document.querySelectorAll('.bcBatRow').forEach(r => {
+            r.style.display = 'flex';
+            const sb = r.querySelector('.bcBatSub');
+            if (sb) sb.textContent = ok ? 'مفعّل: التطبيق غير مقيّد بالبطارية' : 'لوصول الرسائل فوراً والتطبيق في الخلفية';
+        });
+    } catch (e) {}
+}
+setTimeout(bcBatteryPaint, 1500); setInterval(bcBatteryPaint, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(bcBatteryPaint, 600); });
 function openAdminSettings() {
     const panel = document.getElementById('adminSettingsPanel');
     if (!panel) return;
