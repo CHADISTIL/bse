@@ -1848,7 +1848,6 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
                 <div class="chat-ti"><b id="chatEmpName">المحادثة</b><span id="chatSub"></span></div>
                 <button onclick="startCall('audio')" data-i18n-title="audio_call" title="Audio" class="chat-hd-btn chat-call a"><i class="fas fa-phone"></i></button>
                 <button onclick="startCall('video')" data-i18n-title="video_call" title="Video" class="chat-hd-btn chat-call v"><i class="fas fa-video"></i></button>
-                <button type="button" class="chat-hd-btn chat-people" onclick="openChatHub()" title="Chats"><i class="fas fa-user-group"></i></button>
                 <button type="button" class="chat-hd-btn" onclick="openChatSettings()"><i class="fas fa-gear"></i></button>
                 <button type="button" class="chat-hd-btn chat-back" onclick="if(document.body.classList.contains('bubble')&&window.BCNative&&BCNative.closePanel){BCNative.closePanel();return}closeModal('chatModal')" aria-label="close"><i class="fas fa-times"></i></button>
             </div>
@@ -9450,7 +9449,23 @@ function chatDayLabel(ts) {
     try { return d.toLocaleDateString(loc === 'ar' ? 'ar-DZ-u-nu-latn' : loc, { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === n.getFullYear() ? undefined : 'numeric' }); } catch (e) { return d.toLocaleDateString(); }
 }
 function sameSender(a, b) { return a && b && a.sender === b.sender && String(a.senderId) === String(b.senderId); }
+function bcAnnounceChat() {
+    try {
+        if (!document.body.classList.contains('bubble') || !window.BCNative) return;
+        if (BCNative.setPeople) BCNative.setPeople(isAdmin || myGroups().length > 0);
+        if (!BCNative.chatOpened || _suspChatId != null) return;
+        let emp, role, title, members = '';
+        if (_chatCtx) {
+            const g = _groups[_chatCtx.gid] || {};
+            emp = 'g:' + _chatCtx.gid; role = isAdmin ? 'admin' : 'employee'; title = g.name || '';
+            members = Object.keys(g.members || {}).filter(k => /^\d+$/.test(k)).slice(0, 4).join(',');
+        } else if (isAdmin) { emp = String(currentEmpId); role = 'admin'; title = (currentEmpData || {}).name || ''; }
+        else { emp = String(currentEmpId); role = 'employee'; title = t('admin'); }
+        if (emp && emp !== 'undefined' && emp !== 'null') BCNative.chatOpened(emp, role, title, members);
+    } catch (e) {}
+}
 function chatHdFill() {
+    setTimeout(bcAnnounceChat, 0);
     const nm = $id('chatEmpName'), sub = $id('chatSub'), av = $id('chatAv'); if (!nm || !sub || !av) return;
     if (_chatCtx) {
         const g = _groups[_chatCtx.gid] || {};
@@ -9994,7 +10009,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261216-0250';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261216-0330';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -10697,7 +10712,7 @@ window.bcDeepChat = function(emp, as, tries, dial) {
         currentEmpData = employees.find(e => String(e.id) === String(emp));
         if (!currentEmpData) return;
     }
-    openChat();
+    try { openChat(); } catch (e) { console.error('bcDeepChat: ' + (e && e.message)); }
     if (dial === 'audio' || dial === 'video') setTimeout(() => { try { startCall(dial); } catch (e) {} }, 700);
 };
 window.bcOpenPeople = function(tries) {
