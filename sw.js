@@ -120,7 +120,7 @@ async function showCallNotification(d) {
     if (age > CALL_STALE_MS) return showMissedCall(d);   // وصلت متأخرة جداً
 
     const tag = d.tag || ('call-' + d.callId);
-    await self.registration.showNotification(d.title || '📞 BC Electric', {
+    await self.registration.showNotification(d.title || 'BC Electric', {
         body: d.body || '',
         icon: ICON,
         badge: BADGE,
@@ -149,7 +149,7 @@ async function showCallNotification(d) {
 
 // ─── مكالمة فائتة: تستبدل إشعار الرنين (نفس الوسم) ───
 function showMissedCall(d) {
-    return self.registration.showNotification(d.kind === 'call_missed' ? d.title : ('📵 ' + (d.callerName || '')), {
+    return self.registration.showNotification(d.kind === 'call_missed' ? d.title : ('' + (d.callerName || '')), {
         body: d.kind === 'call_missed' ? (d.body || '') : '',
         icon: ICON,
         badge: BADGE,

@@ -3770,8 +3770,8 @@ Object.assign(localization.ar, {
     admin: 'الإدارة', photo: 'صورة', file_label: 'ملف', copy_text: 'نسخ النص', copied: 'تم النسخ', reason_label: 'السبب',
     delete_req_confirm: 'هل تريد حذف هذا الطلب نهائياً؟', req_deleted: 'تم حذف الطلب',
     file_too_big: 'الملف كبير جداً (أقصى 5MB)', upload_failed: 'تعذر رفع الملف',
-    notif_enabled: 'تم تفعيل الإشعارات بنجاح ✅',
-    neg_warn_title: '⚠️ تحذير: نقاط سالبة', neg_warn_body: 'رصيد نقاطك الحالي: {pts}. تبقى {days} أيام لنهاية الشهر. يجب تحسين الأداء.',
+    notif_enabled: 'تم تفعيل الإشعارات بنجاح',
+    neg_warn_title: 'تحذير: نقاط سالبة', neg_warn_body: 'رصيد نقاطك الحالي: {pts}. تبقى {days} أيام لنهاية الشهر. يجب تحسين الأداء.',
     pwa_title: '📲 تثبيت BC Electric', pwa_sub: 'ثبّت التطبيق للوصول السريع والإشعارات', pwa_btn: 'تثبيت', pwa_installed: 'تم تثبيت BC Electric بنجاح! 🎉',
     svc_resumed_msg: 'تم استئناف نشاطك والحاجة إلى خدماتك مجدداً. يمكنك تسجيل الدخول الآن.',
     contact_chat: 'مراسلة', call_btn: 'اتصال', hidden_chat_unread: 'رسائل جديدة'
@@ -3784,8 +3784,8 @@ Object.assign(localization.en, {
     admin: 'Management', photo: 'Photo', file_label: 'File', copy_text: 'Copy text', copied: 'Copied', reason_label: 'Reason',
     delete_req_confirm: 'Delete this request permanently?', req_deleted: 'Request deleted',
     file_too_big: 'File too large (max 5 MB)', upload_failed: 'Could not upload the file',
-    notif_enabled: 'Notifications enabled successfully ✅',
-    neg_warn_title: '⚠️ Warning: negative points', neg_warn_body: 'Your current points balance: {pts}. {days} days left until the end of the month. Performance must improve.',
+    notif_enabled: 'Notifications enabled successfully',
+    neg_warn_title: 'Warning: negative points', neg_warn_body: 'Your current points balance: {pts}. {days} days left until the end of the month. Performance must improve.',
     pwa_title: '📲 Install BC Electric', pwa_sub: 'Install the app for quick access and notifications', pwa_btn: 'Install', pwa_installed: 'BC Electric installed successfully! 🎉',
     svc_resumed_msg: 'Your activity has resumed and your services are needed again. You can log in now.',
     contact_chat: 'Message', call_btn: 'Call', hidden_chat_unread: 'new messages'
@@ -3799,8 +3799,8 @@ Object.assign(localization.fr, {
     admin: 'La direction', photo: 'Photo', file_label: 'Fichier', copy_text: 'Copier le texte', copied: 'Copié', reason_label: 'Motif',
     delete_req_confirm: 'Supprimer définitivement cette demande ?', req_deleted: 'Demande supprimée',
     file_too_big: 'Fichier trop volumineux (max 5 Mo)', upload_failed: 'Échec de l\'envoi du fichier',
-    notif_enabled: 'Notifications activées avec succès ✅',
-    neg_warn_title: '⚠️ Attention : points négatifs', neg_warn_body: 'Votre solde de points actuel : {pts}. Il reste {days} jours avant la fin du mois. Il faut améliorer les performances.',
+    notif_enabled: 'Notifications activées avec succès',
+    neg_warn_title: 'Attention : points négatifs', neg_warn_body: 'Votre solde de points actuel : {pts}. Il reste {days} jours avant la fin du mois. Il faut améliorer les performances.',
     pwa_title: '📲 Installer BC Electric', pwa_sub: 'Installez l\'application pour un accès rapide et les notifications', pwa_btn: 'Installer', pwa_installed: 'BC Electric installé avec succès ! 🎉',
     svc_resumed_msg: 'Votre activité reprend et vos services sont à nouveau requis. Vous pouvez vous connecter maintenant.',
     contact_chat: 'Message', call_btn: 'Appeler', hidden_chat_unread: 'nouveaux messages'
@@ -5563,27 +5563,27 @@ const POPUP_TYPES = {
 const PUT = {
     ar: {
         warning:    { label: 'تحذير سلوك',    title: 'تحذير بخصوص السلوك في العمل', msg: 'لاحظت الإدارة تصرفاً غير مقبول أثناء العمل. نرجو الالتزام وعدم تكراره.', dl: 'ما الذي حصل؟ (وصف الواقعة)', ack: 'فهمت وألتزم' },
-        praise:     { label: 'تشجيع وإطراء',  title: 'أحسنت! عمل مميز 👏',           msg: 'تشكرك الإدارة على عملك المتميز وجهدك. استمر على هذا المستوى!',            dl: 'تفاصيل العمل الذي قمت به', ack: 'شكراً 🙏' },
+        praise:     { label: 'تشجيع وإطراء',  title: 'أحسنت! عمل مميز',           msg: 'تشكرك الإدارة على عملك المتميز وجهدك. استمر على هذا المستوى!',            dl: 'تفاصيل العمل الذي قمت به', ack: 'شكراً' },
         reminder:   { label: 'تذكير',          title: 'تذكير من الإدارة',             msg: 'نذكّرك بالالتزام بما يلي:',                                              dl: 'تفاصيل التذكير', ack: 'تم الاطلاع' },
         attendance: { label: 'التزام بالدوام', title: 'تنبيه حول الحضور والمواعيد',   msg: 'لاحظنا تأخراً أو غياباً متكرراً. نرجو الالتزام بمواعيد العمل.',           dl: 'التفاصيل (التواريخ وعدد المرات)', ack: 'فهمت' },
         meeting:    { label: 'طلب مقابلة',     title: 'مطلوب مقابلة الإدارة',         msg: 'نرجو مراجعة الإدارة في أقرب وقت.',                                       dl: 'سبب المقابلة / الموعد', ack: 'حاضر' },
-        challenge:  { label: 'تحدٍّ وهدف',     title: 'تحدٍّ جديد لك 🎯',              msg: 'تضع لك الإدارة هدفاً: حقق أعلى تقييم وأكبر عدد نقاط في الفترة القادمة.',   dl: 'تفاصيل الهدف والمكافأة', ack: 'أقبل التحدي 💪' }
+        challenge:  { label: 'تحدٍّ وهدف',     title: 'تحدٍّ جديد لك',              msg: 'تضع لك الإدارة هدفاً: حقق أعلى تقييم وأكبر عدد نقاط في الفترة القادمة.',   dl: 'تفاصيل الهدف والمكافأة', ack: 'أقبل التحدي' }
     },
     en: {
         warning:    { label: 'Conduct warning', title: 'Warning about conduct at work', msg: 'Management noticed unacceptable behavior at work. Please make sure it does not happen again.', dl: 'What happened? (describe the incident)', ack: 'Understood, I will comply' },
-        praise:     { label: 'Praise',          title: 'Well done! Great work 👏',      msg: 'Management thanks you for your excellent work and effort. Keep it up!',                      dl: 'Details of the work you did', ack: 'Thank you 🙏' },
+        praise:     { label: 'Praise',          title: 'Well done! Great work',      msg: 'Management thanks you for your excellent work and effort. Keep it up!',                      dl: 'Details of the work you did', ack: 'Thank you' },
         reminder:   { label: 'Reminder',        title: 'Reminder from management',      msg: 'We remind you to follow the following:',                                                      dl: 'Reminder details', ack: 'Noted' },
         attendance: { label: 'Attendance',      title: 'Attendance and timing notice',  msg: 'We noticed repeated lateness or absence. Please respect working hours.',                     dl: 'Details (dates and number of times)', ack: 'Understood' },
         meeting:    { label: 'Meeting request', title: 'Please see management',         msg: 'Please see management as soon as possible.',                                                  dl: 'Reason / time of the meeting', ack: 'On my way' },
-        challenge:  { label: 'Challenge',       title: 'A new challenge for you 🎯',    msg: 'Management sets you a goal: reach the highest rating and the most points in the coming period.', dl: 'Goal and reward details', ack: 'Challenge accepted 💪' }
+        challenge:  { label: 'Challenge',       title: 'A new challenge for you',    msg: 'Management sets you a goal: reach the highest rating and the most points in the coming period.', dl: 'Goal and reward details', ack: 'Challenge accepted' }
     },
     fr: {
         warning:    { label: 'Avertissement',   title: 'Avertissement sur le comportement', msg: "La direction a constaté un comportement inacceptable au travail. Merci de veiller à ce que cela ne se reproduise pas.", dl: "Que s'est-il passé ? (décrire l'incident)", ack: "Compris, je m'engage" },
-        praise:     { label: 'Félicitations',   title: 'Bravo ! Excellent travail 👏',   msg: 'La direction vous remercie pour votre excellent travail. Continuez ainsi !',               dl: 'Détails du travail accompli', ack: 'Merci 🙏' },
+        praise:     { label: 'Félicitations',   title: 'Bravo ! Excellent travail',   msg: 'La direction vous remercie pour votre excellent travail. Continuez ainsi !',               dl: 'Détails du travail accompli', ack: 'Merci' },
         reminder:   { label: 'Rappel',          title: 'Rappel de la direction',         msg: 'Nous vous rappelons de respecter ce qui suit :',                                            dl: 'Détails du rappel', ack: 'Pris en compte' },
         attendance: { label: 'Assiduité',       title: 'Avis sur la présence et les horaires', msg: 'Nous avons constaté des retards ou absences répétés. Merci de respecter les horaires.', dl: 'Détails (dates et nombre de fois)', ack: 'Compris' },
         meeting:    { label: 'Convocation',     title: 'Merci de voir la direction',     msg: 'Merci de passer voir la direction dès que possible.',                                        dl: 'Motif / heure du rendez-vous', ack: 'Je viens' },
-        challenge:  { label: 'Défi',            title: 'Un nouveau défi pour vous 🎯',    msg: "La direction vous fixe un objectif : obtenir la meilleure note et le plus de points prochainement.", dl: "Détails de l'objectif et de la récompense", ack: 'Défi accepté 💪' }
+        challenge:  { label: 'Défi',            title: 'Un nouveau défi pour vous',    msg: "La direction vous fixe un objectif : obtenir la meilleure note et le plus de points prochainement.", dl: "Détails de l'objectif et de la récompense", ack: 'Défi accepté' }
     }
 };
 function puType(k) { return (PUT[currentLang] || PUT.ar)[k] || PUT.ar[k] || PUT.ar.reminder; }
@@ -5594,8 +5594,8 @@ const PU = {
         add_details: '＋ إضافة تفاصيل / وصف', hide_details: '－ إخفاء التفاصيل', send: 'إرسال النافذة',
         sent_ok: 'تم إرسال النافذة — تظهر للموظف عند دخوله، أو فوراً إن كان متصلاً', need_fields: 'اكتب العنوان والرسالة',
         history: 'آخر النوافذ المرسلة', seen: 'قرأها', unseen: 'لم يقرأها بعد', del_confirm: 'حذف هذه النافذة؟',
-        none_yet: 'لا توجد نوافذ مرسلة بعد', from_admin: 'رسالة من الإدارة', notif_title: '📢 رسالة من الإدارة',
-        t3_title: r => ['أنت الأول هذا الشهر! 🥇', 'أنت الثاني هذا الشهر! 🥈', 'أنت الثالث هذا الشهر! 🥉'][r - 1],
+        none_yet: 'لا توجد نوافذ مرسلة بعد', from_admin: 'رسالة من الإدارة', notif_title: 'رسالة من الإدارة',
+        t3_title: r => ['أنت الأول هذا الشهر!', 'أنت الثاني هذا الشهر!', 'أنت الثالث هذا الشهر!'][r - 1],
         t3_sub: 'أنت من أفضل 3 موظفين — شكراً على تميزك وجهدك. استمر وتحسّن أكثر!',
         t3_pts: 'نقاطك هذا الشهر', t3_points: 'نقطة',
         t3_lead: n => `تتقدم بـ ${n} نقطة على من خلفك`, t3_gap: (n, r) => `تفصلك ${n} نقطة عن المركز ${r}`,
@@ -5620,8 +5620,8 @@ const PU = {
         add_details: '+ Add details / description', hide_details: '− Hide details', send: 'Send popup',
         sent_ok: 'Popup sent — shown at the next login, or instantly if the employee is online', need_fields: 'Enter a title and a message',
         history: 'Recently sent popups', seen: 'Read', unseen: 'Not read yet', del_confirm: 'Delete this popup?',
-        none_yet: 'No popups sent yet', from_admin: 'Message from management', notif_title: '📢 Message from management',
-        t3_title: r => ["You're #1 this month! 🥇", "You're #2 this month! 🥈", "You're #3 this month! 🥉"][r - 1],
+        none_yet: 'No popups sent yet', from_admin: 'Message from management', notif_title: 'Message from management',
+        t3_title: r => ["You're #1 this month!", "You're #2 this month!", "You're #3 this month!"][r - 1],
         t3_sub: "You're among the top 3 employees — thank you for your excellence. Keep going and improve even more!",
         t3_pts: 'Your points this month', t3_points: 'pts',
         t3_lead: n => `You lead the next one by ${n} points`, t3_gap: (n, r) => `${n} points behind rank ${r}`,
@@ -5646,8 +5646,8 @@ const PU = {
         add_details: '+ Ajouter des détails / description', hide_details: '− Masquer les détails', send: 'Envoyer',
         sent_ok: "Message envoyé — affiché à la prochaine connexion, ou tout de suite si l'employé est en ligne", need_fields: 'Saisissez un titre et un message',
         history: 'Derniers messages envoyés', seen: 'Lu', unseen: 'Pas encore lu', del_confirm: 'Supprimer ce message ?',
-        none_yet: 'Aucun message envoyé', from_admin: 'Message de la direction', notif_title: '📢 Message de la direction',
-        t3_title: r => ['Vous êtes 1er ce mois-ci ! 🥇', 'Vous êtes 2e ce mois-ci ! 🥈', 'Vous êtes 3e ce mois-ci ! 🥉'][r - 1],
+        none_yet: 'Aucun message envoyé', from_admin: 'Message de la direction', notif_title: 'Message de la direction',
+        t3_title: r => ['Vous êtes 1er ce mois-ci !', 'Vous êtes 2e ce mois-ci !', 'Vous êtes 3e ce mois-ci !'][r - 1],
         t3_sub: 'Vous faites partie des 3 meilleurs — merci pour votre excellence. Continuez et progressez encore !',
         t3_pts: 'Vos points ce mois-ci', t3_points: 'pts',
         t3_lead: n => `Vous devancez le suivant de ${n} points`, t3_gap: (n, r) => `${n} points derrière la place ${r}`,
@@ -9994,7 +9994,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261216-0210';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261216-0250';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -10126,7 +10126,7 @@ async function voiceFinish(v) {
     const vmsg = Object.assign(chatMsgBase(_vn), { type: 'audio', fileData: data, mime: v.mime, duration: Math.round(v.dur) });
     playSnd('send');
     await database.ref(`${chatPath()}/${vmsg.id}`).set(vmsg);
-    chatNotify('🎤 ' + voiceFmt(v.dur), 'audio', _vn);
+    chatNotify('' + voiceFmt(v.dur), 'audio', _vn);
 }
 let _vPlaying = null;
 function voiceBars(seed) {
@@ -10685,6 +10685,12 @@ window.bcDeepChat = function(emp, as, tries, dial) {
     tries = tries || 0;
     const ready = isAdmin ? (typeof employees !== 'undefined' && employees.length > 0) : !!currentEmpData;
     if (!ready) { if (tries < 40) setTimeout(() => bcDeepChat(emp, as, tries + 1, dial), 500); return; }
+    if (String(emp).startsWith('g:')) {
+        const gid = String(emp).slice(2);
+        if (!(typeof _groups !== 'undefined' && _groups[gid])) { if (tries < 40) setTimeout(() => bcDeepChat(emp, as, tries + 1, dial), 500); return; }
+        openGroupChat(gid);
+        return;
+    }
     if (isAdmin) {
         if (as && as !== 'admin') return;
         currentEmpId = /^\d+$/.test(String(emp)) ? Number(emp) : emp;
@@ -12063,7 +12069,7 @@ function startFirebaseNotifListener() {
         const isForMe = isAdmin ? n.forAdmin : _fe;
         if (!isForMe) return;
         const msg = getNotifMessage ? getNotifMessage(n) : (n.message || '');
-        let title = n.type === 'group_message' ? ('💬 ' + (n.groupName || '')) : pushTitle(n.type), icon = '';
+        let title = n.type === 'group_message' ? ('' + (n.groupName || '')) : pushTitle(n.type), icon = '';
         if (isAdmin && n.employeeId && ((n.type === 'new_message' && n.sender === 'employee') || n.type === 'new_request')) {
             const ee = (typeof employees !== 'undefined' ? employees : []).find(x => String(x.id) === String(n.employeeId));
             const nm = n.employeeName || (ee && ee.name);
