@@ -9994,7 +9994,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261216-0145';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261216-0210';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -10694,6 +10694,13 @@ window.bcDeepChat = function(emp, as, tries, dial) {
     openChat();
     if (dial === 'audio' || dial === 'video') setTimeout(() => { try { startCall(dial); } catch (e) {} }, 700);
 };
+window.bcOpenPeople = function(tries) {
+    tries = tries || 0;
+    const ready = isAdmin ? (typeof employees !== 'undefined' && employees.length > 0) : !!currentEmpData;
+    if (!ready) { if (tries < 40) setTimeout(() => bcOpenPeople(tries + 1), 500); return; }
+    try { openChatHub(); } catch (e) {}
+};
+if (_qp.get('people')) bcOpenPeople(0);
 if (_qp.get('chat')) bcDeepChat(_qp.get('chat'), _qp.get('as'), 0, _qp.get('dial'));
 // اختصارات أيقونة التطبيق: ?go=chat | ?go=notif
 window.bcGo = function(go, tries) {
