@@ -10023,7 +10023,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261216-1830';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261217-0010';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -12145,7 +12145,7 @@ function bcBgNotify(n, title, msg) {
             if (inBubble && !_chatCtx && String(currentEmpId) === emp && $id('chatModal') && $id('chatModal').style.display === 'flex') return true;
             markDelivered(n.employeeId);
         } else return false;
-        BCNative.bgMsg(emp, role, ttl, msg, members);
+        BCNative.bgMsg(emp, role, ttl, (n.fileKind === 'image' ? t('photo') : (n.message || '')) || msg, members);
         try { console.error('bg-msg: ' + (inBubble ? 'panel' : 'main') + ' -> bubble'); } catch (e) {}
         return true;
     } catch (e) { return false; }
