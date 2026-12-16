@@ -9258,6 +9258,7 @@ function renderCallLogItem(m) {
 // ═══════════════════════════════════════════════════════════════
 let _chatCtx = null;                                   // {gid} عند فتح مجموعة، وإلا محادثة خاصة مع الإدارة
 let _replyTo = null, _chatMs = [], _chatQ = '', _chatHits = [], _chatHitI = -1;
+const _chatDelivered = new Set();
 const CHAT_PAGE = 30; let _chatShown = CHAT_PAGE, _chatForceBottom = true, _chatNoPin = false, _chatAnchor = null, _chatLoadingMore = false;
 let _chatRef = null, _chatInit = false, _chatKnown = new Set();
 let _grpRef = null, _groups = {};
@@ -9599,6 +9600,8 @@ function loadMessages() {
                     window._hiddenUnread = (window._hiddenUnread || 0) + incN;
                     const lm = [..._chatMs].reverse().find(m => m && m.type !== 'call' && !isMine(m));
                     try { BCNative.headMsg(String(window._hiddenUnread), lm ? msgSnippet(lm) : ''); } catch (e) {}
+                    // وصلت للفقاعة وأُشعر بها المستخدم: نعلّمها «مُسلَّمة» فلا يرسل الـ Worker إشعارًا ثانيًا
+                    try { const up = {}; _chatMs.forEach(m => { if (m && m.id && !isMine(m) && m.type !== 'call' && !m.delivered && !_chatDelivered.has(m.id)) { _chatDelivered.add(m.id); up[m.id + '/delivered'] = true; } }); if (Object.keys(up).length) database.ref(chatPath()).update(up); } catch (e) {}
                 } else playSnd('recv');
             }
         } catch (e) {}
@@ -9987,7 +9990,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261215-2050';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261216-0130';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
