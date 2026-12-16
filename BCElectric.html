@@ -10009,7 +10009,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261216-0900';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261216-0915';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -12117,6 +12117,7 @@ function bcBgNotify(n, title, msg) {
             markDelivered(n.employeeId);
         } else return false;
         BCNative.bgMsg(emp, role, ttl, msg, members);
+        try { console.error('bg-msg: ' + (inBubble ? 'panel' : 'main') + ' -> bubble'); } catch (e) {}
         return true;
     } catch (e) { return false; }
 }
