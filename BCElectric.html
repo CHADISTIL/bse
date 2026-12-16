@@ -2214,7 +2214,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
             <div class="bcBatRow" style="display:none;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg2);border-radius:var(--r);margin-bottom:10px;cursor:pointer;border:1.5px solid var(--border-light);" onclick="bcBatteryAsk()">
                 <div style="display:flex;align-items:center;gap:10px;">
                     <div style="width:36px;height:36px;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--success-bg),#a7f3d0);display:flex;align-items:center;justify-content:center;"><i class="fas fa-battery-full" style="color:var(--success);font-size:1rem;"></i></div>
-                    <div><div style="font-weight:700;font-size:0.88rem;color:var(--text);">إلغاء تحسين البطارية</div><div class="bcBatSub" style="font-size:0.72rem;color:var(--text-secondary);">لوصول الرسائل فوراً والتطبيق في الخلفية</div></div>
+                    <div><div class="bcBatTitle" style="font-weight:700;font-size:0.88rem;color:var(--text);">إلغاء تحسين البطارية</div><div class="bcBatSub" style="font-size:0.72rem;color:var(--text-secondary);">لوصول الرسائل فوراً والتطبيق في الخلفية</div></div>
                 </div>
                 <i class="fas fa-chevron-left" style="color:var(--text-secondary);font-size:0.8rem;"></i>
             </div>
@@ -2272,7 +2272,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
             <div class="bcBatRow" style="display:none;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg2);border-radius:var(--r);margin-bottom:10px;cursor:pointer;border:1.5px solid var(--border-light);" onclick="bcBatteryAsk()">
                 <div style="display:flex;align-items:center;gap:10px;">
                     <div style="width:36px;height:36px;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--success-bg),#a7f3d0);display:flex;align-items:center;justify-content:center;"><i class="fas fa-battery-full" style="color:var(--success);font-size:1rem;"></i></div>
-                    <div><div style="font-weight:700;font-size:0.88rem;color:var(--text);">إلغاء تحسين البطارية</div><div class="bcBatSub" style="font-size:0.72rem;color:var(--text-secondary);">لوصول الرسائل فوراً والتطبيق في الخلفية</div></div>
+                    <div><div class="bcBatTitle" style="font-weight:700;font-size:0.88rem;color:var(--text);">إلغاء تحسين البطارية</div><div class="bcBatSub" style="font-size:0.72rem;color:var(--text-secondary);">لوصول الرسائل فوراً والتطبيق في الخلفية</div></div>
                 </div>
                 <i class="fas fa-chevron-left" style="color:var(--text-secondary);font-size:0.8rem;"></i>
             </div>
@@ -4610,6 +4610,7 @@ function chatEmpId() { return _suspChatId != null ? _suspChatId : currentEmpId; 
 function applyLanguage(lang) {
     currentLang = lang;
     localStorage.setItem('lang', lang);
+    try { if (window.BCNative && BCNative.setLang) BCNative.setLang(lang); } catch (e) {}
     const loc = localization[lang] || localization['ar'];
     document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
@@ -10023,7 +10024,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261217-0010';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261217-0110';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -11768,13 +11769,20 @@ function bcBatteryPaint() {
     try {
         if (!(window.BCNative && BCNative.requestBattery)) return;
         const ok = BCNative.batteryOk ? BCNative.batteryOk() : false;
+        const L3 = {
+            ar: ['إلغاء تحسين البطارية', 'لوصول الرسائل فوراً والتطبيق في الخلفية', 'مفعّل: التطبيق غير مقيّد بالبطارية'],
+            en: ['Disable battery optimization', 'For instant messages while the app is in the background', 'Enabled: the app is not battery-restricted'],
+            fr: ["Désactiver l'optimisation de la batterie", "Pour recevoir les messages instantanément en arrière-plan", "Activé : l'application n'est pas limitée par la batterie"]
+        }[currentLang] || [];
         document.querySelectorAll('.bcBatRow').forEach(r => {
             r.style.display = 'flex';
-            const sb = r.querySelector('.bcBatSub');
-            if (sb) sb.textContent = ok ? 'مفعّل: التطبيق غير مقيّد بالبطارية' : 'لوصول الرسائل فوراً والتطبيق في الخلفية';
+            const ti = r.querySelector('.bcBatTitle'), sb = r.querySelector('.bcBatSub');
+            if (ti && L3[0]) ti.textContent = L3[0];
+            if (sb && L3[1]) sb.textContent = ok ? L3[2] : L3[1];
         });
     } catch (e) {}
 }
+setTimeout(() => { try { if (window.BCNative && BCNative.setLang) BCNative.setLang(currentLang); } catch (e) {} }, 1200);
 setTimeout(bcBatteryPaint, 1500); setInterval(bcBatteryPaint, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(bcBatteryPaint, 600); });
 function openAdminSettings() {
