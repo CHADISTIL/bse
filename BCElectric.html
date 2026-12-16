@@ -1272,6 +1272,9 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
 
         /* ═══ غلاف أندرويد: وضع الفقاعة ═══ */
         body.bubble { background:var(--bg); }
+        .chat-people { display:none; }
+        body.bubble .chat-people { display:flex; }
+        body.bubble #chatHubModal { visibility:visible; z-index:99000 !important; }
         body.bubble #appContainer { visibility:hidden; }
         body.bubble #callModal, body.bubble #gcModal { visibility:visible; }
         body.bubble #chatModal { visibility:visible; padding:0 !important; background:var(--bg); }
@@ -1845,6 +1848,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
                 <div class="chat-ti"><b id="chatEmpName">المحادثة</b><span id="chatSub"></span></div>
                 <button onclick="startCall('audio')" data-i18n-title="audio_call" title="Audio" class="chat-hd-btn chat-call a"><i class="fas fa-phone"></i></button>
                 <button onclick="startCall('video')" data-i18n-title="video_call" title="Video" class="chat-hd-btn chat-call v"><i class="fas fa-video"></i></button>
+                <button type="button" class="chat-hd-btn chat-people" onclick="openChatHub()" title="Chats"><i class="fas fa-user-group"></i></button>
                 <button type="button" class="chat-hd-btn" onclick="openChatSettings()"><i class="fas fa-gear"></i></button>
                 <button type="button" class="chat-hd-btn chat-back" onclick="if(document.body.classList.contains('bubble')&&window.BCNative&&BCNative.closePanel){BCNative.closePanel();return}closeModal('chatModal')" aria-label="close"><i class="fas fa-times"></i></button>
             </div>
@@ -9990,7 +9994,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261216-0130';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261216-0145';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -12044,7 +12048,7 @@ function startFirebaseNotifListener() {
         if (!n || !n.time) return;
         // وصلت إلى هذا الجهاز (وهو متصل): نعلّم رسائل الطرف الآخر «وصلت» ✓ زرقاء عند المُرسِل
         if (n.type === 'new_message' && n.employeeId != null && Date.now() - (n.timestamp || 0) < 864e5 &&
-            (isAdmin ? n.forAdmin : (n.forEmployee && n.employeeId === currentEmpId))) markDelivered(n.employeeId);
+            (isAdmin ? n.forAdmin : (n.forEmployee && n.employeeId === currentEmpId)) && !(window.BCNative && (document.hidden || window._bg || panelHiddenNow()))) markDelivered(n.employeeId);
         // تجاهل الإشعارات القديمة (فقط الجديدة بعد تشغيل التطبيق)
         const notifMs = n.timestamp || new Date(`${n.date || today} ${n.time || '00:00'}`.replace(' ', 'T')).getTime();
         if (notifMs < _lastNotifTime - 5000) return;
