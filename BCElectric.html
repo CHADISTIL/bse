@@ -9764,6 +9764,88 @@ function chAvatar(emp) {
 function chRow(av, title, sub, badge, onClickId) {
     return `<div class="ch-row" data-go="${onClickId}">${av}<div class="ch-tx"><b>${puEsc(title)}</b><span>${puEsc(sub || '')}</span></div>${badge ? `<div class="ch-bd">${badge > 99 ? '99+' : badge}</div>` : ''}</div>`;
 }
+// ─── استقبال ملفات/نص من «مشاركة» في تطبيقات أخرى ───
+let _sharePending = null, _shareBusy = false;
+const SHARE_L = {
+    ar: { pick: 'اختر المحادثة التي تريد إرسال الملف إليها', confirm: 'تأكيد الإرسال', files: n => n + ' ملف', text: 'نص', send: 'إرسال', cancel: 'إلغاء', sent: 'تم إرسال الملف' },
+    en: { pick: 'Choose the chat to send the file to', confirm: 'Confirm sending', files: n => n + ' file(s)', text: 'Text', send: 'Send', cancel: 'Cancel', sent: 'File sent' },
+    fr: { pick: 'Choisissez la discussion pour envoyer le fichier', confirm: "Confirmer l'envoi", files: n => n + ' fichier(s)', text: 'Texte', send: 'Envoyer', cancel: 'Annuler', sent: 'Fichier envoyé' }
+};
+function shareT(k, n) { const L = SHARE_L[currentLang] || SHARE_L.ar; const v = L[k]; return typeof v === 'function' ? v(n) : v; }
+function bcShareCheck() {
+    try {
+        if (_shareBusy || !(window.BCNative && BCNative.shareInfo)) return;
+        if (!(isAdmin || currentEmpId)) return;
+        const info = JSON.parse(BCNative.shareInfo());
+        if (!(info.files && info.files.length) && !info.text) return;
+        _shareBusy = true;
+        bcShareStart(info);
+    } catch (e) { _shareBusy = false; }
+}
+async function bcShareStart(info) {
+    const files = [];
+    try {
+        for (let i = 0; i < (info.files || []).length; i++) {
+            const f = info.files[i];
+            if (f.size > 5 * 1024 * 1024) { showToast(t('file_too_big'), 'danger'); continue; }
+            const b64 = BCNative.shareData(i);
+            if (!b64) continue;
+            const bin = atob(b64), u8 = new Uint8Array(bin.length);
+            for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
+            files.push(new File([u8], f.name, { type: f.mime }));
+        }
+    } catch (e) {}
+    try { BCNative.shareClear(); } catch (e) {}
+    if (!files.length && !info.text) { _shareBusy = false; return; }
+    _sharePending = { files, text: info.text || '' };
+    openChatHub();
+}
+function bcShareCancel() { _sharePending = null; _shareBusy = false; }
+function bcShareBanner() {
+    if (!_sharePending) return;
+    const m = $id('chatHubModal'); if (!m) return;
+    const hd = m.querySelector('.modal-header'); if (!hd) return;
+    const d = document.createElement('div');
+    d.style.cssText = 'background:#ede9fe;color:#5b21b6;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-weight:700;font-size:0.85rem;';
+    d.textContent = shareT('pick');
+    hd.after(d);
+    $id('chHubX').onclick = () => { bcShareCancel(); m.remove(); };
+    m.onclick = e => { if (e.target === m) { bcShareCancel(); m.remove(); } };
+}
+function bcShareConfirm(k, name) {
+    $id('bcShareConf')?.remove();
+    const n = _sharePending.files.length;
+    const what = n ? shareT('files', n) : shareT('text');
+    const o = document.createElement('div');
+    o.id = 'bcShareConf'; o.className = 'modal';
+    o.style.cssText = 'display:flex;align-items:center;justify-content:center;z-index:5600;';
+    o.innerHTML = `<div class="modal-sheet" style="max-width:340px;width:88%;border-radius:18px;padding:18px;text-align:center;position:relative;transform:none;">
+        <div style="font-weight:800;margin-bottom:6px;">${shareT('confirm')}</div>
+        <div style="margin-bottom:14px;color:var(--text-secondary);">${puEsc(what)} &larr; <b>${puEsc(name)}</b></div>
+        <div style="display:flex;gap:8px;"><button class="btn btn-outline" style="flex:1" id="bcShN">${shareT('cancel')}</button><button class="btn btn-primary" style="flex:1" id="bcShY">${shareT('send')}</button></div></div>`;
+    document.body.appendChild(o);
+    $id('bcShN').onclick = () => o.remove();
+    $id('bcShY').onclick = () => { o.remove(); bcShareSend(k); };
+}
+async function bcShareSend(k) {
+    const p = _sharePending; _sharePending = null;
+    $id('chatHubModal')?.remove();
+    if (!p) { _shareBusy = false; return; }
+    try {
+        if (k === 'dm') openChat();
+        else if (k.startsWith('g:')) openGroupChat(k.slice(2));
+        else if (k.startsWith('e:')) openChatAsAdmin(k.slice(2));
+        let tries = 0;
+        while (!$id('chatInput') && tries++ < 40) await new Promise(r => setTimeout(r, 100));
+        await new Promise(r => setTimeout(r, 500));
+        if (p.files.length) { await sendFile({ files: p.files, value: '' }); showToast(shareT('sent'), 'success'); }
+        if (p.text) { const inp = $id('chatInput'); if (inp) { inp.value = p.text; try { inp.focus(); } catch (e) {} } }
+    } catch (e) { try { showToast(String((e && e.message) || e), 'danger'); } catch (x) {} }
+    _shareBusy = false;
+}
+setInterval(bcShareCheck, 1500);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(bcShareCheck, 400); });
+
 function openChatHub() {
     $id('chatHubModal')?.remove(); $id('chatSettingsModal')?.remove();
     const o = document.createElement('div');
@@ -9784,6 +9866,7 @@ function openChatHub() {
     $id('chHubX').onclick = () => o.remove();
     if (isAdmin) { $id('chHubNew').onclick = () => { o.remove(); openGroupEditor(); }; $id('chHubQ').oninput = chatHubRender; }
     chatHubRender();
+    bcShareBanner();
 }
 function chatHubRender() {
     const L = $id('chHubList'); if (!L) return;
@@ -9812,7 +9895,9 @@ function chatHubRender() {
     L.innerHTML = h;
     L.querySelectorAll('[data-go]').forEach(r => {
         r.onclick = () => {
-            const k = r.dataset.go; $id('chatHubModal')?.remove();
+            const k = r.dataset.go;
+            if (_sharePending) { bcShareConfirm(k, (r.querySelector('b') || {}).textContent || ''); return; }
+            $id('chatHubModal')?.remove();
             if (k === 'dm') openChat();
             else if (k.startsWith('g:')) openGroupChat(k.slice(2));
             else if (k.startsWith('e:')) openChatAsAdmin(k.slice(2));
@@ -10024,7 +10109,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261217-0710';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261217-0930';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
