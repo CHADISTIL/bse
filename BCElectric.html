@@ -2218,13 +2218,6 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
                 </div>
                 <i class="fas fa-chevron-left" style="color:var(--text-secondary);font-size:0.8rem;"></i>
             </div>
-            <div class="bcKeepRow" style="display:none;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg2);border-radius:var(--r);margin-bottom:10px;cursor:pointer;border:1.5px solid var(--border-light);" onclick="bcKeepToggle()">
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <div style="width:36px;height:36px;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--success-bg),#a7f3d0);display:flex;align-items:center;justify-content:center;"><i class="fas fa-satellite-dish" style="color:var(--success);font-size:1rem;"></i></div>
-                    <div><div class="bcKeepTitle" style="font-weight:700;font-size:0.88rem;color:var(--text);">اتصال دائم بالخلفية</div><div class="bcKeepSub" style="font-size:0.72rem;color:var(--text-secondary);">خدمة أمامية تُبقي التطبيق يستقبل الرسائل</div></div>
-                </div>
-                <span class="bcKeepState" style="font-size:0.72rem;font-weight:700;color:var(--text-secondary);"></span>
-            </div>
             <div class="dark-toggle-row">
                 <div>
                     <div style="font-size:0.88rem; font-weight:700;" data-i18n="dark_mode">الوضع الليلي</div>
@@ -2282,13 +2275,6 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
                     <div><div class="bcBatTitle" style="font-weight:700;font-size:0.88rem;color:var(--text);">إلغاء تحسين البطارية</div><div class="bcBatSub" style="font-size:0.72rem;color:var(--text-secondary);">لوصول الرسائل فوراً والتطبيق في الخلفية</div></div>
                 </div>
                 <i class="fas fa-chevron-left" style="color:var(--text-secondary);font-size:0.8rem;"></i>
-            </div>
-            <div class="bcKeepRow" style="display:none;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg2);border-radius:var(--r);margin-bottom:10px;cursor:pointer;border:1.5px solid var(--border-light);" onclick="bcKeepToggle()">
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <div style="width:36px;height:36px;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--success-bg),#a7f3d0);display:flex;align-items:center;justify-content:center;"><i class="fas fa-satellite-dish" style="color:var(--success);font-size:1rem;"></i></div>
-                    <div><div class="bcKeepTitle" style="font-weight:700;font-size:0.88rem;color:var(--text);">اتصال دائم بالخلفية</div><div class="bcKeepSub" style="font-size:0.72rem;color:var(--text-secondary);">خدمة أمامية تُبقي التطبيق يستقبل الرسائل</div></div>
-                </div>
-                <span class="bcKeepState" style="font-size:0.72rem;font-weight:700;color:var(--text-secondary);"></span>
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg2);border-radius:var(--r);margin-bottom:10px;cursor:pointer;border:1.5px solid var(--border-light);" onclick="closeAdminSettings();openNotifications()">
                 <div style="display:flex;align-items:center;gap:10px;">
@@ -10123,7 +10109,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261217-1950';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261218-0100';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -11883,29 +11869,6 @@ function bcBatteryPaint() {
     } catch (e) {}
 }
 setTimeout(() => { try { if (window.BCNative && BCNative.setLang) BCNative.setLang(currentLang); } catch (e) {} }, 1200);
-function bcKeepToggle() {
-    try { if (window.BCNative && BCNative.setKeepAlive) BCNative.setKeepAlive(!(BCNative.keepAliveOn && BCNative.keepAliveOn())); } catch (e) {}
-    setTimeout(bcKeepPaint, 300);
-}
-function bcKeepPaint() {
-    try {
-        if (!(window.BCNative && BCNative.setKeepAlive)) return;
-        const on = BCNative.keepAliveOn ? BCNative.keepAliveOn() : false;
-        const T = {
-            ar: ['اتصال دائم بالخلفية', 'يُبقي التطبيق يستقبل الرسائل فوراً (يظهر إشعار صغير)', 'مفعّل', 'متوقف'],
-            en: ['Always-on connection', 'Keeps the app receiving messages instantly (shows a small notification)', 'On', 'Off'],
-            fr: ['Connexion permanente', "Garde l'application à l'écoute des messages (petite notification)", 'Activé', 'Désactivé']
-        }[currentLang] || [];
-        document.querySelectorAll('.bcKeepRow').forEach(r => {
-            r.style.display = 'flex';
-            const ti = r.querySelector('.bcKeepTitle'), sb = r.querySelector('.bcKeepSub'), st = r.querySelector('.bcKeepState');
-            if (ti && T[0]) ti.textContent = T[0];
-            if (sb && T[1]) sb.textContent = T[1];
-            if (st) { st.textContent = on ? T[2] : T[3]; st.style.color = on ? 'var(--success)' : 'var(--text-secondary)'; }
-        });
-    } catch (e) {}
-}
-setTimeout(bcKeepPaint, 1600); setInterval(bcKeepPaint, 20000);
 setTimeout(bcBatteryPaint, 1500); setInterval(bcBatteryPaint, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(bcBatteryPaint, 600); });
 function openAdminSettings() {
