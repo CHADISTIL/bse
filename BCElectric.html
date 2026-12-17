@@ -10123,7 +10123,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261217-1420';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261217-1950';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -10826,6 +10826,7 @@ window.bcDeepChat = function(emp, as, tries, dial) {
         currentEmpData = employees.find(e => String(e.id) === String(emp));
         if (!currentEmpData) return;
     }
+    try { $id('chatHubModal')?.remove(); } catch (e) {}
     try { openChat(); } catch (e) { console.error('bcDeepChat: ' + (e && e.message)); }
     if (dial === 'audio' || dial === 'video') setTimeout(() => { try { startCall(dial); } catch (e) {} }, 700);
 };
