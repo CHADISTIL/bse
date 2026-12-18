@@ -1,4 +1,4 @@
-// BC Electric Service Worker v5.1
+// BC Electric Service Worker v5.2 (iOS Web Push fallback)
 importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js');
 importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js');
 
@@ -20,17 +20,22 @@ const CALL_STALE_MS  = 70000;   // رسالة وصلت متأخرة عن هذا 
 // اهتزاز طويل متكرر يشبه الرنين (اهتزاز/إيقاف بالمللي ثانية)
 const CALL_VIBRATE = [700, 300, 700, 300, 700, 300, 700, 300, 700, 300, 700, 300, 700];
 
-const messaging = firebase.messaging();
+const IS_IOS = /iPhone|iPad|iPod/.test(self.navigator.userAgent || '');
+// على iOS تُعرض كل دفعة كإشعار دائمًا (Safari يلغي الاشتراك إن وصلت دفعات بلا إشعار)
+let _fcmOk = false;
+let messaging = null;
+try { messaging = firebase.messaging(); _fcmOk = true; } catch (e) { /* متصفح لا تدعمه نسخة Firebase هذه (iOS) → نستخدم مستمع push الأصلي */ }
 
 // ─── إشعارات الخلفية ───
-messaging.onBackgroundMessage(payload => {
+function handlePayload(payload) {
+    payload = payload || {};
     const data = payload.data || {};
 
     // مكالمة واردة / مكالمة فائتة (رسائل data فقط من الـ Worker)
     // التطبيق مفتوح أمام المستخدم: الصفحة نفسها تعرض الرنين، فلا إشعار ولا نغمة مكرّرة
     if (data.kind === 'call' || data.kind === 'call_missed') {
         return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-            const visible = list.some(c => c.visibilityState === 'visible');
+            const visible = !IS_IOS && list.some(c => c.visibilityState === 'visible');
             if (data.kind === 'call') return Promise.all([visible ? null : showCallNotification(data), callDeliveredSW(data.callId)]);
             return visible ? null : showMissedCall(data);
         });
@@ -65,7 +70,18 @@ messaging.onBackgroundMessage(payload => {
     });
     // وصل الإشعار إلى الهاتف (وهو متصل): نعلّم رسائل الطرف الآخر «وصلت» ✓ زرقاء عند المُرسِل
     return (data.kind === 'msg' && data.empId && data.as) ? Promise.all([shown, markDeliveredSW(data)]) : shown;
-});
+}
+if (_fcmOk) {
+    messaging.onBackgroundMessage(handlePayload);
+} else {
+    // iOS: دفعة Web Push الواردة من FCM بصيغة {data, notification, from, fcmMessageId}
+    self.addEventListener('push', event => {
+        let payload = {};
+        try { payload = event.data ? event.data.json() : {}; } catch (e) { try { payload = { data: { body: event.data.text() } }; } catch (e2) {} }
+        event.waitUntil(Promise.resolve(handlePayload(payload)).catch(() =>
+            self.registration.showNotification('BC Electric', { body: '', tag: 'bc-fallback', icon: ICON })));
+    });
+}
 
 // «وصل»: يخبر المتصل أن هاتف المستقبل استلم الرنين
 async function callDeliveredSW(callId) {

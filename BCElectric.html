@@ -26,7 +26,8 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="BC Electric">
-    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-180.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -10109,7 +10110,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261218-0100';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261218-0300';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -11988,6 +11989,60 @@ console.log('✅ BC Electric v1.0 — PWA | Push Notifications | Negative Points
 // ═══════════════════════════════════════════════════════════════
 let _swReady = false;
 
+// ─── iPhone / iPad: إشعارات Web Push (تعمل فقط للتطبيق المضاف إلى الشاشة الرئيسية، iOS 16.4+) ───
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_STANDALONE = !!((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone);
+async function iosInitFCM(reg) {
+    try {
+        if (!IS_STANDALONE || !('Notification' in window) || !('PushManager' in window)) return;
+        const A = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+        const M = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js');
+        if (!(await M.isSupported())) { console.warn('[FCM-iOS] unsupported'); return; }
+        const app = A.initializeApp({
+            apiKey: firebaseConfig.apiKey, projectId: firebaseConfig.projectId,
+            messagingSenderId: '382118183727', appId: firebaseConfig.appId
+        }, 'ios-msg');
+        const mg = M.getMessaging(app);
+        _fcmMessaging = {
+            getToken: () => M.getToken(mg, { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg }),
+            onMessage: cb => M.onMessage(mg, cb),
+            deleteToken: () => M.deleteToken(mg)
+        };
+        console.log('[FCM-iOS] Ready');
+    } catch (e) { console.warn('[FCM-iOS] init error:', e); }
+}
+const _IOS_T = {
+    ar: { inst_t: 'لتصلك الإشعارات على iPhone', inst_s: 'اضغط زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية»، وافتح التطبيق من الأيقونة.', en_t: 'تفعيل الإشعارات', en_s: 'اضغط الزر للسماح بإشعارات الرسائل والمكالمات.', en_b: 'تفعيل' },
+    en: { inst_t: 'Get notifications on iPhone', inst_s: 'Tap Share in Safari, then "Add to Home Screen", and open the app from its icon.', en_t: 'Enable notifications', en_s: 'Tap the button to allow message and call notifications.', en_b: 'Enable' },
+    fr: { inst_t: 'Recevoir les notifications sur iPhone', inst_s: 'Touchez Partager dans Safari puis « Sur l’écran d’accueil », et ouvrez l’app depuis son icône.', en_t: 'Activer les notifications', en_s: 'Touchez le bouton pour autoriser les notifications.', en_b: 'Activer' }
+};
+function iosGuide() {
+    try {
+        if (!IS_IOS || document.body.classList.contains('bubble') || document.getElementById('iosGuide')) return;
+        const T = _IOS_T[(typeof currentLang !== 'undefined' && currentLang) || 'ar'] || _IOS_T.ar;
+        let title, sub, btn = '', act = null;
+        if (!IS_STANDALONE) {
+            try { if (Date.now() - Number(localStorage.getItem('ios_inst_hide') || 0) < 7 * 864e5) return; } catch (e) {}
+            title = T.inst_t; sub = T.inst_s;
+        } else if (('Notification' in window) && Notification.permission === 'default') {
+            title = T.en_t; sub = T.en_s; btn = T.en_b;
+            act = () => { Notification.requestPermission().then(p => { if (p === 'granted') getFCMToken(); }).catch(() => {}); };
+        } else return;
+        const b = document.createElement('div');
+        b.id = 'iosGuide';
+        b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--primary,#0f1f4e);color:#fff;padding:12px 14px;border-radius:16px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:9999;font-family:Cairo,sans-serif;max-width:340px;width:calc(100% - 32px);';
+        b.innerHTML = '<div style="flex:1;"><div style="font-weight:700;font-size:.85rem;margin-bottom:2px;"></div><div style="font-size:.74rem;opacity:.88;line-height:1.5;"></div></div>'
+            + (btn ? '<button id="iosGuideGo" style="background:#fff;color:var(--primary,#0f1f4e);border:none;padding:8px 14px;border-radius:10px;font-weight:700;font-family:Cairo,sans-serif;font-size:.82rem;"></button>' : '')
+            + '<button id="iosGuideX" style="background:none;border:none;color:#fff;font-size:1.2rem;padding:0 4px;">✕</button>';
+        b.querySelectorAll('div div')[0].textContent = title;
+        b.querySelectorAll('div div')[1].textContent = sub;
+        document.body.appendChild(b);
+        const go = b.querySelector('#iosGuideGo'); if (go) { go.textContent = btn; go.onclick = () => { b.remove(); act && act(); }; }
+        b.querySelector('#iosGuideX').onclick = () => { b.remove(); try { if (!IS_STANDALONE) localStorage.setItem('ios_inst_hide', String(Date.now())); } catch (e) {} };
+    } catch (e) {}
+}
+if (IS_IOS) window.addEventListener('load', () => setTimeout(iosGuide, 4000));
+
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('sw.js').then(reg => {
@@ -11996,6 +12051,11 @@ if ('serviceWorker' in navigator) {
             _swReady = true;
             // تهيئة FCM بعد تسجيل SW مباشرة
             try {
+                if (IS_IOS) {
+                    // iOS: نسخة Firebase الحديثة (منفصلة تمامًا عن v8 المستعملة في أندرويد/كروم)
+                    iosInitFCM(reg).then(() => requestNotifPermission());
+                    return;
+                }
                 if (firebase.messaging.isSupported()) {
                     _fcmMessaging = firebase.messaging();
                     _fcmMessaging.usePublicVapidKey(VAPID_KEY);
@@ -12114,6 +12174,7 @@ function requestNotifPermission() {
         return;
     }
     if (Notification.permission === 'denied') return;
+    if (IS_IOS) { iosGuide(); return; }   // iOS يشترط نقرة مباشرة من المستخدم
     setTimeout(() => {
         Notification.requestPermission().then(p => {
             if (p === 'granted') {
