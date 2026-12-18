@@ -10110,7 +10110,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261218-0300';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261218-0320';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -12031,11 +12031,11 @@ function iosGuide() {
         const b = document.createElement('div');
         b.id = 'iosGuide';
         b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--primary,#0f1f4e);color:#fff;padding:12px 14px;border-radius:16px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:9999;font-family:Cairo,sans-serif;max-width:340px;width:calc(100% - 32px);';
-        b.innerHTML = '<div style="flex:1;"><div style="font-weight:700;font-size:.85rem;margin-bottom:2px;"></div><div style="font-size:.74rem;opacity:.88;line-height:1.5;"></div></div>'
+        b.innerHTML = '<div style="flex:1;"><div id="iosGuideT" style="font-weight:700;font-size:.85rem;margin-bottom:2px;"></div><div id="iosGuideS" style="font-size:.74rem;opacity:.88;line-height:1.5;"></div></div>'
             + (btn ? '<button id="iosGuideGo" style="background:#fff;color:var(--primary,#0f1f4e);border:none;padding:8px 14px;border-radius:10px;font-weight:700;font-family:Cairo,sans-serif;font-size:.82rem;"></button>' : '')
             + '<button id="iosGuideX" style="background:none;border:none;color:#fff;font-size:1.2rem;padding:0 4px;">✕</button>';
-        b.querySelectorAll('div div')[0].textContent = title;
-        b.querySelectorAll('div div')[1].textContent = sub;
+        b.querySelector('#iosGuideT').textContent = title;
+        b.querySelector('#iosGuideS').textContent = sub;
         document.body.appendChild(b);
         const go = b.querySelector('#iosGuideGo'); if (go) { go.textContent = btn; go.onclick = () => { b.remove(); act && act(); }; }
         b.querySelector('#iosGuideX').onclick = () => { b.remove(); try { if (!IS_STANDALONE) localStorage.setItem('ios_inst_hide', String(Date.now())); } catch (e) {} };
