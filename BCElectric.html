@@ -51,6 +51,17 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         @keyframes voicePulse { 0%,100%{opacity:1} 50%{opacity:.25} }
         .msg-link{color:inherit;text-decoration:underline;text-underline-offset:2px;word-break:break-all;direction:ltr;unicode-bidi:isolate;display:inline-block;max-width:100%;vertical-align:bottom}
         .msg-link .lk-ic{width:15px;height:15px;border-radius:4px;vertical-align:-3px;margin-inline-end:5px;background:rgba(255,255,255,.85);object-fit:contain}
+        #typingRow{position:absolute;inset-inline-start:12px;bottom:10px;display:none;align-items:center;gap:8px;background:var(--card,#fff);border:1px solid var(--border-light,#e2e8f0);border-radius:18px;padding:6px 12px;font-size:.72rem;font-weight:700;color:var(--text-secondary);box-shadow:0 4px 14px rgba(0,0,0,.08);z-index:5;pointer-events:none}
+        #typingRow.on{display:flex;animation:typIn .22s ease}
+        @keyframes typIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+        .typ-b{display:inline-flex;gap:3px;align-items:center}
+        .typ-b i{width:6px;height:6px;border-radius:50%;background:var(--accent,#3b82f6);display:block;animation:typDot 1.1s infinite ease-in-out}
+        .typ-b i:nth-child(2){animation-delay:.16s}.typ-b i:nth-child(3){animation-delay:.32s}
+        @keyframes typDot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}
+        #composePrev{display:none;position:relative;padding:8px 12px 0;max-height:150px;overflow:hidden}
+        #composePrev .lpv{margin:0;width:100%}
+        #composePrev .lpi{aspect-ratio:3.2/1}
+        #composePrev .cp-x{position:absolute;top:12px;inset-inline-end:16px;width:26px;height:26px;border-radius:50%;border:none;background:rgba(15,23,42,.6);color:#fff;font-size:.8rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
         .lpv{display:block;width:250px;max-width:100%;border-radius:14px;overflow:hidden;background:rgba(0,0,0,.14);margin-top:6px;text-decoration:none;color:inherit;cursor:pointer;direction:ltr;text-align:left;position:relative}
         .chat-message.admin .lpv, .chat-message:not(.employee) .lpv{background:rgba(100,116,139,.13)}
         .lpv .lpi{display:block;width:100%;aspect-ratio:1.91/1;object-fit:cover;background:rgba(0,0,0,.12)}
@@ -1856,8 +1867,10 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
             <div class="chat-wrap">
                 <div class="chat-container" id="chatMessagesList"></div>
                 <button type="button" id="chatToBottom" class="chat-fab" onclick="chatToBottom()"><i class="fas fa-chevron-down"></i></button>
+                <div id="typingRow"><span class="typ-b"><i></i><i></i><i></i></span><span id="typingTxt"></span></div>
             </div>
             <div class="chat-bottom">
+                <div id="composePrev"></div>
                 <div id="replyStrip"><i class="fas fa-reply" style="color:var(--accent,#3b82f6);"></i><div class="rs-b"><b></b><span></span></div><button type="button" onclick="clearReply()"><i class="fas fa-times"></i></button></div>
                 <div class="chat-input-area">
                     <label for="fileInput" class="chat-ib" title="إرسال ملف">
@@ -9312,7 +9325,7 @@ function hlText(raw) {
 
 // ─── فتح المحادثات ───
 function chatResetUI() {
-    clearReply();
+    clearReply(); try { composePrevClear(); } catch (e) {}
     _chatQ = ''; _chatHits = []; _chatHitI = -1; _chatShown = CHAT_PAGE; _chatForceBottom = true;
     const b = $id('chatSearchBar'), i = $id('chatSearchInp'); if (b) b.style.display = 'none'; if (i) i.value = '';
 }
@@ -9717,6 +9730,102 @@ async function sendFile(input) {
         chatNotify(fileNotifText(file.name, isImage), isImage ? 'image' : 'file', now);
     }
 }
+// ─── معاينة الرابط داخل صندوق الكتابة قبل الإرسال ───
+let _cpUrl = '', _cpTm = null, _cpDismissed = '';
+function composePrevClear(keepDismiss) {
+    _cpUrl = ''; clearTimeout(_cpTm); if (!keepDismiss) _cpDismissed = '';
+    const b = $id('composePrev'); if (b) { b.style.display = 'none'; b.innerHTML = ''; }
+}
+function composePrevUpdate() {
+    const inp = $id('chatInput'), box = $id('composePrev'); if (!inp || !box) return;
+    const m = String(inp.value || '').match(/https?:\/\/[^\s<>"']+/i);
+    const u = m ? trimUrl(m[0]) : '';
+    if (!u) { composePrevClear(); return; }
+    if (u === _cpDismissed || VID_URL_RE.test(u) || IMG_URL_RE.test(u)) { composePrevClear(true); return; }
+    if (u === _cpUrl) return;
+    _cpUrl = u; clearTimeout(_cpTm);
+    _cpTm = setTimeout(async () => {
+        const d = await linkPreviewData(u);
+        if (_cpUrl !== u) return;
+        const a = d ? lpBuildCard(u, d) : null;
+        if (!a) { box.style.display = 'none'; return; }
+        a.removeAttribute('href'); a.removeAttribute('target'); a.style.margin = '0'; a.style.width = '100%'; a.onclick = e => e.preventDefault();
+        box.innerHTML = ''; box.appendChild(a);
+        const x = document.createElement('button'); x.type = 'button'; x.className = 'cp-x'; x.innerHTML = '<i class="fas fa-xmark"></i>';
+        x.onclick = () => { _cpDismissed = u; composePrevClear(true); };
+        box.appendChild(x); box.style.display = 'block';
+    }, 400);
+}
+
+// ─── مؤشر «يكتب الآن» + صوت الكتابة ───
+let _srvOff = 0;
+try { database.ref('.info/serverTimeOffset').on('value', s => { _srvOff = s.val() || 0; }); } catch (e) {}
+let _typRef = null, _typListen = null, _typListenPath = '', _typLast = 0, _typOn = false, _typAudio = null, _typTick = null;
+const TYP_T = { ar: ['يكتب', 'يكتبون'], en: ['typing', 'typing'], fr: ['écrit', 'écrivent'] };
+function typPath() {
+    if (_suspChatId != null) return '';
+    if (_chatCtx) return 'typing/g_' + _chatCtx.gid;
+    const id = chatEmpId(); return id != null ? 'typing/e_' + id : '';
+}
+function typingPing() {
+    try {
+        const inp = $id('chatInput'); const p = typPath(); if (!p) return;
+        if (!inp || !String(inp.value).trim()) { typingStop(); return; }
+        const now = Date.now(); if (now - _typLast < 2500) return; _typLast = now;
+        _typRef = database.ref(p + '/' + myKey());
+        _typRef.set({ ts: firebase.database.ServerValue.TIMESTAMP, n: myLabel() });
+        _typRef.onDisconnect().remove();
+    } catch (e) {}
+}
+function typingStop() { try { if (_typRef) _typRef.remove(); } catch (e) {} _typRef = null; _typLast = 0; }
+function typingShow(names) {
+    const row = $id('typingRow'); if (!row) return;
+    const on = names.length > 0;
+    if (on) {
+        const T = TYP_T[currentLang] || TYP_T.ar;
+        $id('typingTxt').textContent = (_chatCtx ? names.join('، ') + ' ' : '') + (names.length > 1 ? T[1] : T[0]);
+    }
+    row.classList.toggle('on', on);
+    if (on === _typOn) return; _typOn = on;
+    try {
+        if (on) {
+            if (window._preload || localStorage.getItem('snd_off') === '1' || document.visibilityState !== 'visible') return;
+            if (!_typAudio) { _typAudio = new Audio('typing.mp3'); _typAudio.loop = true; _typAudio.volume = 0.5; }
+            _typAudio.currentTime = 0; const pr = _typAudio.play(); if (pr && pr.catch) pr.catch(() => {});
+        } else if (_typAudio) { _typAudio.pause(); }
+    } catch (e) {}
+}
+function typingAttach() {
+    const p = typPath();
+    if (_typListenPath === p) return;
+    try { if (_typListen) _typListen.off(); } catch (e) {}
+    _typListen = null; _typListenPath = p; typingShow([]);
+    if (!p) return;
+    _typListen = database.ref(p);
+    _typListen.on('value', s => { _typData = s.val() || {}; typingEval(); });
+}
+let _typData = {};
+function typingEval() {
+    const now = Date.now() + _srvOff, me = myKey(), names = [];
+    Object.keys(_typData || {}).forEach(k => { const v = _typData[k]; if (k !== me && v && now - (v.ts || 0) < 6000) names.push(v.n || ''); });
+    typingShow(names);
+}
+setInterval(() => {
+    try {
+        const open = $id('chatModal') && $id('chatModal').style.display !== 'none';
+        if (open) { typingAttach(); typingEval(); }
+        else if (_typListenPath) { typingStop(); try { if (_typListen) _typListen.off(); } catch (e) {} _typListen = null; _typListenPath = ''; _typData = {}; typingShow([]); }
+    } catch (e) {}
+}, 1000);
+(function () {
+    const bind = () => {
+        const i = document.getElementById('chatInput'); if (!i || i._cpb) return; i._cpb = 1;
+        i.addEventListener('input', () => { typingPing(); composePrevUpdate(); });
+        i.addEventListener('blur', () => typingStop());
+    };
+    bind(); document.addEventListener('DOMContentLoaded', bind); window.addEventListener('load', bind);
+})();
+
 function sendMessage() {
     const txt = $id('chatInput')?.value.trim();
     if (!txt) return;
@@ -9724,7 +9833,7 @@ function sendMessage() {
     Promise.all([
         database.ref(`${chatPath()}/${msg.id}`).set(msg),
         linkNotifText(txt).then(nt => chatNotify(nt, '', now))
-    ]).then(() => { $id('chatInput').value = ''; playSnd('send'); });
+    ]).then(() => { $id('chatInput').value = ''; typingStop(); composePrevClear(); playSnd('send'); });
 }
 
 // ─── إدارة المجموعات ───
@@ -9815,16 +9924,35 @@ function bcShareBanner() {
 }
 function bcShareConfirm(k, name) {
     $id('bcShareConf')?.remove();
-    const n = _sharePending.files.length;
-    const what = n ? shareT('files', n) : shareT('text');
+    const p = _sharePending, urls = [];
     const o = document.createElement('div');
     o.id = 'bcShareConf'; o.className = 'modal';
-    o.style.cssText = 'display:flex;align-items:center;justify-content:center;z-index:5600;';
-    o.innerHTML = `<div class="modal-sheet" style="max-width:340px;width:88%;border-radius:18px;padding:18px;text-align:center;position:relative;transform:none;">
-        <div style="font-weight:800;margin-bottom:6px;">${shareT('confirm')}</div>
-        <div style="margin-bottom:14px;color:var(--text-secondary);">${puEsc(what)} &larr; <b>${puEsc(name)}</b></div>
-        <div style="display:flex;gap:8px;"><button class="btn btn-outline" style="flex:1" id="bcShN">${shareT('cancel')}</button><button class="btn btn-primary" style="flex:1" id="bcShY">${shareT('send')}</button></div></div>`;
+    o.style.cssText = 'display:flex;align-items:flex-end;justify-content:center;z-index:5600;';
+    o.innerHTML = `<div class="modal-sheet" style="max-width:420px;width:100%;border-radius:22px 22px 0 0;padding:16px;position:relative;transform:none;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><i class="fas fa-paper-plane" style="color:var(--accent,#3b82f6);"></i><div style="font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${puEsc(name)}</div></div>
+        <div id="bcShPrev" style="max-height:46vh;overflow:auto;margin-bottom:12px;"></div>
+        <div style="display:flex;gap:8px;"><button class="btn btn-outline" style="flex:1" id="bcShN">${shareT('cancel')}</button><button class="btn btn-primary" style="flex:2" id="bcShY"><i class="fas fa-paper-plane"></i> ${shareT('send')}</button></div></div>`;
     document.body.appendChild(o);
+    const pv = $id('bcShPrev');
+    (p.files || []).slice(0, 6).forEach(f => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--border-light);border-radius:12px;margin-bottom:6px;background:var(--card2);';
+        if (/^image\//.test(f.type)) { const im = document.createElement('img'); im.src = URL.createObjectURL(f); im.style.cssText = 'width:54px;height:54px;object-fit:cover;border-radius:10px;'; row.appendChild(im); }
+        else { const ic = document.createElement('div'); ic.style.cssText = 'width:54px;height:54px;border-radius:10px;background:var(--border-light);display:flex;align-items:center;justify-content:center;color:var(--text-secondary);font-size:1.3rem;'; ic.innerHTML = '<i class="fas fa-file"></i>'; row.appendChild(ic); }
+        const tx = document.createElement('div'); tx.style.cssText = 'min-width:0;flex:1;';
+        tx.innerHTML = '<div style="font-weight:700;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div><div style="font-size:.7rem;color:var(--text-secondary);margin-top:2px;"></div>';
+        tx.firstChild.textContent = f.name; tx.lastChild.textContent = (f.size / 1024 > 1024 ? (f.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(f.size / 1024)) + ' KB');
+        row.appendChild(tx); pv.appendChild(row);
+    });
+    if ((p.files || []).length > 6) { const m = document.createElement('div'); m.style.cssText = 'font-size:.74rem;color:var(--text-secondary);'; m.textContent = shareT('files', p.files.length); pv.appendChild(m); }
+    if (p.text) {
+        const bx = document.createElement('div');
+        bx.style.cssText = 'padding:10px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--border-light);font-size:.84rem;line-height:1.5;white-space:pre-wrap;word-break:break-word;direction:auto;';
+        bx.textContent = p.text.length > 600 ? p.text.slice(0, 600) + '…' : p.text; pv.appendChild(bx);
+        const mu = p.text.match(/https?:\/\/[^\s<>"']+/i);
+        if (mu) { const u = trimUrl(mu[0]); if (!VID_URL_RE.test(u) && !IMG_URL_RE.test(u)) linkPreviewData(u).then(d => { const a = d ? lpBuildCard(u, d) : null; if (!a || !o.isConnected) return; a.removeAttribute('href'); a.style.width = '100%'; a.onclick = e => e.preventDefault(); pv.appendChild(a); }); }
+    }
+    o.onclick = e => { if (e.target === o) o.remove(); };
     $id('bcShN').onclick = () => o.remove();
     $id('bcShY').onclick = () => { o.remove(); bcShareSend(k); };
 }
@@ -9840,7 +9968,7 @@ async function bcShareSend(k) {
         while (!$id('chatInput') && tries++ < 40) await new Promise(r => setTimeout(r, 100));
         await new Promise(r => setTimeout(r, 500));
         if (p.files.length) { await sendFile({ files: p.files, value: '' }); showToast(shareT('sent'), 'success'); }
-        if (p.text) { const inp = $id('chatInput'); if (inp) { inp.value = p.text; try { inp.focus(); } catch (e) {} } }
+        if (p.text) { const inp = $id('chatInput'); if (inp) { inp.value = p.text; sendMessage(); } }
     } catch (e) { try { showToast(String((e && e.message) || e), 'danger'); } catch (x) {} }
     _shareBusy = false;
 }
@@ -10110,7 +10238,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261218-1420';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261219-0130';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -10332,6 +10460,33 @@ async function linkPreviewData(u) {
     }
     _lpCache.set(u, { d, t: Date.now() }); return d;
 }
+function lpBuildCard(u, d) {
+    const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    const L = APPTX[currentLang] || APPTX.ar; const host = linkHost(u).replace(/^https?:\/\//, '');
+    if (d.kind === 'app') {
+        if (!d.title) return null;
+        a.className = 'lpv app';
+        a.innerHTML = `<div class="apr"><img class="apic" alt=""><div class="apn"><b></b><span class="apd"></span><span class="apc"></span></div></div>
+            <div class="apb"><em></em><u><i class="fab fa-google-play"></i><span></span></u></div>`;
+        a.querySelector('b').textContent = d.title;
+        a.querySelector('.apd').textContent = d.dev || '';
+        a.querySelector('.apc').textContent = [d.cat, ''].filter(Boolean).join(' ');
+        if (!d.dev) a.querySelector('.apd').remove(); if (!d.cat) a.querySelector('.apc').remove();
+        const im = a.querySelector('img'); if (d.icon) { im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = d.icon; } else im.style.visibility = 'hidden';
+        a.querySelector('em').innerHTML = d.rating ? d.rating.toFixed(1) + ' <i class="fas fa-star" style="font-size:.8em"></i>' : 'Google Play';
+        a.querySelector('u span').textContent = L.install;
+    } else {
+        a.className = 'lpv';
+        a.innerHTML = (d.image ? `<img class="lpi" alt="" loading="lazy">` : '') + (d.image && d.kind === 'video' ? `<span class="lpp"><i class="fas fa-play" style="margin-left:3px;"></i></span>` : '') +
+            `<div class="lpt"><div class="lps"><img alt=""><span></span></div><div class="lph"></div><div class="lpd"></div></div>`;
+        a.querySelector('.lps span').textContent = d.site || host;
+        const ic = a.querySelector('.lps img'); ic.dataset.h = host; ic.onerror = () => bcIcErr(ic); ic.src = 'https://' + host + '/favicon.ico';
+        const hh = a.querySelector('.lph'); if (d.title) hh.textContent = d.title; else hh.remove();
+        const dd = a.querySelector('.lpd'); if (d.desc) dd.textContent = d.desc; else dd.remove();
+        const im = a.querySelector('.lpi'); if (im) { im.onerror = () => { im.remove(); const pp = a.querySelector('.lpp'); if (pp) pp.remove(); }; im.src = d.image; }
+    }
+    return a;
+}
 function chatLinkExtras(div, m) {
     const u0 = (String(m.text || '').match(/https?:\/\/[^\s<>"']+/i) || [])[0]; if (!u0) return;
     const u = trimUrl(u0), slot = document.createElement('div');
@@ -10350,30 +10505,7 @@ function chatLinkExtras(div, m) {
     } else {
         linkPreviewData(u).then(d => {
             if (!d || !div.isConnected) return;
-            const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer';
-            const L = APPTX[currentLang] || APPTX.ar; const host = linkHost(u).replace(/^https?:\/\//, '');
-            if (d.kind === 'app') {
-                if (!d.title) return;
-                a.className = 'lpv app';
-                a.innerHTML = `<div class="apr"><img class="apic" alt=""><div class="apn"><b></b><span class="apd"></span><span class="apc"></span></div></div>
-                    <div class="apb"><em></em><u><i class="fab fa-google-play"></i><span></span></u></div>`;
-                a.querySelector('b').textContent = d.title;
-                a.querySelector('.apd').textContent = d.dev || '';
-                a.querySelector('.apc').textContent = [d.cat, ''].filter(Boolean).join(' ');
-                if (!d.dev) a.querySelector('.apd').remove(); if (!d.cat) a.querySelector('.apc').remove();
-                const im = a.querySelector('img'); if (d.icon) { im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = d.icon; } else im.style.visibility = 'hidden';
-                a.querySelector('em').innerHTML = d.rating ? d.rating.toFixed(1) + ' <i class="fas fa-star" style="font-size:.8em"></i>' : 'Google Play';
-                a.querySelector('u span').textContent = L.install;
-            } else {
-                a.className = 'lpv';
-                a.innerHTML = (d.image ? `<img class="lpi" alt="" loading="lazy">` : '') + (d.image && d.kind === 'video' ? `<span class="lpp"><i class="fas fa-play" style="margin-left:3px;"></i></span>` : '') +
-                    `<div class="lpt"><div class="lps"><img alt=""><span></span></div><div class="lph"></div><div class="lpd"></div></div>`;
-                a.querySelector('.lps span').textContent = d.site || host;
-                const ic = a.querySelector('.lps img'); ic.dataset.h = host; ic.onerror = () => bcIcErr(ic); ic.src = 'https://' + host + '/favicon.ico';
-                const hh = a.querySelector('.lph'); if (d.title) hh.textContent = d.title; else hh.remove();
-                const dd = a.querySelector('.lpd'); if (d.desc) dd.textContent = d.desc; else dd.remove();
-                const im = a.querySelector('.lpi'); if (im) { im.onerror = () => { im.remove(); const pp = a.querySelector('.lpp'); if (pp) pp.remove(); }; im.src = d.image; }
-            }
+            const a = lpBuildCard(u, d); if (!a) return;
             bub.appendChild(a);
         });
     }
