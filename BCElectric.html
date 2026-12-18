@@ -1864,7 +1864,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
                         <i class="fas fa-paperclip"></i>
                     </label>
                     <input type="file" id="fileInput" style="display:none;" multiple onchange="sendFile(this)">
-                    <button type="button" id="micBtn" class="chat-ib" onclick="voiceStart()" title="🎤"><i class="fas fa-microphone"></i></button>
+                    <button type="button" id="micBtn" class="chat-ib" onclick="voiceStart()" ><i class="fas fa-microphone"></i></button>
                     <input type="text" id="chatInput" class="chat-input" style="flex:1;" data-ph="type_message_placeholder" placeholder="اكتب رسالتك..." enterkeyhint="send">
                     <button class="chat-send" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
                     <div id="voiceBar" style="display:none;flex:1;min-width:0;align-items:center;gap:10px;padding:0 2px;">
@@ -2715,9 +2715,9 @@ const localization = {
         share_new_notif_title:"عمل استثنائي — حصتك بانتظار موافقتك",
         share_distribution:"توزيع الحصص",
         my_share:"حصتي",
-        all_shares_approved:"تم تثبيت جميع الحصص ✅",
+        all_shares_approved:"تم تثبيت جميع الحصص",
         propose_share_sent:"تم إرسال اقتراحك — في انتظار موافقة الزملاء",
-        share_approved_by_you:"وافقت على حصتك ✓",
+        share_approved_by_you:"وافقت على حصتك",
         share_request_title:"طلب موافقة على الحصة",
         new_notification:"إشعار جديد",
         no_data:"لا توجد بيانات",
@@ -2851,17 +2851,17 @@ const localization = {
         logout_title:"خروج",
         /* مفاتيح النظام الشهري */
         monthly_cycle_label:"دورة شهر",
-        monthly_winner_congrats:"🏆 مبروك! أنت الأول",
+        monthly_winner_congrats:"مبروك! أنت الأول",
         monthly_winner_month_label:"شهر",
         monthly_winner_top_score:"أعلى رصيد نقاط في الشهر",
-        monthly_winner_keep_going:"حافظ على هذا المستوى الرائع! 💪",
+        monthly_winner_keep_going:"حافظ على هذا المستوى الرائع!",
         monthly_bonus_amount:"مكافأتك",
         monthly_first_place:"الأول في الشهر الماضي",
-        monthly_new_cycle:"🎯 دورة شهر جديدة!",
+        monthly_new_cycle:"دورة شهر جديدة!",
         monthly_your_last_pts:"نقاطك الشهر الماضي",
         monthly_diff_label:"تحتاج",
         monthly_diff_more:"نقطة أكثر للوصول للأول",
-        monthly_motivate:"هذا الشهر فرصتك! اعمل أكثر وكن الأول 🚀",
+        monthly_motivate:"هذا الشهر فرصتك! اعمل أكثر وكن الأول",
         monthly_start_now:"لنبدأ!",
         admin_monthly_winner_title:"فائز الشهر",
         admin_monthly_bonus_prompt:"حدد قيمة مكافأة الفائز لهذا الشهر:",
@@ -2938,9 +2938,9 @@ localization.en = {
     share_new_notif_title:"Special Work — Your share awaits approval",
     share_distribution:"Share Distribution",
     my_share:"My Share",
-    all_shares_approved:"All shares settled ✅",
+    all_shares_approved:"All shares settled",
     propose_share_sent:"Proposal sent — awaiting colleagues",
-    share_approved_by_you:"You approved your share ✓",
+    share_approved_by_you:"You approved your share",
     share_request_title:"Share Approval Request",
     new_notification:"New Notification",
     no_data:"No data found",
@@ -3263,7 +3263,7 @@ localization.en = {
     share_proposal_from:"Proposal from",
     total_work_amount:"Total Work Amount",
     your_proposed_share:"Your Proposed Share",
-    all_shares_approved:"All shares settled ✅",
+    all_shares_approved:"All shares settled",
     enter_your_share:"Enter your proposed share",
     propose_share_sent:"Proposal sent — awaiting colleagues",
     share_request_title:"Share Approval Request",
@@ -3334,17 +3334,17 @@ localization.en = {
     settings_title:"Settings",
     logout_title:"Logout",
     monthly_cycle_label:"Monthly Cycle",
-    monthly_winner_congrats:"🏆 Congratulations! You're #1",
+    monthly_winner_congrats:"Congratulations! You're #1",
     monthly_winner_month_label:"Month",
     monthly_winner_top_score:"Highest points score this month",
-    monthly_winner_keep_going:"Keep up this amazing level! 💪",
+    monthly_winner_keep_going:"Keep up this amazing level!",
     monthly_bonus_amount:"Your Bonus",
     monthly_first_place:"Last month's top performer",
-    monthly_new_cycle:"🎯 New monthly cycle!",
+    monthly_new_cycle:"New monthly cycle!",
     monthly_your_last_pts:"Your last month's points",
     monthly_diff_label:"You need",
     monthly_diff_more:"more points to reach 1st place",
-    monthly_motivate:"This month is your chance! Work harder and be #1 🚀",
+    monthly_motivate:"This month is your chance! Work harder and be #1",
     monthly_start_now:"Let's go!",
     admin_monthly_winner_title:"Month's Winner",
     admin_monthly_bonus_prompt:"Set the bonus amount for this month's winner:",
@@ -3433,9 +3433,9 @@ localization.fr = { ...localization.en,
     share_new_notif_title:"Travail spécial — Votre part attend approbation",
     share_distribution:"Répartition des parts",
     my_share:"Ma part",
-    all_shares_approved:"Toutes les parts validées ✅",
+    all_shares_approved:"Toutes les parts validées",
     propose_share_sent:"Proposition envoyée — en attente des collègues",
-    share_approved_by_you:"Vous avez approuvé votre part ✓",
+    share_approved_by_you:"Vous avez approuvé votre part",
     share_request_title:"Demande d'approbation de part",
     new_notification:"Nouvelle notification",
     no_data:"Aucune donnée",
@@ -3713,17 +3713,17 @@ localization.fr = { ...localization.en,
     remaining:"Restant",
     /* مفاتيح مفقودة في الفرنسية */
     monthly_cycle_label:"Cycle mensuel",
-    monthly_winner_congrats:"🏆 Félicitations ! Vous êtes 1er",
+    monthly_winner_congrats:"Félicitations ! Vous êtes 1er",
     monthly_winner_month_label:"Mois",
     monthly_winner_top_score:"Meilleur score du mois",
-    monthly_winner_keep_going:"Maintenez ce niveau exceptionnel ! 💪",
+    monthly_winner_keep_going:"Maintenez ce niveau exceptionnel !",
     monthly_bonus_amount:"Votre bonus",
     monthly_first_place:"Premier du mois dernier",
-    monthly_new_cycle:"🎯 Nouveau cycle mensuel !",
+    monthly_new_cycle:"Nouveau cycle mensuel !",
     monthly_your_last_pts:"Vos points du mois dernier",
     monthly_diff_label:"Il vous manque",
     monthly_diff_more:"points pour atteindre la 1ère place",
-    monthly_motivate:"Ce mois-ci est votre chance ! Travaillez plus et soyez 1er 🚀",
+    monthly_motivate:"Ce mois-ci est votre chance ! Travaillez plus et soyez 1er",
     monthly_start_now:"C'est parti !",
     admin_monthly_winner_title:"Lauréat du mois",
     admin_monthly_bonus_prompt:"Définissez le montant du bonus pour le lauréat de ce mois :",
@@ -3768,7 +3768,7 @@ localization.fr = { ...localization.en,
     shares_approved_all:"Toutes les parts réglées",
     settings_title:"Paramètres",
     logout_title:"Déconnexion",
-    monthly_winner_congrats:"🏆 Félicitations ! Vous êtes 1er",
+    monthly_winner_congrats:"Félicitations ! Vous êtes 1er",
     employees_word:"employés",
     share_distribution_confirmed_notif:"Répartition confirmée pour le travail spécial du",
     points_guide_half_day_desc:"Demi-journée de présence = 0,5 point",
@@ -3786,7 +3786,7 @@ Object.assign(localization.ar, {
     file_too_big: 'الملف كبير جداً (أقصى 5MB)', upload_failed: 'تعذر رفع الملف',
     notif_enabled: 'تم تفعيل الإشعارات بنجاح',
     neg_warn_title: 'تحذير: نقاط سالبة', neg_warn_body: 'رصيد نقاطك الحالي: {pts}. تبقى {days} أيام لنهاية الشهر. يجب تحسين الأداء.',
-    pwa_title: '📲 تثبيت BC Electric', pwa_sub: 'ثبّت التطبيق للوصول السريع والإشعارات', pwa_btn: 'تثبيت', pwa_installed: 'تم تثبيت BC Electric بنجاح! 🎉',
+    pwa_title: 'تثبيت BC Electric', pwa_sub: 'ثبّت التطبيق للوصول السريع والإشعارات', pwa_btn: 'تثبيت', pwa_installed: 'تم تثبيت BC Electric بنجاح!',
     svc_resumed_msg: 'تم استئناف نشاطك والحاجة إلى خدماتك مجدداً. يمكنك تسجيل الدخول الآن.',
     contact_chat: 'مراسلة', call_btn: 'اتصال', hidden_chat_unread: 'رسائل جديدة'
 });
@@ -3800,7 +3800,7 @@ Object.assign(localization.en, {
     file_too_big: 'File too large (max 5 MB)', upload_failed: 'Could not upload the file',
     notif_enabled: 'Notifications enabled successfully',
     neg_warn_title: 'Warning: negative points', neg_warn_body: 'Your current points balance: {pts}. {days} days left until the end of the month. Performance must improve.',
-    pwa_title: '📲 Install BC Electric', pwa_sub: 'Install the app for quick access and notifications', pwa_btn: 'Install', pwa_installed: 'BC Electric installed successfully! 🎉',
+    pwa_title: 'Install BC Electric', pwa_sub: 'Install the app for quick access and notifications', pwa_btn: 'Install', pwa_installed: 'BC Electric installed successfully!',
     svc_resumed_msg: 'Your activity has resumed and your services are needed again. You can log in now.',
     contact_chat: 'Message', call_btn: 'Call', hidden_chat_unread: 'new messages'
 });
@@ -3815,16 +3815,16 @@ Object.assign(localization.fr, {
     file_too_big: 'Fichier trop volumineux (max 5 Mo)', upload_failed: 'Échec de l\'envoi du fichier',
     notif_enabled: 'Notifications activées avec succès',
     neg_warn_title: 'Attention : points négatifs', neg_warn_body: 'Votre solde de points actuel : {pts}. Il reste {days} jours avant la fin du mois. Il faut améliorer les performances.',
-    pwa_title: '📲 Installer BC Electric', pwa_sub: 'Installez l\'application pour un accès rapide et les notifications', pwa_btn: 'Installer', pwa_installed: 'BC Electric installé avec succès ! 🎉',
+    pwa_title: 'Installer BC Electric', pwa_sub: 'Installez l\'application pour un accès rapide et les notifications', pwa_btn: 'Installer', pwa_installed: 'BC Electric installé avec succès !',
     svc_resumed_msg: 'Votre activité reprend et vos services sont à nouveau requis. Vous pouvez vous connecter maintenant.',
     contact_chat: 'Message', call_btn: 'Appeler', hidden_chat_unread: 'nouveaux messages'
 });
 
 // عناوين إشعارات الهاتف (تُعرض بلغة المستخدم)
 const PUSH_TITLES = {
-    ar: { attendance_recorded: '✅ تم تسجيل الحضور', attendance_edited: '✏️ تعديل سجل الحضور', attendance_deleted: '🗑️ حذف سجل الحضور', payment_recorded: '💰 دفعة جديدة', payment_edited: '✏️ تعديل دفعة', payment_deleted: '🗑️ حذف دفعة', bonus_granted: '🎁 مكافأة جديدة', account_closed: '📒 تم إغلاق الشهر', new_message: '💬 رسالة جديدة', new_request: '📋 طلب جديد', request_response: '📩 رد على طلبك', special_work_added: '⭐ عمل خاص مضاف', share_new: '⭐ حصة بانتظار موافقتك', share_proposed: '🤝 اقتراح توزيع حصص', share_settled: '🤝 توزيع الحصص', share_edited_by_admin: '✏️ تعديل حصتك', share_rejected: '↩️ رفض اقتراح الحصص', negative_points_warning: '⚠️ تحذير: نقاط سالبة', service_resumed: '✅ استئناف النشاط' },
-    en: { attendance_recorded: '✅ Attendance Recorded', attendance_edited: '✏️ Attendance Updated', attendance_deleted: '🗑️ Attendance Deleted', payment_recorded: '💰 New Payment', payment_edited: '✏️ Payment Edited', payment_deleted: '🗑️ Payment Deleted', bonus_granted: '🎁 New Bonus', account_closed: '📒 Month Closed', new_message: '💬 New Message', new_request: '📋 New Request', request_response: '📩 Request Response', special_work_added: '⭐ Special Work Added', share_new: '⭐ Share Awaiting Approval', share_proposed: '🤝 Share Proposal', share_settled: '🤝 Shares Distributed', share_edited_by_admin: '✏️ Your Share Updated', share_rejected: '↩️ Share Proposal Rejected', negative_points_warning: '⚠️ Negative Points Warning', service_resumed: '✅ Activity Resumed' },
-    fr: { attendance_recorded: '✅ Présence Enregistrée', attendance_edited: '✏️ Présence Modifiée', attendance_deleted: '🗑️ Présence Supprimée', payment_recorded: '💰 Nouveau Paiement', payment_edited: '✏️ Paiement Modifié', payment_deleted: '🗑️ Paiement Supprimé', bonus_granted: '🎁 Nouvelle Prime', account_closed: '📒 Mois Clôturé', new_message: '💬 Nouveau Message', new_request: '📋 Nouvelle Demande', request_response: '📩 Réponse à votre demande', special_work_added: '⭐ Travail Spécial Ajouté', share_new: '⭐ Part en attente', share_proposed: '🤝 Proposition de parts', share_settled: '🤝 Parts Distribuées', share_edited_by_admin: '✏️ Votre part modifiée', share_rejected: '↩️ Proposition refusée', negative_points_warning: '⚠️ Avertissement Points Négatifs', service_resumed: '✅ Activité reprise' }
+    ar: { attendance_recorded: 'تم تسجيل الحضور', attendance_edited: 'تعديل سجل الحضور', attendance_deleted: 'حذف سجل الحضور', payment_recorded: 'دفعة جديدة', payment_edited: 'تعديل دفعة', payment_deleted: 'حذف دفعة', bonus_granted: 'مكافأة جديدة', account_closed: 'تم إغلاق الشهر', new_message: 'رسالة جديدة', new_request: 'طلب جديد', request_response: 'رد على طلبك', special_work_added: 'عمل خاص مضاف', share_new: 'حصة بانتظار موافقتك', share_proposed: 'اقتراح توزيع حصص', share_settled: 'توزيع الحصص', share_edited_by_admin: 'تعديل حصتك', share_rejected: 'رفض اقتراح الحصص', negative_points_warning: 'تحذير: نقاط سالبة', service_resumed: 'استئناف النشاط' },
+    en: { attendance_recorded: 'Attendance Recorded', attendance_edited: 'Attendance Updated', attendance_deleted: 'Attendance Deleted', payment_recorded: 'New Payment', payment_edited: 'Payment Edited', payment_deleted: 'Payment Deleted', bonus_granted: 'New Bonus', account_closed: 'Month Closed', new_message: 'New Message', new_request: 'New Request', request_response: 'Request Response', special_work_added: 'Special Work Added', share_new: 'Share Awaiting Approval', share_proposed: 'Share Proposal', share_settled: 'Shares Distributed', share_edited_by_admin: 'Your Share Updated', share_rejected: 'Share Proposal Rejected', negative_points_warning: 'Negative Points Warning', service_resumed: 'Activity Resumed' },
+    fr: { attendance_recorded: 'Présence Enregistrée', attendance_edited: 'Présence Modifiée', attendance_deleted: 'Présence Supprimée', payment_recorded: 'Nouveau Paiement', payment_edited: 'Paiement Modifié', payment_deleted: 'Paiement Supprimé', bonus_granted: 'Nouvelle Prime', account_closed: 'Mois Clôturé', new_message: 'Nouveau Message', new_request: 'Nouvelle Demande', request_response: 'Réponse à votre demande', special_work_added: 'Travail Spécial Ajouté', share_new: 'Part en attente', share_proposed: 'Proposition de parts', share_settled: 'Parts Distribuées', share_edited_by_admin: 'Votre part modifiée', share_rejected: 'Proposition refusée', negative_points_warning: 'Avertissement Points Négatifs', service_resumed: 'Activité reprise' }
 };
 function pushTitle(type) {
     if (type === 'admin_popup') return pu('notif_title');
@@ -4087,14 +4087,14 @@ const DT = {
 "Test en cours..."
 ],
 "cl_ok": [
-"✓ نجح الرفع",
-"✓ Upload succeeded",
-"✓ Envoi réussi"
+"نجح الرفع",
+"Upload succeeded",
+"Envoi réussi"
 ],
 "cl_fail": [
-"✗ فشل: {e}",
-"✗ Failed: {e}",
-"✗ Échec : {e}"
+"فشل: {e}",
+"Failed: {e}",
+"Échec : {e}"
 ],
 "cl_fill2": [
 "اكتب اسم الحساب واسم القالب",
@@ -4122,9 +4122,9 @@ const DT = {
 "Transfert... ({n} faits, {f} échecs)"
 ],
 "cl_mig_done": [
-"✓ تم نقل {n} ملف (وفّرنا نحو {kb} KB)",
-"✓ Moved {n} files (saved about {kb} KB)",
-"✓ {n} fichiers déplacés (environ {kb} Ko économisés)"
+"تم نقل {n} ملف (وفّرنا نحو {kb} KB)",
+"Moved {n} files (saved about {kb} KB)",
+"{n} fichiers déplacés (environ {kb} Ko économisés)"
 ],
 "cl_mig_fail": [
 " — فشل {f}",
@@ -4142,9 +4142,9 @@ const DT = {
 "Paramètres des appels"
 ],
 "cs_ring": [
-"🔔 نغمة الرنين (ملف صوتي)",
-"🔔 Ringtone (audio file)",
-"🔔 Sonnerie (fichier audio)"
+"نغمة الرنين (ملف صوتي)",
+"Ringtone (audio file)",
+"Sonnerie (fichier audio)"
 ],
 "cs_rt_url": [
 "رابط الملف الصوتي (mp3 / ogg / wav)",
@@ -4167,9 +4167,9 @@ const DT = {
 "L'envoi nécessite Cloudinary. Laissez vide pour la sonnerie par défaut. Un fichier de moins de 1 Mo est recommandé."
 ],
 "cs_turn": [
-"🌐 خادم TURN (للاتصال عبر شبكات الجوال)",
-"🌐 TURN server (for calls over mobile networks)",
-"🌐 Serveur TURN (appels via réseaux mobiles)"
+"خادم TURN (للاتصال عبر شبكات الجوال)",
+"TURN server (for calls over mobile networks)",
+"Serveur TURN (appels via réseaux mobiles)"
 ],
 "cs_turn_urls": [
 "العناوين (افصل بينها بفاصلة أو سطر)",
@@ -4187,9 +4187,9 @@ const DT = {
 "Mot de passe / credential"
 ],
 "cs_worker": [
-"📲 إشعار المكالمة والتطبيق مغلق (Cloudflare Worker)",
-"📲 Call notification while the app is closed (Cloudflare Worker)",
-"📲 Notification d'appel app fermée (Cloudflare Worker)"
+"إشعار المكالمة والتطبيق مغلق (Cloudflare Worker)",
+"Call notification while the app is closed (Cloudflare Worker)",
+"Notification d'appel app fermée (Cloudflare Worker)"
 ],
 "cs_worker_url": [
 "رابط الـ Worker",
@@ -4227,19 +4227,19 @@ const DT = {
 "Envoi en cours..."
 ],
 "cs_uploaded": [
-"✓ تم الرفع — اضغط «حفظ»",
-"✓ Uploaded — press “Save”",
-"✓ Envoyé — appuyez sur « Enregistrer »"
+"تم الرفع — اضغط «حفظ»",
+"Uploaded — press “Save”",
+"Envoyé — appuyez sur « Enregistrer »"
 ],
 "cs_up_fail": [
-"✗ فشل الرفع: {e}",
-"✗ Upload failed: {e}",
-"✗ Échec de l'envoi : {e}"
+"فشل الرفع: {e}",
+"Upload failed: {e}",
+"Échec de l'envoi : {e}"
 ],
 "cs_play_fail": [
-"✗ تعذر تشغيل الملف: {e}",
-"✗ Could not play the file: {e}",
-"✗ Lecture impossible : {e}"
+"تعذر تشغيل الملف: {e}",
+"Could not play the file: {e}",
+"Lecture impossible : {e}"
 ],
 "cs_testing6": [
 "جاري الاختبار (نحو 6 ثوانٍ)...",
@@ -4247,14 +4247,14 @@ const DT = {
 "Test en cours (environ 6 secondes)..."
 ],
 "cs_turn_ok": [
-"✓ خادم TURN يعمل (تم الحصول على مسار relay)",
-"✓ TURN server works (relay candidate obtained)",
-"✓ Le serveur TURN fonctionne (chemin relay obtenu)"
+"خادم TURN يعمل (تم الحصول على مسار relay)",
+"TURN server works (relay candidate obtained)",
+"Le serveur TURN fonctionne (chemin relay obtenu)"
 ],
 "cs_turn_bad": [
-"✗ لم يُعطِ خادم TURN أي مسار relay. الأنواع التي ظهرت: {types}. غالباً بيانات TURN منتهية أو خاطئة — المكالمات عبر شبكات الجوال لن تعمل.",
-"✗ The TURN server returned no relay candidate. Types seen: {types}. TURN credentials are probably expired or wrong — calls over mobile networks will not work.",
-"✗ Le serveur TURN n'a fourni aucun chemin relay. Types vus : {types}. Identifiants TURN probablement expirés ou erronés — les appels via réseaux mobiles ne fonctionneront pas."
+"لم يُعطِ خادم TURN أي مسار relay. الأنواع التي ظهرت: {types}. غالباً بيانات TURN منتهية أو خاطئة — المكالمات عبر شبكات الجوال لن تعمل.",
+"The TURN server returned no relay candidate. Types seen: {types}. TURN credentials are probably expired or wrong — calls over mobile networks will not work.",
+"Le serveur TURN n'a fourni aucun chemin relay. Types vus : {types}. Identifiants TURN probablement expirés ou erronés — les appels via réseaux mobiles ne fonctionneront pas."
 ],
 "cs_none": [
 "لا شيء",
@@ -4262,9 +4262,9 @@ const DT = {
 "aucun"
 ],
 "cs_test_fail": [
-"✗ فشل الاختبار: {e}",
-"✗ Test failed: {e}",
-"✗ Échec du test : {e}"
+"فشل الاختبار: {e}",
+"Test failed: {e}",
+"Échec du test : {e}"
 ],
 "cs_w_https": [
 "أدخل رابط الـ Worker يبدأ بـ https://",
@@ -4277,19 +4277,19 @@ const DT = {
 "Connexion..."
 ],
 "cs_w_ok": [
-"✓ الـ Worker يعمل: {r}",
-"✓ Worker is running: {r}",
-"✓ Le Worker fonctionne : {r}"
+"الـ Worker يعمل: {r}",
+"Worker is running: {r}",
+"Le Worker fonctionne : {r}"
 ],
 "cs_w_unexp": [
-"✗ ردّ غير متوقع ({s})",
-"✗ Unexpected response ({s})",
-"✗ Réponse inattendue ({s})"
+"ردّ غير متوقع ({s})",
+"Unexpected response ({s})",
+"Réponse inattendue ({s})"
 ],
 "cs_w_unreach": [
-"✗ تعذر الوصول للـ Worker: {e}",
-"✗ Could not reach the Worker: {e}",
-"✗ Worker inaccessible : {e}"
+"تعذر الوصول للـ Worker: {e}",
+"Could not reach the Worker: {e}",
+"Worker inaccessible : {e}"
 ],
 "cs_w_badurl": [
 "رابط الـ Worker يجب أن يبدأ بـ https://",
@@ -4309,7 +4309,7 @@ const DT = {
 };
 function dt(k, p) { const a = DT[k] || []; const i = { ar: 0, en: 1, fr: 2 }[currentLang]; let s = a[i == null ? 0 : i] || a[0] || k; if (p) Object.keys(p).forEach(x => { s = s.split('{' + x + '}').join(p[x]); }); return s; }
 Object.assign(DT, {
-"missed_toast": ["📵 فاتتك مكالمة", "📵 Missed call", "📵 Appel manqué"],
+"missed_toast": ["فاتتك مكالمة", "Missed call", "Appel manqué"],
 "rec_log": ["سجل تسجيلات المكالمات", "Call recordings", "Enregistrements d'appels"],
 "rec_log_sub": ["تشغيل وتنزيل وحذف تسجيلاتك", "Play, download or delete", "Écouter, télécharger, supprimer"],
 "rec_auto": ["تسجيل المكالمات تلقائيًا", "Auto-record calls", "Enregistrer automatiquement"],
@@ -4451,11 +4451,11 @@ Object.assign(localization.en, { upd_title: 'A new update is available', upd_sub
 Object.assign(localization.fr, { upd_title: 'Une mise à jour est disponible', upd_sub: 'Appuyez pour charger la dernière version de l\'application', upd_now: 'Mettre à jour', upd_updating: 'Mise à jour…', perm_title: 'Préparer la discussion', perm_sub: 'Pour profiter de toutes les fonctions, nous avons besoin de votre accord une fois :', perm_mic: 'Micro — messages vocaux et appels', perm_cam: 'Caméra — appels vidéo et prise de photos', perm_notif: 'Notifications — alertes de messages et d\'appels', perm_files: 'Photos et fichiers — choisis via le bouton pièce jointe, sans autorisation', perm_allow: 'Autoriser', perm_later: 'Plus tard', perm_done: 'Autorisations activées', perm_partial: 'Certaines autorisations n\'ont pas été accordées, vous pouvez les activer dans les réglages du navigateur', voice_rec: 'Enregistrer un message vocal', voice_recording: 'Enregistrement…', voice_send: 'Envoyer', voice_cancel: 'Annuler', voice_msg: 'Message vocal', voice_denied: 'Accès au micro refusé. Autorisez-le dans les réglages du navigateur', voice_unsupported: 'L\'enregistrement vocal n\'est pas pris en charge sur cet appareil', voice_too_big: 'L\'enregistrement est trop long, enregistrez un message plus court', voice_play: 'Lire', voice_fail: 'Impossible de lire le message vocal', acc_closed_title: 'Compte clôturé et dû réglé', acc_closed_sub: 'Le paiement a été enregistré et le compte clôturé avec succès', acc_closed_emp: 'Employé', acc_closed_date: 'Date de clôture', acc_closed_earned: 'Total des gains', acc_closed_paid: 'Total des retraits', acc_closed_exp: 'Dépenses', acc_closed_settled: 'Montant réglé', acc_closed_rem: 'Reste après clôture', acc_closed_view: 'Voir le relevé PDF', acc_closed_done: 'Terminé', payslip_title: 'Relevé mensuel', payslip_month: 'Choisir le mois', payslip_preview: 'Aperçu du relevé', payslip_save: 'Imprimer / Enregistrer PDF', payslip_btn: 'Relevé PDF', payslip_dl: 'Télécharger PDF', payslip_print: 'Imprimer', payslip_tag_open: 'Mois en cours', payslip_tag_unclosed: 'Non clôturé', payslip_tag_closed: 'Registre des paiements', payslip_pay: 'Paiement', payslip_ctl: 'Visibilité des relevés', payslip_acc_open: 'Afficher le relevé du mois en cours', payslip_acc_months: 'Afficher tous les mois (non clôturés)', payslip_lang_lbl: 'Langue du relevé', payslip_acc_closed: 'Afficher le relevé du registre des paiements', payslip_dl_fail: 'Impossible de créer le fichier, essayez Imprimer', payslip_lang: 'Langue du relevé', payslip_none: 'Aucun relevé disponible pour le moment', payslip_set_row: 'Afficher le relevé du mois en cours aux employés', payslip_open_on: 'Relevé du mois en cours masqué pour les employés', payslip_open_off: 'Le relevé du mois en cours est visible pour les employés' });
 function sp(k) { return (SUSP_TXT[currentLang] || SUSP_TXT.ar)[k] || SUSP_TXT.ar[k] || k; }
 Object.keys(SUSP_TXT).forEach(l => Object.assign(PUSH_TITLES[l], {
-    susp_msg_new: { ar: '💬 رسالة من موظف معلّق', en: '💬 Suspended employee message', fr: '💬 Message d\'un employé suspendu' }[l],
-    susp_act_new: { ar: '🔔 طلب تفعيل', en: '🔔 Activation request', fr: '🔔 Demande d\'activation' }[l],
-    susp_msg_accepted: { ar: '✅ قبول التواصل', en: '✅ Contact accepted', fr: '✅ Contact accepté' }[l],
-    susp_msg_rejected: { ar: '↩️ رد الإدارة', en: '↩️ Management reply', fr: '↩️ Réponse de la direction' }[l],
-    susp_act_rejected: { ar: '↩️ رد على طلب التفعيل', en: '↩️ Activation reply', fr: '↩️ Réponse à la demande' }[l]
+    susp_msg_new: { ar: 'رسالة من موظف معلّق', en: 'Suspended employee message', fr: 'Message d\'un employé suspendu' }[l],
+    susp_act_new: { ar: 'طلب تفعيل', en: 'Activation request', fr: 'Demande d\'activation' }[l],
+    susp_msg_accepted: { ar: 'قبول التواصل', en: 'Contact accepted', fr: 'Contact accepté' }[l],
+    susp_msg_rejected: { ar: 'رد الإدارة', en: 'Management reply', fr: 'Réponse de la direction' }[l],
+    susp_act_rejected: { ar: 'رد على طلب التفعيل', en: 'Activation reply', fr: 'Réponse à la demande' }[l]
 }));
 
 let _suspData = null, _suspRef = null, _suspEmp = null, _suspKind = 'msg', _suspKey = '';
@@ -5136,7 +5136,7 @@ async function devRender() {
         return `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid ${mine ? 'var(--success)' : 'var(--border-light)'};border-radius:var(--r);margin-bottom:8px;background:var(--card2);">
             <i class="fas fa-mobile-screen-button" style="font-size:1.3rem;color:${mine ? 'var(--success)' : 'var(--text-secondary)'};"></i>
             <div style="flex:1;min-width:0;">
-                <div style="font-weight:800;font-size:.82rem;">${puEsc(r.device || dt('dev_unknown'))}${mine ? ` <span style="color:var(--success);font-size:.68rem;">● ${dt('dev_this')}</span>` : ''}</div>
+                <div style="font-weight:800;font-size:.82rem;">${puEsc(r.device || dt('dev_unknown'))}${mine ? ` <span style="color:var(--success);font-size:.68rem;"><i class="fas fa-circle" style="font-size:.5em;vertical-align:middle;"></i> ${dt('dev_this')}</span>` : ''}</div>
                 <div style="font-size:.68rem;color:var(--text-secondary);margin-top:2px;">${dt('dev_last')}: ${when || '—'}</div>
             </div>
             ${mine ? '' : `<button class="btn btn-sm btn-danger" onclick="devRemove('${puEsc(r.key)}')">${dt('dev_remove')}</button>`}
@@ -5615,10 +5615,10 @@ const PU = {
         t3_pts: 'نقاطك هذا الشهر', t3_points: 'نقطة',
         t3_lead: n => `تتقدم بـ ${n} نقطة على من خلفك`, t3_gap: (n, r) => `تفصلك ${n} نقطة عن المركز ${r}`,
         t3_tie: 'متعادل مع من أمامك — نقطة واحدة تقلب الترتيب!', t3_tie_first: 'متعادل مع الثاني — التقييم الأعلى يحسم الصدارة!',
-        t3_bonus: a => `🎁 المكافأة النقدية لصاحب المركز الأول في نهاية الشهر: ${a} دج`,
+        t3_bonus: a => `المكافأة النقدية لصاحب المركز الأول في نهاية الشهر: ${a} دج`,
         t3_bonus_rule: 'تُدفع نقداً وتُضاف إلى أجرك، بشرط بلوغ 50 نقطة وموافقة الإدارة.',
-        t3_need: n => `تبقّى لك ${n} نقطة لبلوغ الحد المطلوب (50) للتأهل`, t3_qualified: 'بلغت 50 نقطة — أنت مؤهل للمكافأة ✅',
-        t3_tips: '🔑 أسرار البقاء في الصدارة', t3_btn: 'لنواصل! 🔥',
+        t3_need: n => `تبقّى لك ${n} نقطة لبلوغ الحد المطلوب (50) للتأهل`, t3_qualified: 'بلغت 50 نقطة — أنت مؤهل للمكافأة',
+        t3_tips: 'أسرار البقاء في الصدارة', t3_btn: 'لنواصل!',
         tips: c => {
             const a = [];
             if (c.rank === 1 && c.lead !== null && c.lead <= 5) a.push('الفارق بينك وبين الثاني ضيق، فلا تتهاون: كل نقطة تُحسب.');
@@ -5641,10 +5641,10 @@ const PU = {
         t3_pts: 'Your points this month', t3_points: 'pts',
         t3_lead: n => `You lead the next one by ${n} points`, t3_gap: (n, r) => `${n} points behind rank ${r}`,
         t3_tie: 'Tied with the one above — a single point flips the order!', t3_tie_first: 'Tied with #2 — a higher rating decides the lead!',
-        t3_bonus: a => `🎁 Cash bonus for #1 at the end of the month: ${a} DZD`,
+        t3_bonus: a => `Cash bonus for #1 at the end of the month: ${a} DZD`,
         t3_bonus_rule: 'Paid in cash on top of your pay, once you reach 50 points and management approves.',
-        t3_need: n => `${n} more points to reach the required 50`, t3_qualified: 'You reached 50 points — eligible for the bonus ✅',
-        t3_tips: '🔑 Secrets to stay on top', t3_btn: "Let's go! 🔥",
+        t3_need: n => `${n} more points to reach the required 50`, t3_qualified: 'You reached 50 points — eligible for the bonus',
+        t3_tips: 'Secrets to stay on top', t3_btn: "Let's go!",
         tips: c => {
             const a = [];
             if (c.rank === 1 && c.lead !== null && c.lead <= 5) a.push('The gap to #2 is small — do not relax, every point counts.');
@@ -5667,10 +5667,10 @@ const PU = {
         t3_pts: 'Vos points ce mois-ci', t3_points: 'pts',
         t3_lead: n => `Vous devancez le suivant de ${n} points`, t3_gap: (n, r) => `${n} points derrière la place ${r}`,
         t3_tie: 'À égalité avec celui qui vous précède — un seul point change le classement !', t3_tie_first: 'À égalité avec le 2e — la meilleure note départage !',
-        t3_bonus: a => `🎁 Bonus en espèces pour le 1er en fin de mois : ${a} DA`,
+        t3_bonus: a => `Bonus en espèces pour le 1er en fin de mois : ${a} DA`,
         t3_bonus_rule: "Versé en espèces en plus de votre paie, à partir de 50 points et après accord de la direction.",
-        t3_need: n => `Encore ${n} points pour atteindre les 50 requis`, t3_qualified: 'Vous avez atteint 50 points — éligible au bonus ✅',
-        t3_tips: '🔑 Les secrets pour rester en tête', t3_btn: 'Allons-y ! 🔥',
+        t3_need: n => `Encore ${n} points pour atteindre les 50 requis`, t3_qualified: 'Vous avez atteint 50 points — éligible au bonus',
+        t3_tips: 'Les secrets pour rester en tête', t3_btn: 'Allons-y !',
         tips: c => {
             const a = [];
             if (c.rank === 1 && c.lead !== null && c.lead <= 5) a.push("L'écart avec le 2e est faible — ne relâchez pas, chaque point compte.");
@@ -5818,7 +5818,7 @@ function _renderPuHistory(empId) {
                     <div style="width:30px;height:30px;border-radius:50%;background:${T.bg};color:${T.color};display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas ${T.icon}" style="font-size:0.8rem;"></i></div>
                     <div style="flex:1;min-width:0;">
                         <div style="font-size:0.78rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${puEsc(p.title)}</div>
-                        <div style="font-size:0.65rem;color:${seen ? 'var(--success)' : 'var(--warning)'};font-weight:700;">${seen ? '✓ ' + pu('seen') + (p.seenDate ? ' · ' + p.seenDate : '') : '● ' + pu('unseen')} · ${puEsc(p.date || '')}</div>
+                        <div style="font-size:0.65rem;color:${seen ? 'var(--success)' : 'var(--warning)'};font-weight:700;">${seen ? '<i class="fas fa-check"></i> ' + pu('seen') + (p.seenDate ? ' · ' + p.seenDate : '') : '<i class="fas fa-circle" style="font-size:.5em;vertical-align:middle;"></i> ' + pu('unseen')} · ${puEsc(p.date || '')}</div>
                     </div>
                     <button class="close-btn" style="flex-shrink:0;" onclick="deleteAdminPopup(${empId},'${id}')"><i class="fas fa-trash"></i></button>
                 </div>`;
@@ -7741,7 +7741,7 @@ function _doAddAttendance(id) {
                         .catch(err => console.error(`Error saving for worker ${w.id}:`, err));
                 });
 
-                showToast(`✓ ${t('special_work_saved_for')||'Special work saved for'} ${participants.length} ${t('employees')||'employees'}`, 'purple');
+                showToast(`${t('special_work_saved_for')||'Special work saved for'} ${participants.length} ${t('employees')||'employees'}`, 'purple');
                 const sdSec = document.getElementById(`shareDistSection-${id}`);
                 if (sdSec) sdSec.style.display = 'none';
             }
@@ -8307,14 +8307,14 @@ function getNotifMessage(n) {
         case 'new_message':
         {
             const _who = n.sender === 'admin' ? t('notif_message_from_admin') : (isAdmin ? `${dt('cx_msg_from')} ${notifEmpLabel(n)}` : t('notif_message_from_employee'));
-            return n.fileKind === 'image' ? `${_who}: 📷 ${t('photo')}` : `${_who}: ${n.message || ''}`;
+            return n.fileKind === 'image' ? `${_who}: ${t('photo')}` : `${_who}: ${n.message || ''}`;
         }
         case 'group_message':
-            return `${n.groupName ? '[' + n.groupName + '] ' : ''}${n.senderName || ''}: ${n.fileKind === 'image' ? '📷 ' + t('photo') : (n.message || '')}`;
+            return `${n.groupName ? '[' + n.groupName + '] ' : ''}${n.senderName || ''}: ${n.fileKind === 'image' ? t('photo') : (n.message || '')}`;
         case 'new_request':
             return `${t('notif_new_request')||'New request from'} ${notifEmpLabel(n)}: ${n.requestType||''}`;
         case 'request_response':
-            return n.status==='approved' ? `✓ ${t('notif_request_approved')||'Your request has been approved'}` : `✗ ${t('notif_request_rejected')||'Your request was rejected'}${n.rejectReason?': '+n.rejectReason:''}`;
+            return n.status==='approved' ? `${t('notif_request_approved')||'Your request has been approved'}` : `${t('notif_request_rejected')||'Your request was rejected'}${n.rejectReason?': '+n.rejectReason:''}`;
         case 'special_work_added':
             return `${t('notif_special_work_added')||'You were added to a special work on'} ${n.date||''} — ${t('my_share')||'Your share'}: ${n.myShare||0} ${t('amount')} (${t('from')||'from'} ${n.ownerName||t('admin')||'Admin'})`;
         case 'share_settled':
@@ -9192,7 +9192,7 @@ function openEditMessage(m) {
     document.getElementById('msgEditSave').onclick = () => {
         const v = ta.value.trim();
         if (!v || v === m.text) { o.remove(); return; }
-        if (!canEditMsg(m)) { o.remove(); showToast(t('msg_edit_expired') || '⏱', 'warning'); return; }   // انتهت مهلة الساعة
+        if (!canEditMsg(m)) { o.remove(); showToast(t('msg_edit_expired') || '', 'warning'); return; }   // انتهت مهلة الساعة
         database.ref(`${chatPath()}/${m.id}`).update({ text: v, edited: Date.now() });
         o.remove();
     };
@@ -9294,9 +9294,9 @@ function isMine(m) {
 }
 function gColor(name) { let h = 0; String(name || '').split('').forEach(c => { h = (h * 31 + c.charCodeAt(0)) % 360; }); return `hsl(${h},90%,84%)`; }
 function msgSnippet(m) {
-    if (m.type === 'image') return '📷 ' + t('photo');
-    if (m.type === 'file') return '📎 ' + (m.fileName || t('file_label'));
-    if (m.type === 'audio') return '🎤 ' + voiceFmt(m.duration);
+    if (m.type === 'image') return t('photo');
+    if (m.type === 'file') return (m.fileName || t('file_label'));
+    if (m.type === 'audio') return t('voice_msg') + ' ' + voiceFmt(m.duration);
     const tx = String(m.text || ''), mu = tx.match(/^\s*(https?:\/\/[^\s<>"']+)\s*$/i);
     if (mu) { try { const u = trimUrl(mu[1]), h = new URL(u).hostname.replace(/^www\./, ''), N = NTX[currentLang] || NTX.ar;
         if (VID_URL_RE.test(u)) return N.video; if (IMG_URL_RE.test(u)) return N.photo; if (/(^|\.)(youtube\.com|youtu\.be)$/.test(h)) return N.yt;
@@ -10110,7 +10110,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261218-1330';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261218-1420';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -10362,7 +10362,7 @@ function chatLinkExtras(div, m) {
                 a.querySelector('.apc').textContent = [d.cat, ''].filter(Boolean).join(' ');
                 if (!d.dev) a.querySelector('.apd').remove(); if (!d.cat) a.querySelector('.apc').remove();
                 const im = a.querySelector('img'); if (d.icon) { im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = d.icon; } else im.style.visibility = 'hidden';
-                a.querySelector('em').textContent = d.rating ? d.rating.toFixed(1) + ' ★' : 'Google Play';
+                a.querySelector('em').innerHTML = d.rating ? d.rating.toFixed(1) + ' <i class="fas fa-star" style="font-size:.8em"></i>' : 'Google Play';
                 a.querySelector('u span').textContent = L.install;
             } else {
                 a.className = 'lpv';
@@ -11115,7 +11115,7 @@ window.openRatingPopup = function(empId) {
             </div>`).join('')}
         </div>
         <div id="popupRatingLabel-${empId}" style="font-size:1.1rem;font-weight:900;color:var(--purple);min-height:28px;margin-bottom:16px;">
-            ${current > 0 ? current+'/5 ★' : ''}
+            ${current > 0 ? current+'/5 <i class="fas fa-star"></i>' : ''}
         </div>
         <div style="display:flex;gap:8px;">
             <button class="btn btn-warning" style="flex:2;" onclick="confirmRatingPopup(${empId})">
@@ -11148,7 +11148,7 @@ window.selectPopupRating = function(empId, val) {
     window[`_popupRating_${empId}`] = val;
     window.previewPopupRating(empId, val);
     const lbl = document.getElementById(`popupRatingLabel-${empId}`);
-    if (lbl) lbl.textContent = val+'/5 ★';
+    if (lbl) lbl.innerHTML = val+'/5 <i class="fas fa-star"></i>';
 };
 window.confirmRatingPopup = function(empId) {
     const val = window[`_popupRating_${empId}`] || 0;
@@ -11156,7 +11156,7 @@ window.confirmRatingPopup = function(empId) {
     if (inp) inp.value = val;
     // تحديث الزر
     const disp = document.getElementById(`ratingDisplay-${empId}`);
-    if (disp) disp.textContent = val > 0 ? `${val}/5 ★` : (t('choose_rating')||'Choose Rating');
+    if (disp) disp.innerHTML = val > 0 ? `${val}/5 <i class="fas fa-star"></i>` : (t('choose_rating')||'Choose Rating');
     const btn = document.getElementById(`ratingBtn-${empId}`);
     if (btn && val > 0) { btn.style.background='linear-gradient(135deg,#fffbeb,var(--warning-bg))'; btn.style.borderColor='var(--gold)'; }
     document.getElementById(`ratingPopup-${empId}`)?.remove();
@@ -11372,7 +11372,7 @@ window.respondToProposal = function(ownerId, date, response) {
                     }
                 });
                 database.ref().update(updates).then(() => {
-                    showToast(t('all_shares_approved') || 'تم تثبيت الحصص ✅', 'success');
+                    showToast(t('all_shares_approved') || 'تم تثبيت الحصص', 'success');
                     workers.forEach(w => {
                         database.ref('notifications').push({
                             type:'share_settled', employeeId:w.id, ownerId, date,
@@ -11995,7 +11995,7 @@ document.getElementById('adminTrigger')?.addEventListener('click', () => {
 
 // ─── زر الرجوع: يُدار الآن بنظام BK (انظر «زر الرجوع في الهاتف») ───
 
-console.log('✅ BC Electric v1.0 — PWA | Push Notifications | Negative Points Fix');
+console.log('BC Electric v1.0 — PWA | Push Notifications | Negative Points Fix');
 
 // ═══════════════════════════════════════════════════════════════
 // PWA — Service Worker Registration + FCM
@@ -12046,7 +12046,7 @@ function iosGuide() {
         b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--primary,#0f1f4e);color:#fff;padding:12px 14px;border-radius:16px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:9999;font-family:Cairo,sans-serif;max-width:340px;width:calc(100% - 32px);';
         b.innerHTML = '<div style="flex:1;"><div id="iosGuideT" style="font-weight:700;font-size:.85rem;margin-bottom:2px;"></div><div id="iosGuideS" style="font-size:.74rem;opacity:.88;line-height:1.5;"></div></div>'
             + (btn ? '<button id="iosGuideGo" style="background:#fff;color:var(--primary,#0f1f4e);border:none;padding:8px 14px;border-radius:10px;font-weight:700;font-family:Cairo,sans-serif;font-size:.82rem;"></button>' : '')
-            + '<button id="iosGuideX" style="background:none;border:none;color:#fff;font-size:1.2rem;padding:0 4px;">✕</button>';
+            + '<button id="iosGuideX" style="background:none;border:none;color:#fff;font-size:1.2rem;padding:0 4px;"><i class="fas fa-xmark"></i></button>';
         b.querySelector('#iosGuideT').textContent = title;
         b.querySelector('#iosGuideS').textContent = sub;
         document.body.appendChild(b);
@@ -12073,7 +12073,7 @@ if ('serviceWorker' in navigator) {
                     _fcmMessaging = firebase.messaging();
                     _fcmMessaging.usePublicVapidKey(VAPID_KEY);
                     _fcmMessaging.useServiceWorker(reg);
-                    console.log('[FCM] Ready ✅');
+                    console.log('[FCM] Ready');
                 }
             } catch(e) { console.warn('[FCM] Init error:', e); }
             // اطلب إذن الإشعارات
@@ -12087,7 +12087,7 @@ if ('serviceWorker' in navigator) {
             if (firebase.messaging.isSupported()) {
                 _fcmMessaging = firebase.messaging();
                 _fcmMessaging.usePublicVapidKey(VAPID_KEY);
-                console.log('[FCM] Ready (no SW) ✅');
+                console.log('[FCM] Ready (no SW)');
             }
         } catch(e) {}
         requestNotifPermission();
@@ -12144,7 +12144,7 @@ function getFCMToken() {
     }
     _fcmMessaging.getToken().then(token => {
         if (!token) { console.warn('[FCM] No token'); return; }
-        console.log('[FCM] Token saved ✅');
+        console.log('[FCM] Token saved');
         // المدير: خانة لكل جهاز (admin_xxx) حتى يصل الإشعار لكل أجهزته، ولا يُكتب توكنه مكان توكن موظف فتح ملفه
         const uid = isAdmin ? ('admin_' + token.slice(0, 16).replace(/[^A-Za-z0-9_-]/g, '_')) : (currentEmpId ? String(currentEmpId) : null);
         if (uid) {
@@ -12386,11 +12386,11 @@ function showInstallBanner() {
     `;
     banner.innerHTML = `
         <div style="flex:1;">
-            <div style="font-weight:700; margin-bottom:2px;">${t('pwa_title')}</div>
+            <div style="font-weight:700; margin-bottom:2px;"><i class="fas fa-download" style="margin-inline-end:6px;"></i>${t('pwa_title')}</div>
             <div style="font-size:0.75rem; opacity:0.85;">${t('pwa_sub')}</div>
         </div>
         <button onclick="installPWA()" style="background:white;color:var(--primary);border:none;padding:8px 14px;border-radius:10px;font-weight:700;font-family:Cairo,sans-serif;cursor:pointer;font-size:0.82rem;">${t('pwa_btn')}</button>
-        <button onclick="this.closest('#pwaInstallBanner').remove()" style="background:none;border:none;color:white;cursor:pointer;font-size:1.2rem;padding:0 4px;">✕</button>
+        <button onclick="this.closest('#pwaInstallBanner').remove()" style="background:none;border:none;color:white;cursor:pointer;font-size:1.2rem;padding:0 4px;"><i class="fas fa-xmark"></i></button>
     `;
     document.body.appendChild(banner);
 }
@@ -12451,15 +12451,15 @@ navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e
 let _audioCtx = null;
 // نصوص المكالمات (رسائل الصفحة) بثلاث لغات
 const CALLTXT = {
-    ar: { rec_start:'تسجيل المكالمة', rec_on:'🔴 جارٍ تسجيل المكالمة', rec_saved:'تم حفظ التسجيل في التنزيلات', rec_other:'الطرف الآخر يسجّل هذه المكالمة', rec_fail:'تعذّر التسجيل على هذا الجهاز', cam_fail: 'تعذر تشغيل الكاميرا — ستكون المكالمة صوتية فقط', connected: '🟢 متصل', weak: '⚠️ الاتصال ضعيف...', conn_failed: 'تعذر إنشاء الاتصال — قد تمنعه الشبكة. تحقق من إعداد خادم TURN في إعدادات المكالمات',
+    ar: { rec_start:'تسجيل المكالمة', rec_on:'جارٍ تسجيل المكالمة', rec_saved:'تم حفظ التسجيل في التنزيلات', rec_other:'الطرف الآخر يسجّل هذه المكالمة', rec_fail:'تعذّر التسجيل على هذا الجهاز', cam_fail: 'تعذر تشغيل الكاميرا — ستكون المكالمة صوتية فقط', connected: 'متصل', weak: 'الاتصال ضعيف...', conn_failed: 'تعذر إنشاء الاتصال — قد تمنعه الشبكة. تحقق من إعداد خادم TURN في إعدادات المكالمات',
           in_call: 'هناك مكالمة جارية', need_https: 'المكالمات تتطلب فتح التطبيق عبر رابط HTTPS (وليس كملف على الهاتف)', calling: 'جاري الاتصال...', ringing_dev: 'يرنّ عند المستلم…', no_answer: 'لم يتم الرد على المكالمة',
           start_failed: 'تعذر بدء المكالمة — تحقق من إذن الميكروفون والكاميرا', ended: 'انتهت المكالمة', answer_failed: 'تعذر الرد على المكالمة', incoming: 'مكالمة واردة',
           video: 'مكالمة فيديو', audio: 'مكالمة صوتية', declined: 'تم رفض المكالمة', busy: 'الطرف الآخر في مكالمة أخرى', admin: 'الإدارة', employee: 'موظف' },
-    en: { rec_start:'Record call', rec_on:'🔴 Recording call', rec_saved:'Recording saved to Downloads', rec_other:'The other party is recording this call', rec_fail:'Recording is not supported on this device', cam_fail: 'Camera unavailable — the call will be audio only', connected: '🟢 Connected', weak: '⚠️ Weak connection...', conn_failed: 'Could not establish the connection — the network may block it. Check the TURN server in call settings',
+    en: { rec_start:'Record call', rec_on:'Recording call', rec_saved:'Recording saved to Downloads', rec_other:'The other party is recording this call', rec_fail:'Recording is not supported on this device', cam_fail: 'Camera unavailable — the call will be audio only', connected: 'Connected', weak: 'Weak connection...', conn_failed: 'Could not establish the connection — the network may block it. Check the TURN server in call settings',
           in_call: 'A call is already in progress', need_https: 'Calls require opening the app over HTTPS (not as a local file)', calling: 'Calling...', ringing_dev: 'Ringing…', no_answer: 'The call was not answered',
           start_failed: 'Could not start the call — check microphone and camera permission', ended: 'Call ended', answer_failed: 'Could not answer the call', incoming: 'Incoming call',
           video: 'Video call', audio: 'Voice call', declined: 'The call was declined', busy: 'The other person is on another call', admin: 'Management', employee: 'Employee' },
-    fr: { rec_start:'Enregistrer l\'appel', rec_on:'🔴 Enregistrement en cours', rec_saved:'Enregistrement sauvegardé dans Téléchargements', rec_other:'L\'autre personne enregistre cet appel', rec_fail:'Enregistrement non pris en charge', cam_fail: 'Caméra indisponible — l\'appel sera audio uniquement', connected: '🟢 Connecté', weak: '⚠️ Connexion faible...', conn_failed: 'Connexion impossible — le réseau la bloque peut-être. Vérifiez le serveur TURN dans les paramètres d\'appel',
+    fr: { rec_start:'Enregistrer l\'appel', rec_on:'Enregistrement en cours', rec_saved:'Enregistrement sauvegardé dans Téléchargements', rec_other:'L\'autre personne enregistre cet appel', rec_fail:'Enregistrement non pris en charge', cam_fail: 'Caméra indisponible — l\'appel sera audio uniquement', connected: 'Connecté', weak: 'Connexion faible...', conn_failed: 'Connexion impossible — le réseau la bloque peut-être. Vérifiez le serveur TURN dans les paramètres d\'appel',
           in_call: 'Un appel est déjà en cours', need_https: 'Les appels nécessitent d\'ouvrir l\'application en HTTPS (pas comme fichier local)', calling: 'Appel en cours...', ringing_dev: 'Ça sonne…', no_answer: 'L\'appel est resté sans réponse',
           start_failed: 'Impossible de démarrer l\'appel — vérifiez l\'autorisation du micro et de la caméra', ended: 'Appel terminé', answer_failed: 'Impossible de répondre à l\'appel', incoming: 'Appel entrant',
           video: 'Appel vidéo', audio: 'Appel vocal', declined: 'L\'appel a été refusé', busy: 'Votre correspondant est déjà en ligne', admin: 'La direction', employee: 'Employé' }
@@ -12747,8 +12747,8 @@ function watchCallRecording() {
         const v = sn.val() || {};
         const other = isAdmin ? !!v.emp : !!v.admin;
         const bn = document.getElementById('callRecBanner'); if (!bn) return;
-        if (other) { bn.textContent = '🔴 ' + ct('rec_other'); bn.style.display = 'block'; if (!warned) { warned = true; showToast(ct('rec_other'), 'warning'); } }
-        else if (_rec) { bn.textContent = ct('rec_on'); bn.style.display = 'block'; }
+        if (other) { bn.innerHTML = '<i class="fas fa-circle" style="color:#ef4444;font-size:.55em;vertical-align:middle;margin-inline-end:6px;"></i>' + ct('rec_other'); bn.style.display = 'block'; if (!warned) { warned = true; showToast(ct('rec_other'), 'warning'); } }
+        else if (_rec) { bn.innerHTML = '<i class="fas fa-circle" style="color:#ef4444;font-size:.55em;vertical-align:middle;margin-inline-end:6px;"></i>' + ct('rec_on'); bn.style.display = 'block'; }
         else bn.style.display = 'none';
     });
 }
@@ -12776,7 +12776,7 @@ function startRecording() {
         _rec.start(1000);
         if (_callId) database.ref(`calls/${_callId}/recording/${isAdmin ? 'admin' : 'emp'}`).set(true);
         const ic = document.getElementById('recIcon'); if (ic) ic.className = 'fas fa-stop';
-        const bn = document.getElementById('callRecBanner'); if (bn) { bn.textContent = ct('rec_on'); bn.style.display = 'block'; }
+        const bn = document.getElementById('callRecBanner'); if (bn) { bn.innerHTML = '<i class="fas fa-circle" style="color:#ef4444;font-size:.55em;vertical-align:middle;margin-inline-end:6px;"></i>' + ct('rec_on'); bn.style.display = 'block'; }
     } catch (e) { console.warn('rec', e); _rec = null; showToast(ct('rec_fail'), 'danger'); }
 }
 function stopRecording(userAction) {

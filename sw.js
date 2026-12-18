@@ -242,7 +242,7 @@ async function replyFromSW(data, text, title) {
     } catch (err) { ok = false; }
     // تأكيد قصير يزيل مؤشّر الانتظار ثم يُغلق تلقائيًا
     await self.registration.showNotification(title || 'BC Electric', {
-        body: ok ? ('✓ ' + text) : ('تعذّر إرسال الردّ (' + (errCode || '?') + ') — افتح التطبيق'), tag, icon: ICON, badge: BADGE, dir: 'rtl',
+        body: ok ? ('' + text) : ('تعذّر إرسال الردّ (' + (errCode || '?') + ') — افتح التطبيق'), tag, icon: ICON, badge: BADGE, dir: 'rtl',
         silent: true, renotify: false, data: { url: data.url || APP_URL }
     });
     if (ok) {
