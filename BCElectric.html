@@ -10110,7 +10110,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261218-0320';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261218-1330';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -10836,6 +10836,19 @@ window.bcGo = function(go, tries) {
     } catch (e) { console.warn('bcGo', e); }
 };
 if (_qp.get('go')) bcGo(_qp.get('go'));
+// فتح الشاشة المطلوبة من إشعار (تذكير الرسائل غير المقروءة، الطلبات...) داخل التطبيق الأصلي
+window.bcOpenHash = function(hash, tries) {
+    tries = tries || 0;
+    const ready = isAdmin ? (typeof employees !== 'undefined' && employees.length > 0) : !!currentEmpData;
+    if (!ready) { if (tries < 40) setTimeout(() => bcOpenHash(hash, tries + 1), 500); return; }
+    try {
+        if (hash === 'messages') { if (isAdmin) { if (typeof openChatHub === 'function') openChatHub(); } else openChatTile(); }
+        else if (hash === 'requests' && typeof showRequestsSummary === 'function') showRequestsSummary();
+        else if ((hash === 'attendance' || hash === 'payments') && typeof showTab === 'function') showTab(hash);
+        else if (hash === 'notifications') openNotifications();
+    } catch (e) { console.warn('bcOpenHash', e); }
+};
+if (_qp.get('hash')) bcOpenHash(_qp.get('hash'));
 window.spDurText = function(start, end) {
     // start/end: "YYYY-MM-DD HH:MM" أو "HH:MM"
     const parse = v => { v = (v || '').trim(); if (!v) return null; const m = v.match(/^(?:(\d{4}-\d{2}-\d{2})[ T])?(\d{2}:\d{2})$/); return m ? { d: m[1] || '', t: m[2] } : null; };
