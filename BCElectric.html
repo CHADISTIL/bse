@@ -10262,7 +10262,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261219-1430';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261219-1500';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -10464,7 +10464,9 @@ function linkifyHtml(raw) {
     while ((m = URL_RE.exec(raw))) {
         const u = trimUrl(m[0]);
         out += hlText(raw.slice(last, m.index));
-        out += `<a class="msg-link" href="${puEsc(u)}" target="_blank" rel="noopener noreferrer" title="${puEsc(u)}"><img class="lk-ic" alt="" src="${puEsc(linkHost(u))}/favicon.ico" data-h="${puEsc(linkHost(u).replace(/^https?:\/\//, ''))}" onerror="bcIcErr(this)">${hlText(shortUrl(u))}</a>`;
+        const mp = isMapsUrl(u), hostN = linkHost(u).replace(/^https?:\/\//, '').replace(/^www\./, '');
+        const ico = mp ? '<i class="fas fa-location-dot" style="color:#ea4335;margin-inline-end:5px"></i>' : `<img class="lk-ic" alt="" src="${puEsc(linkHost(u))}/favicon.ico" data-h="${puEsc(linkHost(u).replace(/^https?:\/\//, ''))}" onerror="bcIcErr(this)">`;
+        out += `<a class="msg-link" href="${puEsc(u)}" target="_blank" rel="noopener noreferrer" title="${puEsc(u)}" style="text-decoration:none;word-break:normal;unicode-bidi:plaintext;direction:auto">${ico}${hlText(mp ? (MAPS_L[currentLang] || MAPS_L.ar).app : hostN)}</a>`;
         last = m.index + u.length; URL_RE.lastIndex = last;
     }
     return out + hlText(raw.slice(last));
@@ -10614,10 +10616,13 @@ function chatLinkExtras(div, m) {
             if (!d || !div.isConnected) return;
             const a = lpBuildCard(u, d); if (!a) return;
             bub.appendChild(a);
+            if (!a._ready && d.site) div.querySelectorAll('a.msg-link').forEach(l => { if (l.getAttribute('href') === u0 || l.getAttribute('href') === u) { const tn = l.lastChild; if (tn && tn.nodeType === 3) tn.nodeValue = d.site; } });
             if (a._ready) {
                 const setLk = tx => div.querySelectorAll('a.msg-link').forEach(l => { if (l.getAttribute('href') === u0 || l.getAttribute('href') === u) { l.innerHTML = '<i class="fas fa-location-dot" style="margin-inline-end:5px"></i>'; l.appendChild(document.createTextNode(tx)); l.removeAttribute('title'); l.style.direction = 'auto'; l.style.unicodeBidi = 'plaintext'; l.style.wordBreak = 'normal'; l.style.textDecoration = 'none'; } });
-                setLk(a._title);
-                a._ready.then(setLk);
+                const gen = (MAPS_L[currentLang] || MAPS_L.ar).loc;
+                const setK = tx => { if (tx && tx !== gen) setLk(tx); };
+                setK(a._title);
+                a._ready.then(setK);
             }
         });
     }
