@@ -89,6 +89,23 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         .lpv.map .mpa span{flex:1;text-align:center;border-radius:18px;padding:7px 8px;font-size:.72rem;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(66,133,244,.14);color:#2563eb;cursor:pointer}
         .lpv.map .mpa span.pri{background:linear-gradient(135deg,#4285f4,#1a73e8);color:#fff}
         #composePrev .lpv.map .mpa,#bcShPrev .lpv.map .mpa{display:none}
+        .lpv.br{background:var(--card2,#f8faff);color:var(--text,#0d1b3e);box-shadow:0 0 0 1px rgba(100,116,139,.22)}
+        .lpv.br .bph{display:flex;align-items:center;gap:11px;padding:12px;color:#fff;position:relative;overflow:hidden}
+        .lpv.br .bph::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 100% 0,rgba(255,255,255,.22),rgba(255,255,255,0) 60%);pointer-events:none}
+        .lpv.br .bpa0{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex:0 0 auto;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.55);position:relative;z-index:1}
+        .lpv.br .bpa0 img{width:100%;height:100%;object-fit:cover;display:block}
+        .lpv.br .bpn{min-width:0;flex:1;position:relative;z-index:1}
+        .lpv.br .bpn small{display:block;font-size:.6rem;font-weight:800;letter-spacing:.4px;text-transform:uppercase;opacity:.85}
+        .lpv.br .bpn b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.9rem;line-height:1.25;margin-top:1px;unicode-bidi:plaintext;text-align:start}
+        .lpv.br .bpn span{display:block;font-size:.7rem;opacity:.9;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext;text-align:start}
+        .lpv.br .bpb{padding:10px 12px 11px}
+        .lpv.br .bpq{font-size:.76rem;line-height:1.45;padding:7px 10px;border-radius:10px;background:rgba(100,116,139,.12);border-inline-start:3px solid var(--bc,#4f46e5);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;word-break:break-word;unicode-bidi:plaintext;text-align:start;margin-bottom:9px}
+        .lpv.br .bpq em{display:block;font-style:normal;font-weight:800;margin-bottom:2px;opacity:.85}
+        .lpv.br .bpx{display:flex;gap:7px}
+        .lpv.br .bpx span{flex:1;text-align:center;border-radius:18px;padding:7px 8px;font-size:.74rem;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;color:#fff;background:var(--bc,#4f46e5);cursor:pointer}
+        .lpv.br .bpx span.sec{background:rgba(100,116,139,.16);color:var(--text,#0d1b3e);flex:0 0 auto;padding:7px 14px}
+        #composePrev .lpv.br .bpx,#bcShPrev .lpv.br .bpx{display:none}
+        #composePrev .lpv.br .bpb:empty,#bcShPrev .lpv.br .bpb:empty{display:none}
         .lpv.app{display:block;padding:12px}
         .lpv.app .apr{display:flex;gap:12px;align-items:center}
         .lpv.app .apic{width:62px;height:62px;border-radius:15px;object-fit:cover;flex:0 0 auto;background:rgba(0,0,0,.15)}
@@ -9756,8 +9773,8 @@ function composePrevClear(keepDismiss) {
 }
 function composePrevUpdate() {
     const inp = $id('chatInput'), box = $id('composePrev'); if (!inp || !box) return;
-    const m = String(inp.value || '').match(/https?:\/\/[^\s<>"']+/i);
-    const u = m ? trimUrl(m[0]) : '';
+    const m = String(inp.value || '').match(URL1_RE);
+    const u = m ? bcNormUrl(trimUrl(m[0])) : '';
     if (!u) { composePrevClear(); return; }
     if (u === _cpDismissed || VID_URL_RE.test(u) || IMG_URL_RE.test(u)) { composePrevClear(true); return; }
     if (u === _cpUrl) return;
@@ -9972,8 +9989,8 @@ async function bcShareConfirm(k, name) {
         const bx = document.createElement('div');
         bx.style.cssText = 'padding:10px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--border-light);font-size:.84rem;line-height:1.5;white-space:pre-wrap;word-break:break-word;direction:auto;';
         bx.textContent = p.text.length > 600 ? p.text.slice(0, 600) + '…' : p.text; pv.appendChild(bx);
-        const mu = p.text.match(/https?:\/\/[^\s<>"']+/i);
-        if (mu) { const u = trimUrl(mu[0]); if (!VID_URL_RE.test(u) && !IMG_URL_RE.test(u)) linkPreviewData(u).then(d => { const a = d ? lpBuildCard(u, d) : null; if (!a || !o.isConnected) return; a.removeAttribute('href'); a.style.width = '100%'; a.onclick = e => e.preventDefault(); pv.appendChild(a); }); }
+        const mu = p.text.match(URL1_RE);
+        if (mu) { const u = bcNormUrl(trimUrl(mu[0])); if (!VID_URL_RE.test(u) && !IMG_URL_RE.test(u)) linkPreviewData(u).then(d => { const a = d ? lpBuildCard(u, d) : null; if (!a || !o.isConnected) return; a.removeAttribute('href'); a.style.width = '100%'; a.onclick = e => e.preventDefault(); pv.appendChild(a); }); }
     }
     o.onclick = e => { if (e.target === o) o.remove(); };
     $id('bcShN').onclick = () => o.remove();
@@ -10262,7 +10279,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261219-1500';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261219-1600';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -10404,7 +10421,10 @@ function voiceBars(seed) {
     return out;
 }
 // ─── الروابط داخل الرسائل: نص قابل للنقر + (فيديو/صورة مباشرة أو بطاقة معاينة) ───
-const URL_RE = /https?:\/\/[^\s<>"']+/gi;
+const URL_SRC = '(?:https?:\\/\\/|mailto:|tg:\\/\\/|viber:\\/\\/|whatsapp:\\/\\/)[^\\s<>"\']+|[A-Za-z0-9._%+\\-]+@[A-Za-z0-9\\-]+(?:\\.[A-Za-z0-9\\-]+)*\\.[A-Za-z]{2,}';
+const URL_RE = new RegExp(URL_SRC, 'gi');
+const URL1_RE = new RegExp(URL_SRC, 'i');
+function bcNormUrl(u) { return /^[^\s:\/@]+@/.test(u) && !/^[a-z]+:/i.test(u) ? 'mailto:' + u : u; }
 const IMG_URL_RE = /\.(jpe?g|png|gif|webp|bmp|avif|svg)(\?[^#]*)?(#.*)?$/i;
 const VID_URL_RE = /\.(mp4|mov|webm|m4v|3gp|mkv)(\?[^#]*)?(#.*)?$/i;
 function trimUrl(u) { return u.replace(/[).,;!?،؛\]]+$/, ''); }
@@ -10462,14 +10482,115 @@ function linkifyHtml(raw) {
     raw = String(raw == null ? '' : raw);
     let out = '', last = 0, m; URL_RE.lastIndex = 0;
     while ((m = URL_RE.exec(raw))) {
-        const u = trimUrl(m[0]);
+        const rawU = trimUrl(m[0]), u = bcNormUrl(rawU);
         out += hlText(raw.slice(last, m.index));
-        const mp = isMapsUrl(u), hostN = linkHost(u).replace(/^https?:\/\//, '').replace(/^www\./, '');
-        const ico = mp ? '<i class="fas fa-location-dot" style="color:#ea4335;margin-inline-end:5px"></i>' : `<img class="lk-ic" alt="" src="${puEsc(linkHost(u))}/favicon.ico" data-h="${puEsc(linkHost(u).replace(/^https?:\/\//, ''))}" onerror="bcIcErr(this)">`;
-        out += `<a class="msg-link" href="${puEsc(u)}" target="_blank" rel="noopener noreferrer" title="${puEsc(u)}" style="text-decoration:none;word-break:normal;unicode-bidi:plaintext;direction:auto">${ico}${hlText(mp ? (MAPS_L[currentLang] || MAPS_L.ar).app : hostN)}</a>`;
-        last = m.index + u.length; URL_RE.lastIndex = last;
+        const bk = bcBrandKind(u), mp = isMapsUrl(u), hostN = linkHost(u).replace(/^https?:\/\//, '').replace(/^www\./, '');
+        const ico = bk ? `<i class="${BR_ICON[bk]}" style="color:${BR_COLOR[bk][0]};margin-inline-end:5px"></i>` : mp ? '<i class="fas fa-location-dot" style="color:#ea4335;margin-inline-end:5px"></i>' : `<img class="lk-ic" alt="" src="${puEsc(linkHost(u))}/favicon.ico" data-h="${puEsc(linkHost(u).replace(/^https?:\/\//, ''))}" onerror="bcIcErr(this)">`;
+        out += `<a class="msg-link" href="${puEsc(u)}" target="_blank" rel="noopener noreferrer" title="${puEsc(u)}" style="text-decoration:none;word-break:normal;unicode-bidi:plaintext;direction:auto">${ico}${hlText(bk ? brLabel(u, bk) : mp ? (MAPS_L[currentLang] || MAPS_L.ar).app : hostN)}</a>`;
+        last = m.index + rawU.length; URL_RE.lastIndex = last;
     }
     return out + hlText(raw.slice(last));
+}
+const BR_ICON = { wa: 'fab fa-whatsapp', tg: 'fab fa-telegram', vb: 'fab fa-viber', mail: 'fas fa-envelope' };
+const BR_COLOR = { wa: ['#25d366', '#128c7e'], tg: ['#2aabee', '#1d93d2'], vb: ['#7d6cf5', '#5b4bd1'], mail: ['#6366f1', '#4338ca'] };
+const BR_L = {
+    ar: { wa: 'واتساب', tg: 'تلغرام', vb: 'فايبر', mail: 'بريد إلكتروني', chat: 'مراسلة', joinG: 'انضمام للمجموعة', join: 'انضمام', open: 'فتح', channel: 'قناة', group: 'دعوة إلى مجموعة', send: 'إرسال بريد', copy: 'نسخ', copied: 'تم النسخ', msg: 'الرسالة', subj: 'الموضوع', share: 'مشاركة', invite: 'دعوة' },
+    en: { wa: 'WhatsApp', tg: 'Telegram', vb: 'Viber', mail: 'Email', chat: 'Message', joinG: 'Join group', join: 'Join', open: 'Open', channel: 'Channel', group: 'Group invitation', send: 'Send email', copy: 'Copy', copied: 'Copied', msg: 'Message', subj: 'Subject', share: 'Share', invite: 'Invitation' },
+    fr: { wa: 'WhatsApp', tg: 'Telegram', vb: 'Viber', mail: 'E-mail', chat: 'Écrire', joinG: 'Rejoindre le groupe', join: 'Rejoindre', open: 'Ouvrir', channel: 'Chaîne', group: 'Invitation de groupe', send: 'Envoyer un e-mail', copy: 'Copier', copied: 'Copié', msg: 'Message', subj: 'Objet', share: 'Partager', invite: 'Invitation' }
+};
+function bcBrandKind(u) {
+    u = String(u || '');
+    if (/^mailto:/i.test(u)) return 'mail';
+    if (/^(?:https?:\/\/(?:www\.)?(?:wa\.me|api\.whatsapp\.com|web\.whatsapp\.com|chat\.whatsapp\.com|whatsapp\.com)|whatsapp:\/\/)/i.test(u)) return 'wa';
+    if (/^(?:https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)|tg:\/\/)/i.test(u)) return 'tg';
+    if (/^(?:https?:\/\/(?:www\.)?(?:invite\.viber\.com|viber\.com|vb\.me)|viber:\/\/)/i.test(u)) return 'vb';
+    return null;
+}
+function brPhone(n) { n = String(n || '').replace(/[^\d]/g, ''); return n ? '+' + n : ''; }
+function brParse(u, k) {
+    let url = null; try { url = new URL(u); } catch (e) {}
+    const q = (n) => { try { return url ? (url.searchParams.get(n) || '') : ''; } catch (e) { return ''; } };
+    const seg = url ? url.pathname.split('/').filter(Boolean) : [];
+    const o = { title: '', sub: '', text: '', textLabel: '', fetch: false, kind: 'chat' };
+    if (k === 'wa') {
+        const host = url ? url.hostname.replace(/^www\./, '') : '';
+        if (host === 'chat.whatsapp.com') { o.kind = 'group'; o.fetch = true; }
+        else if (host === 'whatsapp.com' && seg[0] === 'channel') { o.kind = 'channel'; o.fetch = true; }
+        else {
+            const ph = host === 'wa.me' ? seg[0] : q('phone');
+            o.sub = brPhone(ph); o.text = q('text'); o.title = o.sub;
+        }
+    } else if (k === 'tg') {
+        if (/^tg:/i.test(u)) {
+            const m = u.match(/domain=([^&]+)/i); const iv = u.match(/invite=([^&]+)/i);
+            if (m) { o.title = '@' + decodeURIComponent(m[1]); o.fetch = true; o.uname = decodeURIComponent(m[1]); }
+            else if (iv) { o.kind = 'group'; }
+        } else if (seg.length) {
+            const f = seg[0];
+            if (f[0] === '+' || f === 'joinchat') { o.kind = 'group'; o.fetch = true; }
+            else if (/^(share|addstickers|addemoji|proxy|socks|setlanguage|addtheme|bg|login|confirmphone|invoice|boost)$/i.test(f)) { o.kind = 'share'; o.sub = q('url'); o.text = q('text'); }
+            else if (f === 's' || f === 'c' || f === 'iv') { o.kind = 'channel'; }
+            else { o.title = '@' + f; o.uname = f; o.fetch = true; o.sub = seg[1] ? '#' + seg[1] : ''; }
+        }
+    } else if (k === 'vb') {
+        const host = url ? url.hostname.replace(/^www\./, '') : '';
+        const nm = (u.match(/number=([^&]+)/i) || [])[1];
+        if (nm) { o.sub = brPhone(decodeURIComponent(nm)); o.title = o.sub; }
+        else if (host === 'invite.viber.com' || /g2=|chatURI|invite/i.test(u)) { o.kind = 'group'; o.fetch = true; }
+    } else if (k === 'mail') {
+        const body = u.replace(/^mailto:/i, ''), qi = body.indexOf('?');
+        let addr = qi >= 0 ? body.slice(0, qi) : body; try { addr = decodeURIComponent(addr); } catch (e) {}
+        let qs = qi >= 0 ? body.slice(qi + 1) : '';
+        const get = n => { const m = qs.match(new RegExp('(?:^|&)' + n + '=([^&]*)', 'i')); if (!m) return ''; try { return decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { return m[1]; } };
+        o.title = addr; o.sub = get('subject'); o.text = get('body'); o.addr = addr; o.cc = get('cc');
+    }
+    return o;
+}
+function brLabel(u, k) {
+    const L = BR_L[currentLang] || BR_L.ar, p = brParse(u, k);
+    if (k === 'mail') return p.addr || L.mail;
+    if (p.title && !p.fetch) return p.title;
+    if (p.fetch && p.title) return p.title;
+    return L[k];
+}
+function brBuildCard(u, d) {
+    d = d || {};
+    const k = bcBrandKind(u), L = BR_L[currentLang] || BR_L.ar, p = brParse(u, k), col = BR_COLOR[k];
+    const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.className = 'lpv br'; a.style.setProperty('--bc', col[1]);
+    let title = p.title, sub = p.sub, img = '';
+    if (d.kind !== 'brand') {
+        const dt = String(d.title || '').replace(/^(?:WhatsApp|Telegram|Viber)\s*[:\-–]?\s*/i, '').replace(/^(?:Contact|Launch|View|Join|Preview)\s*(?:@\S+)?\s*/i, '').trim();
+        if (dt && !/^(?:WhatsApp|Telegram|Viber)(?: Messenger)?$/i.test(dt) && !/^(?:Join group chat|Join Group)$/i.test(dt)) title = dt;
+        if (d.image && !/^data:/i.test(d.image)) img = d.image;
+        if (d.desc && !sub && k !== 'mail') sub = String(d.desc).replace(/^If you have Telegram, you can (?:view|contact|join).*$/i, '').slice(0, 90);
+    }
+    if (!title) title = p.kind === 'group' ? L.group : p.kind === 'channel' ? L.channel + ' ' + L[k] : p.kind === 'share' ? L.share : L[k];
+    let btn = L.chat;
+    if (p.kind === 'group') btn = L.joinG; else if (p.kind === 'channel') btn = L.join; else if (p.kind === 'share') btn = L.open; else if (k === 'mail') btn = L.send;
+    if (k === 'tg' && p.kind === 'chat' && p.uname) btn = L.chat;
+    a.innerHTML = `<div class="bph" style="background:linear-gradient(135deg,${col[0]},${col[1]})"><div class="bpa0"><i class="${BR_ICON[k]}"></i></div><div class="bpn"><small></small><b></b><span></span></div></div><div class="bpb"></div>`;
+    a.querySelector('small').textContent = L[k] + (k !== 'mail' && p.kind === 'group' ? ' · ' + L.invite : '');
+    a.querySelector('b').textContent = title;
+    const sp = a.querySelector('.bpn span'); if (sub && k !== 'mail' && sub !== title) sp.textContent = sub; else sp.remove();
+    if (img) { const av = a.querySelector('.bpa0'), im = document.createElement('img'); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.onload = () => { av.innerHTML = ''; av.appendChild(im); }; im.src = img; }
+    const bd = a.querySelector('.bpb');
+    const qtxt = k === 'mail' ? [p.sub ? L.subj + ': ' + p.sub : '', p.text].filter(Boolean).join('\n') : p.text;
+    if (qtxt || (k === 'wa' && p.text)) { const q = document.createElement('div'); q.className = 'bpq'; if (k !== 'mail') { const em = document.createElement('em'); em.textContent = L.msg; q.appendChild(em); } q.appendChild(document.createTextNode(qtxt.length > 400 ? qtxt.slice(0, 400) + '…' : qtxt)); bd.appendChild(q); }
+    const bx = document.createElement('div'); bx.className = 'bpx';
+    const pr = document.createElement('span'); pr.innerHTML = `<i class="${BR_ICON[k]}"></i><b></b>`; pr.querySelector('b').textContent = btn;
+    pr.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); window.open(u, '_blank', 'noopener'); };
+    bx.appendChild(pr);
+    if (k === 'mail' && p.addr) {
+        const cp = document.createElement('span'); cp.className = 'sec'; cp.innerHTML = `<i class="far fa-copy"></i><b></b>`; cp.querySelector('b').textContent = L.copy;
+        cp.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); try { navigator.clipboard.writeText(p.addr).then(() => showToast(L.copied, 'success')); } catch (e) {} };
+        bx.appendChild(cp);
+    }
+    bd.appendChild(bx);
+    a._title = brLabel(u, k); if (title && p.fetch && title !== L[k]) a._title = title;
+    a._iconHtml = `<i class="${BR_ICON[k]}" style="color:${col[0]};margin-inline-end:5px"></i>`;
+    a._ready = Promise.resolve(a._title);
+    return a;
 }
 const MAPS_RE = /^https?:\/\/(?:www\.)?(?:google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs)/i;
 function isMapsUrl(u) { return MAPS_RE.test(u || ''); }
@@ -10513,6 +10634,7 @@ function mapsBuildCard(u, d) {
     d = d || {};
     const L = MAPS_L[currentLang] || MAPS_L.ar, info = mapsParse(u);
     let lat = info.lat, lng = info.lng;
+    if (lat == null && d.lat != null && d.lng != null) { lat = +d.lat; lng = +d.lng; }
     if ((lat == null) && d.url) { const i2 = mapsParse(d.url); lat = i2.lat; lng = i2.lng; if (!info.name) info.name = i2.name; }
     const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer';
     const has = lat != null && lng != null;
@@ -10554,6 +10676,7 @@ function mapsBuildCard(u, d) {
 const _lpCache = new Map();
 async function linkPreviewData(u) {
     if (isMapsUrl(u) && mapsParse(u).lat != null) return { kind: 'map' };
+    { const bk = bcBrandKind(u); if (bk && !brParse(u, bk).fetch) return { kind: 'brand' }; }
     const c = _lpCache.get(u); if (c && (c.d || Date.now() - c.t < 60000)) return c.d;
     let d = null;
     const bases = [...new Set([_workerUrl, 'https://bc-electric-push.jawrab.workers.dev'].filter(Boolean))];
@@ -10562,14 +10685,16 @@ async function linkPreviewData(u) {
             const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 10000);
             const r = await fetch(base + '/link-preview?url=' + encodeURIComponent(u), { signal: ctl.signal }); clearTimeout(tm);
             if (!r.ok) throw new Error('HTTP ' + r.status);
-            const j = await r.json(); if (j && (j.title || j.image || (j.kind === 'map' && j.url))) { d = j; break; } else console.error('link-preview: empty result');
+            const j = await r.json(); if (j && (j.title || j.image || (j.kind === 'map' && (j.url || j.lat != null)))) { d = j; break; } else console.error('link-preview: empty result');
         } catch (e) { console.error('link-preview ' + (e && (e.name + ': ' + e.message))); }
     }
     if (!d && isMapsUrl(u)) d = { kind: 'map' };
+    if (!d && bcBrandKind(u)) d = { kind: 'brand' };
     _lpCache.set(u, { d, t: Date.now() }); return d;
 }
 function lpBuildCard(u, d) {
     if (isMapsUrl(u)) return mapsBuildCard(u, d);
+    if (bcBrandKind(u)) return brBuildCard(u, d);
     const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer';
     const L = APPTX[currentLang] || APPTX.ar; const host = linkHost(u).replace(/^https?:\/\//, '');
     if (d.kind === 'app') {
@@ -10597,8 +10722,8 @@ function lpBuildCard(u, d) {
     return a;
 }
 function chatLinkExtras(div, m) {
-    const u0 = (String(m.text || '').match(/https?:\/\/[^\s<>"']+/i) || [])[0]; if (!u0) return;
-    const u = trimUrl(u0), slot = document.createElement('div');
+    const u0r = (String(m.text || '').match(URL1_RE) || [])[0]; if (!u0r) return;
+    const u = bcNormUrl(trimUrl(u0r)), u0 = u, slot = document.createElement('div');
     const sm = div.querySelector('small'); const bub = { appendChild: x => { sm ? div.insertBefore(x, sm) : div.appendChild(x); return x; } };
     if (VID_URL_RE.test(u)) {
         const nm = decodeURIComponent((u.split('?')[0].split('/').pop()) || 'video.mp4');
@@ -10618,7 +10743,7 @@ function chatLinkExtras(div, m) {
             bub.appendChild(a);
             if (!a._ready && d.site) div.querySelectorAll('a.msg-link').forEach(l => { if (l.getAttribute('href') === u0 || l.getAttribute('href') === u) { const tn = l.lastChild; if (tn && tn.nodeType === 3) tn.nodeValue = d.site; } });
             if (a._ready) {
-                const setLk = tx => div.querySelectorAll('a.msg-link').forEach(l => { if (l.getAttribute('href') === u0 || l.getAttribute('href') === u) { l.innerHTML = '<i class="fas fa-location-dot" style="margin-inline-end:5px"></i>'; l.appendChild(document.createTextNode(tx)); l.removeAttribute('title'); l.style.direction = 'auto'; l.style.unicodeBidi = 'plaintext'; l.style.wordBreak = 'normal'; l.style.textDecoration = 'none'; } });
+                const setLk = tx => div.querySelectorAll('a.msg-link').forEach(l => { if (l.getAttribute('href') === u0 || l.getAttribute('href') === u) { l.innerHTML = a._iconHtml || '<i class="fas fa-location-dot" style="color:#ea4335;margin-inline-end:5px"></i>'; l.appendChild(document.createTextNode(tx)); l.removeAttribute('title'); l.style.direction = 'auto'; l.style.unicodeBidi = 'plaintext'; l.style.wordBreak = 'normal'; l.style.textDecoration = 'none'; } });
                 const gen = (MAPS_L[currentLang] || MAPS_L.ar).loc;
                 const setK = tx => { if (tx && tx !== gen) setLk(tx); };
                 setK(a._title);
