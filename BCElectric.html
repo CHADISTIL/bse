@@ -10262,7 +10262,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261219-0900';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261219-1400';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -10487,6 +10487,26 @@ const MAPS_L = {
     en: { app: 'Google Maps', loc: 'Location on map', open: 'Open map', dir: 'Directions' },
     fr: { app: 'Google Maps', loc: 'Position sur la carte', open: 'Ouvrir la carte', dir: 'Itinéraire' }
 };
+const _geoCache = new Map();
+function mapsAddress(lat, lng) {
+    const k = lat.toFixed(5) + ',' + lng.toFixed(5), c = _geoCache.get(k); if (c) return c;
+    const p = (async () => {
+        try {
+            const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
+            const r = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=' + (currentLang || 'ar') + '&lat=' + lat + '&lon=' + lng, { signal: ctl.signal }); clearTimeout(tm);
+            if (!r.ok) return '';
+            const j = await r.json(), a = j.address || {};
+            const road = a.road || a.pedestrian || a.footway || a.path || '';
+            const area = a.neighbourhood || a.suburb || a.quarter || a.hamlet || '';
+            const city = a.city || a.town || a.village || a.municipality || a.county || '';
+            const parts = [j.name && j.name !== road && j.name !== city ? j.name : '', road, area, city, a.state].filter(Boolean);
+            const out = [...new Set(parts)].slice(0, 3).join('، ');
+            return out || String(j.display_name || '').split(',').slice(0, 3).join('،').trim();
+        } catch (e) { return ''; }
+    })();
+    _geoCache.set(k, p); p.then(v => { if (!v) _geoCache.delete(k); });
+    return p;
+}
 function mapsBuildCard(u, d) {
     d = d || {};
     const L = MAPS_L[currentLang] || MAPS_L.ar, info = mapsParse(u);
@@ -10500,6 +10520,11 @@ function mapsBuildCard(u, d) {
         <div class="mpt"><div class="mph"></div><div class="mps"></div><div class="mpa"><span class="pri"><i class="fas fa-map"></i><b></b></span><span class="dr"><i class="fas fa-diamond-turn-right"></i><b></b></span></div></div>`;
     a.querySelector('.mpb span').textContent = L.app;
     a.querySelector('.mph').textContent = title;
+    a._title = title;
+    a._ready = Promise.resolve(title);
+    if (has && !info.name && !(d.title && !/^google maps$/i.test(d.title))) {
+        a._ready = mapsAddress(lat, lng).then(ad => { if (ad) { a._title = ad; const h = a.querySelector('.mph'); if (h) h.textContent = ad; } return a._title; });
+    }
     const ps = a.querySelector('.mps');
     if (has) ps.textContent = lat.toFixed(5) + ', ' + lng.toFixed(5); else ps.remove();
     a.querySelector('.pri b').textContent = L.open; a.querySelector('.dr b').textContent = L.dir;
@@ -10589,6 +10614,11 @@ function chatLinkExtras(div, m) {
             if (!d || !div.isConnected) return;
             const a = lpBuildCard(u, d); if (!a) return;
             bub.appendChild(a);
+            if (a._ready) {
+                const setLk = tx => div.querySelectorAll('a.msg-link').forEach(l => { if (l.getAttribute('href') === u0 || l.getAttribute('href') === u) { l.innerHTML = '<i class="fas fa-location-dot" style="margin-inline-end:5px"></i>'; l.appendChild(document.createTextNode(tx)); l.removeAttribute('title'); l.style.direction = 'auto'; l.style.unicodeBidi = 'plaintext'; l.style.wordBreak = 'normal'; l.style.textDecoration = 'none'; } });
+                setLk(a._title);
+                a._ready.then(setLk);
+            }
         });
     }
 }
