@@ -30,7 +30,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
     <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
@@ -101,6 +101,8 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         .lpv.br .bpb{padding:10px 12px 11px}
         .lpv.br .bpq{font-size:.76rem;line-height:1.45;padding:7px 10px;border-radius:10px;background:rgba(100,116,139,.12);border-inline-start:3px solid var(--bc,#4f46e5);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;word-break:break-word;unicode-bidi:plaintext;text-align:start;margin-bottom:9px}
         .lpv.br .bpq em{display:block;font-style:normal;font-weight:800;margin-bottom:2px;opacity:.85}
+        .lpv.br .bpi{height:150px;background:rgba(100,116,139,.2);overflow:hidden}
+        .lpv.br .bpi img{width:100%;height:100%;object-fit:cover;display:block}
         .lpv.br .bpx{display:flex;gap:7px}
         .lpv.br .bpx span{flex:1;text-align:center;border-radius:18px;padding:7px 8px;font-size:.74rem;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;color:#fff;background:var(--bc,#4f46e5);cursor:pointer}
         .lpv.br .bpx span.wa{background:#25d366}
@@ -10279,7 +10281,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261219-1730';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261219-1830';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -10516,23 +10518,30 @@ function linkifyHtml(raw) {
         if (bcIsPhoneTok(rawU) && (!/^tel:/.test(u) || (m.index > 0 && /\w/.test(raw[m.index - 1])))) { URL_RE.lastIndex = m.index + 1; continue; }
         out += hlText(raw.slice(last, m.index));
         const bk = bcBrandKind(u), mp = isMapsUrl(u), hostN = linkHost(u).replace(/^https?:\/\//, '').replace(/^www\./, '');
-        const ico = bk ? `<i class="${BR_ICON[bk]}" style="color:${BR_COLOR[bk][0]};margin-inline-end:5px"></i>` : mp ? '<i class="fas fa-location-dot" style="color:#ea4335;margin-inline-end:5px"></i>' : `<img class="lk-ic" alt="" src="${puEsc(linkHost(u))}/favicon.ico" data-h="${puEsc(linkHost(u).replace(/^https?:\/\//, ''))}" onerror="bcIcErr(this)">`;
+        const ico = bk ? `<i class="${BR_ICON[bk]}" style="color:${BR_ICOC[bk] || BR_COLOR[bk][0]};margin-inline-end:5px"></i>` : mp ? '<i class="fas fa-location-dot" style="color:#ea4335;margin-inline-end:5px"></i>' : `<img class="lk-ic" alt="" src="${puEsc(linkHost(u))}/favicon.ico" data-h="${puEsc(linkHost(u).replace(/^https?:\/\//, ''))}" onerror="bcIcErr(this)">`;
         out += `<a class="msg-link" href="${puEsc(u)}" target="_blank" rel="noopener noreferrer" title="${puEsc(u)}" style="text-decoration:none;word-break:normal;unicode-bidi:plaintext;direction:auto">${ico}${hlText(bk ? brLabel(u, bk) : mp ? (MAPS_L[currentLang] || MAPS_L.ar).app : hostN)}</a>`;
         last = m.index + rawU.length; URL_RE.lastIndex = last;
     }
     return out + hlText(raw.slice(last));
 }
-const BR_ICON = { wa: 'fab fa-whatsapp', tg: 'fab fa-telegram', vb: 'fab fa-viber', mail: 'fas fa-envelope', tel: 'fas fa-phone' };
-const BR_COLOR = { wa: ['#25d366', '#128c7e'], tg: ['#2aabee', '#1d93d2'], vb: ['#7d6cf5', '#5b4bd1'], mail: ['#6366f1', '#4338ca'], tel: ['#14b8a6', '#0f766e'] };
+const BR_ICON = { wa: 'fab fa-whatsapp', tg: 'fab fa-telegram', vb: 'fab fa-viber', mail: 'fas fa-envelope', tel: 'fas fa-phone', fb: 'fab fa-facebook', yt: 'fab fa-youtube', ig: 'fab fa-instagram', x: 'fab fa-x-twitter', tt: 'fab fa-tiktok' };
+const BR_SOCIAL = { fb: 1, yt: 1, ig: 1, x: 1, tt: 1 };
+const BR_ICOC = { x: '#9aa7b4', tt: '#fe2c55', fb: '#1877f2', yt: '#ff2d2d', ig: '#e1306c' };
+const BR_COLOR = { wa: ['#25d366', '#128c7e'], tg: ['#2aabee', '#1d93d2'], vb: ['#7d6cf5', '#5b4bd1'], mail: ['#6366f1', '#4338ca'], tel: ['#14b8a6', '#0f766e'], fb: ['#1877f2', '#0a52c9'], yt: ['#ff3d3d', '#c4001d'], ig: ['#f58529', '#dd2a7b', '#8134af'], x: ['#3a4048', '#0b0d10'], tt: ['#2b2b3a', '#0a0a10'] };
 const BR_L = {
-    ar: { tel: 'رقم هاتف', call: 'اتصال', wa: 'واتساب', tg: 'تلغرام', vb: 'فايبر', mail: 'بريد إلكتروني', chat: 'مراسلة', joinG: 'انضمام للمجموعة', join: 'انضمام', open: 'فتح', channel: 'قناة', group: 'دعوة إلى مجموعة', send: 'إرسال بريد', copy: 'نسخ', copied: 'تم النسخ', msg: 'الرسالة', subj: 'الموضوع', share: 'مشاركة', invite: 'دعوة' },
-    en: { tel: 'Phone number', call: 'Call', wa: 'WhatsApp', tg: 'Telegram', vb: 'Viber', mail: 'Email', chat: 'Message', joinG: 'Join group', join: 'Join', open: 'Open', channel: 'Channel', group: 'Group invitation', send: 'Send email', copy: 'Copy', copied: 'Copied', msg: 'Message', subj: 'Subject', share: 'Share', invite: 'Invitation' },
-    fr: { tel: 'Numéro de téléphone', call: 'Appeler', wa: 'WhatsApp', tg: 'Telegram', vb: 'Viber', mail: 'E-mail', chat: 'Écrire', joinG: 'Rejoindre le groupe', join: 'Rejoindre', open: 'Ouvrir', channel: 'Chaîne', group: 'Invitation de groupe', send: 'Envoyer un e-mail', copy: 'Copier', copied: 'Copié', msg: 'Message', subj: 'Objet', share: 'Partager', invite: 'Invitation' }
+    ar: { fb: 'فيسبوك', yt: 'يوتيوب', ig: 'إنستغرام', x: 'إكس', tt: 'تيك توك', kpro: 'ملف شخصي', kpage: 'صفحة', kgrp: 'مجموعة', kpost: 'منشور', kvid: 'فيديو', kreel: 'ريل', kchan: 'قناة', kstory: 'قصة', kev: 'فعالية', view: 'عرض', tel: 'رقم هاتف', call: 'اتصال', wa: 'واتساب', tg: 'تلغرام', vb: 'فايبر', mail: 'بريد إلكتروني', chat: 'مراسلة', joinG: 'انضمام للمجموعة', join: 'انضمام', open: 'فتح', channel: 'قناة', group: 'دعوة إلى مجموعة', send: 'إرسال بريد', copy: 'نسخ', copied: 'تم النسخ', msg: 'الرسالة', subj: 'الموضوع', share: 'مشاركة', invite: 'دعوة' },
+    en: { fb: 'Facebook', yt: 'YouTube', ig: 'Instagram', x: 'X', tt: 'TikTok', kpro: 'Profile', kpage: 'Page', kgrp: 'Group', kpost: 'Post', kvid: 'Video', kreel: 'Reel', kchan: 'Channel', kstory: 'Story', kev: 'Event', view: 'View', tel: 'Phone number', call: 'Call', wa: 'WhatsApp', tg: 'Telegram', vb: 'Viber', mail: 'Email', chat: 'Message', joinG: 'Join group', join: 'Join', open: 'Open', channel: 'Channel', group: 'Group invitation', send: 'Send email', copy: 'Copy', copied: 'Copied', msg: 'Message', subj: 'Subject', share: 'Share', invite: 'Invitation' },
+    fr: { fb: 'Facebook', yt: 'YouTube', ig: 'Instagram', x: 'X', tt: 'TikTok', kpro: 'Profil', kpage: 'Page', kgrp: 'Groupe', kpost: 'Publication', kvid: 'Vidéo', kreel: 'Reel', kchan: 'Chaîne', kstory: 'Story', kev: 'Événement', view: 'Voir', tel: 'Numéro de téléphone', call: 'Appeler', wa: 'WhatsApp', tg: 'Telegram', vb: 'Viber', mail: 'E-mail', chat: 'Écrire', joinG: 'Rejoindre le groupe', join: 'Rejoindre', open: 'Ouvrir', channel: 'Chaîne', group: 'Invitation de groupe', send: 'Envoyer un e-mail', copy: 'Copier', copied: 'Copié', msg: 'Message', subj: 'Objet', share: 'Partager', invite: 'Invitation' }
 };
 function bcBrandKind(u) {
     u = String(u || '');
     if (/^mailto:/i.test(u)) return 'mail';
     if (/^tel:/i.test(u)) return 'tel';
+    if (/^https?:\/\/(?:[a-z0-9-]+\.)?(?:facebook\.com|fb\.com|fb\.me|fb\.watch)(?:[\/?#]|$)/i.test(u)) return 'fb';
+    if (/^https?:\/\/(?:www\.|m\.)?youtube\.com\/(?:@|channel\/|c\/|user\/)/i.test(u)) return 'yt';
+    if (/^https?:\/\/(?:www\.)?(?:instagram\.com|instagr\.am)\/[^\/?#]/i.test(u)) return 'ig';
+    if (/^https?:\/\/(?:www\.|mobile\.)?(?:x\.com|twitter\.com)\/[^\/?#]/i.test(u)) return 'x';
+    if (/^https?:\/\/(?:www\.|vm\.|vt\.|m\.)?tiktok\.com(?:[\/?#]|$)/i.test(u)) return 'tt';
     if (/^(?:https?:\/\/(?:www\.)?(?:wa\.me|api\.whatsapp\.com|web\.whatsapp\.com|chat\.whatsapp\.com|whatsapp\.com)|whatsapp:\/\/)/i.test(u)) return 'wa';
     if (/^(?:https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)|tg:\/\/)/i.test(u)) return 'tg';
     if (/^(?:https?:\/\/(?:www\.)?(?:invite\.viber\.com|viber\.com|vb\.me)|viber:\/\/)/i.test(u)) return 'vb';
@@ -10569,6 +10578,37 @@ function brParse(u, k) {
         const nm = (u.match(/number=([^&]+)/i) || [])[1];
         if (nm) { o.sub = brPhone(decodeURIComponent(nm)); o.title = o.sub; }
         else if (host === 'invite.viber.com' || /g2=|chatURI|invite/i.test(u)) { o.kind = 'group'; o.fetch = true; }
+    } else if (BR_SOCIAL[k]) {
+        o.fetch = true; o.kind = 'page';
+        const host = url ? url.hostname.replace(/^www\./, '') : '';
+        const dec = x => { try { return decodeURIComponent(x); } catch (e) { return x; } };
+        const f = seg[0] ? dec(seg[0]) : '';
+        if (k === 'fb') {
+            if (host === 'fb.watch') o.kind = 'vid';
+            else if (f === 'groups') { o.kind = 'grp'; o.title = seg[1] && !/^\d+$/.test(seg[1]) ? dec(seg[1]).replace(/[.\-_]+/g, ' ') : ''; }
+            else if (f === 'profile.php') o.kind = 'pro';
+            else if (/^(?:watch|reel|reels|videos|video\.php)$/i.test(f)) o.kind = /^reel/i.test(f) ? 'reel' : 'vid';
+            else if (/^(?:share|sharer|sharer\.php|permalink\.php|story\.php|photo|photo\.php|photos|posts)$/i.test(f)) o.kind = 'post';
+            else if (/^events$/i.test(f)) o.kind = 'ev';
+            else if (f) {
+                o.title = f.replace(/[.\-_]+/g, ' '); o.uname = f; o.kind = 'page';
+                if (seg[1] === 'posts') o.kind = 'post'; else if (seg[1] === 'videos') o.kind = 'vid'; else if (seg[1] === 'reel') o.kind = 'reel';
+            }
+        } else if (k === 'yt') {
+            o.kind = 'chan';
+            if (f[0] === '@') { o.title = f; o.uname = f.slice(1); } else if (/^(?:c|user)$/.test(f) && seg[1]) { o.title = dec(seg[1]); }
+        } else if (k === 'ig') {
+            if (/^(?:p|reel|reels|tv)$/i.test(f)) o.kind = /^reel/i.test(f) ? 'reel' : 'post';
+            else if (f === 'stories') { o.kind = 'story'; o.title = seg[1] ? '@' + dec(seg[1]) : ''; o.uname = seg[1] || ''; }
+            else if (/^(?:explore|accounts|direct)$/i.test(f)) o.kind = 'page';
+            else { o.kind = 'pro'; o.title = '@' + f; o.uname = f; }
+        } else if (k === 'x') {
+            if (/^(?:i|home|search|hashtag|intent|share|explore|messages|settings)$/i.test(f)) o.kind = 'page';
+            else { o.title = '@' + f; o.uname = f; o.kind = seg[1] === 'status' ? 'post' : 'pro'; }
+        } else if (k === 'tt') {
+            if (f[0] === '@') { o.title = f; o.uname = f.slice(1); o.kind = seg[1] === 'video' ? 'vid' : 'pro'; }
+            else o.kind = 'vid';
+        }
     } else if (k === 'tel') {
         o.addr = u.replace(/^tel:/i, ''); o.title = fmtPhone(o.addr);
     } else if (k === 'mail') {
@@ -10584,34 +10624,47 @@ function brLabel(u, k) {
     const L = BR_L[currentLang] || BR_L.ar, p = brParse(u, k);
     if (k === 'mail') return p.addr || L.mail;
     if (k === 'tel') return p.title;
+    if (BR_SOCIAL[k]) return p.title || L[k];
     if (p.title && !p.fetch) return p.title;
     if (p.fetch && p.title) return p.title;
     return L[k];
 }
+function brCleanTitle(t) {
+    return String(t || '').replace(/\s*[|•\-–\/·]\s*(?:Facebook|YouTube|Instagram[^|]*|X|Twitter|TikTok)(?:\s.*)?$/i, '').replace(/\s*\(@[^)]+\)\s*$/, '').replace(/^(?:Facebook|Instagram|TikTok)\s*[:\-–]\s*/i, '').replace(/\s+on (?:Instagram|X|Twitter|TikTok|Facebook)\s*:.*$/i, '').trim();
+}
 function brBuildCard(u, d) {
     d = d || {};
-    const k = bcBrandKind(u), L = BR_L[currentLang] || BR_L.ar, p = brParse(u, k), col = BR_COLOR[k];
+    const k = bcBrandKind(u), L = BR_L[currentLang] || BR_L.ar, p = brParse(u, k), col = BR_COLOR[k], soc = !!BR_SOCIAL[k];
     const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer';
     a.className = 'lpv br'; a.style.setProperty('--bc', col[1]);
-    let title = p.title, sub = p.sub, img = '';
+    let title = p.title, sub = p.sub, img = '', socQ = '';
     if (d.kind !== 'brand') {
-        const dt = String(d.title || '').replace(/^(?:WhatsApp|Telegram|Viber)\s*[:\-–]?\s*/i, '').replace(/^(?:Contact|Launch|View|Join|Preview)\s*(?:@\S+)?\s*/i, '').trim();
+        const dt = (soc ? brCleanTitle(d.title) : String(d.title || '')).replace(/^(?:WhatsApp|Telegram|Viber)\s*[:\-–]?\s*/i, '').replace(/^(?:Contact|Launch|View|Join|Preview)\s*(?:@\S+)?\s*/i, '').trim();
         if (dt && !/^(?:WhatsApp|Telegram|Viber)(?: Messenger)?$/i.test(dt) && !/^(?:Join group chat|Join Group)$/i.test(dt)) title = dt;
         if (d.image && !/^data:/i.test(d.image)) img = d.image;
-        if (d.desc && !sub && k !== 'mail') sub = String(d.desc).replace(/^If you have Telegram, you can (?:view|contact|join).*$/i, '').slice(0, 90);
+        if (soc && d.desc) socQ = String(d.desc).replace(/\s*[-–]\s*See (?:Instagram|photos).*$/i, '').replace(/^\s*["“]|["”]\s*$/g, '').slice(0, 170);
+        else if (d.desc && !sub && k !== 'mail') sub = String(d.desc).replace(/^If you have Telegram, you can (?:view|contact|join).*$/i, '').slice(0, 90);
     }
-    if (!title) title = p.kind === 'group' ? L.group : p.kind === 'channel' ? L.channel + ' ' + L[k] : p.kind === 'share' ? L.share : L[k];
+    if (soc) { if (p.uname && title !== '@' + p.uname && title !== p.uname) sub = (k === 'yt' || k === 'fb' ? '' : '@') + p.uname; else sub = ''; }
+    if (!title) title = soc ? L[k] : p.kind === 'group' ? L.group : p.kind === 'channel' ? L.channel + ' ' + L[k] : p.kind === 'share' ? L.share : L[k];
     let btn = L.chat;
     if (p.kind === 'group') btn = L.joinG; else if (p.kind === 'channel') btn = L.join; else if (p.kind === 'share') btn = L.open; else if (k === 'mail') btn = L.send; else if (k === 'tel') btn = L.call;
     if (k === 'tg' && p.kind === 'chat' && p.uname) btn = L.chat;
-    a.innerHTML = `<div class="bph" style="background:linear-gradient(135deg,${col[0]},${col[1]})"><div class="bpa0"><i class="${BR_ICON[k]}"></i></div><div class="bpn"><small></small><b></b><span></span></div></div><div class="bpb"></div>`;
-    a.querySelector('small').textContent = L[k] + (k !== 'mail' && p.kind === 'group' ? ' · ' + L.invite : '');
+    if (soc) btn = L.open;
+    a.innerHTML = `<div class="bph" style="background:linear-gradient(135deg,${col[0]},${col[1]}${col[2] ? ',' + col[2] : ''})"><div class="bpa0"><i class="${BR_ICON[k]}"></i></div><div class="bpn"><small></small><b></b><span></span></div></div><div class="bpb"></div>`;
+    a.querySelector('small').textContent = L[k] + (soc && L['k' + p.kind] ? ' · ' + L['k' + p.kind] : '') + (k !== 'mail' && p.kind === 'group' ? ' · ' + L.invite : '');
     a.querySelector('b').textContent = title;
     const sp = a.querySelector('.bpn span'); if (sub && k !== 'mail' && sub !== title) sp.textContent = sub; else sp.remove();
-    if (img) { const av = a.querySelector('.bpa0'), im = document.createElement('img'); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.onload = () => { av.innerHTML = ''; av.appendChild(im); }; im.src = img; }
+    if (img) {
+        const banner = soc && /^(?:post|vid|reel|story)$/.test(p.kind);
+        const im = document.createElement('img'); im.alt = ''; im.referrerPolicy = 'no-referrer';
+        if (banner) { const bi = document.createElement('div'); bi.className = 'bpi'; im.onload = () => { bi.appendChild(im); a.insertBefore(bi, a.querySelector('.bpb')); }; }
+        else { const av = a.querySelector('.bpa0'); im.onload = () => { av.innerHTML = ''; av.appendChild(im); }; }
+        im.src = img;
+    }
     const bd = a.querySelector('.bpb');
-    const qtxt = k === 'mail' ? [p.sub ? L.subj + ': ' + p.sub : '', p.text].filter(Boolean).join('\n') : p.text;
-    if (qtxt || (k === 'wa' && p.text)) { const q = document.createElement('div'); q.className = 'bpq'; if (k !== 'mail') { const em = document.createElement('em'); em.textContent = L.msg; q.appendChild(em); } q.appendChild(document.createTextNode(qtxt.length > 400 ? qtxt.slice(0, 400) + '…' : qtxt)); bd.appendChild(q); }
+    const qtxt = socQ ? socQ : k === 'mail' ? [p.sub ? L.subj + ': ' + p.sub : '', p.text].filter(Boolean).join('\n') : p.text;
+    if (qtxt || (k === 'wa' && p.text)) { const q = document.createElement('div'); q.className = 'bpq'; if (k !== 'mail' && !socQ) { const em = document.createElement('em'); em.textContent = L.msg; q.appendChild(em); } q.appendChild(document.createTextNode(qtxt.length > 400 ? qtxt.slice(0, 400) + '…' : qtxt)); bd.appendChild(q); }
     const bx = document.createElement('div'); bx.className = 'bpx';
     const pr = document.createElement('span'); pr.innerHTML = `<i class="${BR_ICON[k]}"></i><b></b>`; pr.querySelector('b').textContent = btn;
     pr.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); window.open(u, '_blank', 'noopener'); };
@@ -10628,14 +10681,14 @@ function brBuildCard(u, d) {
     }
     bd.appendChild(bx);
     a._title = brLabel(u, k); if (title && p.fetch && title !== L[k]) a._title = title;
-    a._iconHtml = `<i class="${BR_ICON[k]}" style="color:${col[0]};margin-inline-end:5px"></i>`;
+    a._iconHtml = `<i class="${BR_ICON[k]}" style="color:${BR_ICOC[k] || col[0]};margin-inline-end:5px"></i>`;
     a._ready = Promise.resolve(a._title);
     return a;
 }
 const MAPS_RE = /^https?:\/\/(?:www\.)?(?:google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs)/i;
 function isMapsUrl(u) { return MAPS_RE.test(u || ''); }
 function mapsParse(u) {
-    let d = u; try { d = decodeURIComponent(u); } catch (e) {}
+    let d = String(u).replace(/(?:%[0-9a-f]{2})+/gi, x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
     const N = '(-?\\d{1,3}(?:\\.\\d+)?)', out = { lat: null, lng: null, name: '' };
     { const dm = d.match(new RegExp('/maps/dir/[^/]*/' + N + ',\\s*' + N + '(?:/|$|\\?)')); if (dm) { const a = parseFloat(dm[1]), b = parseFloat(dm[2]); if (Math.abs(a) <= 90 && Math.abs(b) <= 180) { out.lat = a; out.lng = b; } } }
     let m = out.lat != null ? null : d.match(new RegExp('!3d' + N + '!4d' + N)) || d.match(new RegExp('@' + N + ',' + N)) || d.match(new RegExp('[?&](?:q|ll|query|destination|center|daddr)=\\+?' + N + ',\\s*' + N));
