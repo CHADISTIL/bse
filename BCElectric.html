@@ -10281,7 +10281,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261219-1830';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261219-1850';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -10687,8 +10687,16 @@ function brBuildCard(u, d) {
 }
 const MAPS_RE = /^https?:\/\/(?:www\.)?(?:google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs)/i;
 function isMapsUrl(u) { return MAPS_RE.test(u || ''); }
+function bcDec(x) {
+    x = String(x || '');
+    for (let i = 0; i < 3 && /%[0-9a-f]{2}/i.test(x); i++) {
+        const y = x.replace(/(?:%[0-9a-f]{2})+/gi, m => { try { return decodeURIComponent(m); } catch (e) { return m; } });
+        if (y === x) break; x = y;
+    }
+    return x;
+}
 function mapsParse(u) {
-    let d = String(u).replace(/(?:%[0-9a-f]{2})+/gi, x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
+    let d = bcDec(u);
     const N = '(-?\\d{1,3}(?:\\.\\d+)?)', out = { lat: null, lng: null, name: '' };
     { const dm = d.match(new RegExp('/maps/dir/[^/]*/' + N + ',\\s*' + N + '(?:/|$|\\?)')); if (dm) { const a = parseFloat(dm[1]), b = parseFloat(dm[2]); if (Math.abs(a) <= 90 && Math.abs(b) <= 180) { out.lat = a; out.lng = b; } } }
     let m = out.lat != null ? null : d.match(new RegExp('!3d' + N + '!4d' + N)) || d.match(new RegExp('@' + N + ',' + N)) || d.match(new RegExp('[?&](?:q|ll|query|destination|center|daddr)=\\+?' + N + ',\\s*' + N));
@@ -10696,7 +10704,7 @@ function mapsParse(u) {
     const p = d.match(/\/maps\/(?:place|dir)\/([^\/@?]+)/i), q = d.match(/[?&](?:q|query)=([^&#]+)/i);
     let nm = p ? p[1] : (q ? q[1] : '');
     nm = nm.replace(/[\u200e\u200f\u202a-\u202e]/g, '').replace(/\b[23456789CFGHJMPQRVWX]{4}\+[23456789CFGHJMPQRVWX]{2,3}\b/gi, '').replace(/\+/g, ' ');
-    nm = nm.split(/[،,]/).map(x => x.trim()).filter(Boolean).slice(0, 3).join('، ');
+    nm = nm.split(/[،,]/).map(x => x.trim()).filter(Boolean).slice(0, 3).join(/[\u0600-\u06ff]/.test(nm) ? '، ' : ', ');
     if (nm && !/^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(nm)) out.name = nm;
     return out;
 }
@@ -10734,6 +10742,7 @@ function mapsBuildCard(u, d) {
     const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer';
     const has = lat != null && lng != null;
     a.className = 'lpv map' + (has ? '' : ' nocoord');
+    if (d.title) d = Object.assign({}, d, { title: bcDec(d.title) });
     let title = info.name || ((d.title && !/^google maps$/i.test(d.title)) ? d.title : '') || L.loc;
     a.innerHTML = `<div class="mpm"><div class="mpb"><i class="fas fa-location-dot"></i><span></span></div><i class="fas fa-location-dot mpp"></i></div>
         <div class="mpt"><div class="mph"></div><div class="mps"></div><div class="mpa"><span class="pri"><i class="fas fa-map"></i><b></b></span><span class="dr"><i class="fas fa-diamond-turn-right"></i><b></b></span></div></div>`;
