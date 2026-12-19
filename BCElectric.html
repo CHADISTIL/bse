@@ -10279,7 +10279,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261219-1700';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261219-1730';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -10637,11 +10637,13 @@ function isMapsUrl(u) { return MAPS_RE.test(u || ''); }
 function mapsParse(u) {
     let d = u; try { d = decodeURIComponent(u); } catch (e) {}
     const N = '(-?\\d{1,3}(?:\\.\\d+)?)', out = { lat: null, lng: null, name: '' };
-    let m = d.match(new RegExp('!3d' + N + '!4d' + N)) || d.match(new RegExp('@' + N + ',' + N)) || d.match(new RegExp('[?&](?:q|ll|query|destination|center|daddr)=\\+?' + N + ',\\s*' + N));
+    { const dm = d.match(new RegExp('/maps/dir/[^/]*/' + N + ',\\s*' + N + '(?:/|$|\\?)')); if (dm) { const a = parseFloat(dm[1]), b = parseFloat(dm[2]); if (Math.abs(a) <= 90 && Math.abs(b) <= 180) { out.lat = a; out.lng = b; } } }
+    let m = out.lat != null ? null : d.match(new RegExp('!3d' + N + '!4d' + N)) || d.match(new RegExp('@' + N + ',' + N)) || d.match(new RegExp('[?&](?:q|ll|query|destination|center|daddr)=\\+?' + N + ',\\s*' + N));
     if (m) { const a = parseFloat(m[1]), b = parseFloat(m[2]); if (Math.abs(a) <= 90 && Math.abs(b) <= 180) { out.lat = a; out.lng = b; } }
-    const p = d.match(/\/maps\/place\/([^\/@?]+)/i), q = d.match(/[?&](?:q|query)=([^&#]+)/i);
+    const p = d.match(/\/maps\/(?:place|dir)\/([^\/@?]+)/i), q = d.match(/[?&](?:q|query)=([^&#]+)/i);
     let nm = p ? p[1] : (q ? q[1] : '');
-    nm = nm.replace(/\+/g, ' ').trim();
+    nm = nm.replace(/[\u200e\u200f\u202a-\u202e]/g, '').replace(/\b[23456789CFGHJMPQRVWX]{4}\+[23456789CFGHJMPQRVWX]{2,3}\b/gi, '').replace(/\+/g, ' ');
+    nm = nm.split(/[،,]/).map(x => x.trim()).filter(Boolean).slice(0, 3).join('، ');
     if (nm && !/^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(nm)) out.name = nm;
     return out;
 }
@@ -10723,7 +10725,7 @@ async function linkPreviewData(u) {
     for (const base of bases) {
         try {
             const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 10000);
-            const r = await fetch(base + '/link-preview?url=' + encodeURIComponent(u), { signal: ctl.signal }); clearTimeout(tm);
+            const r = await fetch(base + '/link-preview?v=3&url=' + encodeURIComponent(u), { signal: ctl.signal }); clearTimeout(tm);
             if (!r.ok) throw new Error('HTTP ' + r.status);
             const j = await r.json(); if (j && (j.title || j.image || (j.kind === 'map' && (j.url || j.lat != null)))) { d = j; break; } else console.error('link-preview: empty result');
         } catch (e) { console.error('link-preview ' + (e && (e.name + ': ' + e.message))); }
