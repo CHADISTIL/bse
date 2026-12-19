@@ -71,7 +71,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         .lpv .lps img{width:13px;height:13px;border-radius:3px;object-fit:contain}
         .lpv .lph{font-size:.82rem;font-weight:800;margin-top:3px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;direction:auto;unicode-bidi:plaintext;text-align:start}
         .lpv .lpd{font-size:.7rem;opacity:.75;margin-top:3px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;unicode-bidi:plaintext;text-align:start}
-        .lpv.map{background:var(--card2,#f1f5f9)}
+        .lpv.map{background:var(--card2,#f8faff);color:var(--text,#0d1b3e);box-shadow:0 0 0 1px rgba(100,116,139,.22)}
         .lpv.map .mpm{position:relative;height:128px;overflow:hidden;background:#dfe7ee}
         .lpv.map .mpg{position:absolute;left:50%;top:50%;width:768px;height:768px;pointer-events:none}
         .lpv.map .mpg img{position:absolute;width:256px;height:256px;display:block}
@@ -10262,7 +10262,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261219-0830';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261219-0900';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
