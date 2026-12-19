@@ -9892,22 +9892,25 @@ function bcShareCheck() {
         bcShareStart(info);
     } catch (e) { _shareBusy = false; }
 }
-async function bcShareStart(info) {
-    const files = [];
-    try {
-        for (let i = 0; i < (info.files || []).length; i++) {
-            const f = info.files[i];
-            if (f.size > 5 * 1024 * 1024) { showToast(t('file_too_big'), 'danger'); continue; }
-            const b64 = BCNative.shareData(i);
-            if (!b64) continue;
-            const bin = atob(b64), u8 = new Uint8Array(bin.length);
-            for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
-            files.push(new File([u8], f.name, { type: f.mime }));
-        }
-    } catch (e) {}
-    try { BCNative.shareClear(); } catch (e) {}
-    if (!files.length && !info.text) { _shareBusy = false; return; }
-    _sharePending = { files, text: info.text || '' };
+function bcShareStart(info) {
+    const p = { files: [], text: info.text || '', ready: null };
+    p.ready = (async () => {
+        try {
+            for (let i = 0; i < (info.files || []).length; i++) {
+                const f = info.files[i];
+                if (f.size > 5 * 1024 * 1024) { showToast(t('file_too_big'), 'danger'); continue; }
+                await new Promise(r => setTimeout(r, 0));
+                const b64 = BCNative.shareData(i);
+                if (!b64) continue;
+                const bin = atob(b64), u8 = new Uint8Array(bin.length);
+                for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
+                p.files.push(new File([u8], f.name, { type: f.mime }));
+            }
+        } catch (e) {}
+        try { BCNative.shareClear(); } catch (e) {}
+        if (!p.files.length && !p.text && _sharePending === p) { _sharePending = null; _shareBusy = false; $id('chatHubModal')?.remove(); }
+    })();
+    _sharePending = p;
     openChatHub();
 }
 function bcShareCancel() { _sharePending = null; _shareBusy = false; }
@@ -9922,9 +9925,11 @@ function bcShareBanner() {
     $id('chHubX').onclick = () => { bcShareCancel(); m.remove(); };
     m.onclick = e => { if (e.target === m) { bcShareCancel(); m.remove(); } };
 }
-function bcShareConfirm(k, name) {
+async function bcShareConfirm(k, name) {
     $id('bcShareConf')?.remove();
-    const p = _sharePending, urls = [];
+    const p = _sharePending; if (!p) return;
+    try { await p.ready; } catch (e) {}
+    if (_sharePending !== p) return;
     const o = document.createElement('div');
     o.id = 'bcShareConf'; o.className = 'modal';
     o.style.cssText = 'display:flex;align-items:flex-end;justify-content:center;z-index:5600;';
@@ -9960,6 +9965,7 @@ async function bcShareSend(k) {
     const p = _sharePending; _sharePending = null;
     $id('chatHubModal')?.remove();
     if (!p) { _shareBusy = false; return; }
+    try { await p.ready; } catch (e) {}
     try {
         if (k === 'dm') openChat();
         else if (k.startsWith('g:')) openGroupChat(k.slice(2));
@@ -9972,7 +9978,7 @@ async function bcShareSend(k) {
     } catch (e) { try { showToast(String((e && e.message) || e), 'danger'); } catch (x) {} }
     _shareBusy = false;
 }
-setInterval(bcShareCheck, 1500);
+setInterval(bcShareCheck, 400);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(bcShareCheck, 400); });
 
 function openChatHub() {
@@ -10238,7 +10244,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261219-0150';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261219-0620';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
