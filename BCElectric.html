@@ -103,6 +103,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         .lpv.br .bpq em{display:block;font-style:normal;font-weight:800;margin-bottom:2px;opacity:.85}
         .lpv.br .bpx{display:flex;gap:7px}
         .lpv.br .bpx span{flex:1;text-align:center;border-radius:18px;padding:7px 8px;font-size:.74rem;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;color:#fff;background:var(--bc,#4f46e5);cursor:pointer}
+        .lpv.br .bpx span.wa{background:#25d366}
         .lpv.br .bpx span.sec{background:rgba(100,116,139,.16);color:var(--text,#0d1b3e);flex:0 0 auto;padding:7px 14px}
         #composePrev .lpv.br .bpx,#bcShPrev .lpv.br .bpx{display:none}
         #composePrev .lpv.br .bpb:empty,#bcShPrev .lpv.br .bpb:empty{display:none}
@@ -9773,8 +9774,7 @@ function composePrevClear(keepDismiss) {
 }
 function composePrevUpdate() {
     const inp = $id('chatInput'), box = $id('composePrev'); if (!inp || !box) return;
-    const m = String(inp.value || '').match(URL1_RE);
-    const u = m ? bcNormUrl(trimUrl(m[0])) : '';
+    const u = bcFirstTok(String(inp.value || ''));
     if (!u) { composePrevClear(); return; }
     if (u === _cpDismissed || VID_URL_RE.test(u) || IMG_URL_RE.test(u)) { composePrevClear(true); return; }
     if (u === _cpUrl) return;
@@ -9989,8 +9989,8 @@ async function bcShareConfirm(k, name) {
         const bx = document.createElement('div');
         bx.style.cssText = 'padding:10px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--border-light);font-size:.84rem;line-height:1.5;white-space:pre-wrap;word-break:break-word;direction:auto;';
         bx.textContent = p.text.length > 600 ? p.text.slice(0, 600) + '…' : p.text; pv.appendChild(bx);
-        const mu = p.text.match(URL1_RE);
-        if (mu) { const u = bcNormUrl(trimUrl(mu[0])); if (!VID_URL_RE.test(u) && !IMG_URL_RE.test(u)) linkPreviewData(u).then(d => { const a = d ? lpBuildCard(u, d) : null; if (!a || !o.isConnected) return; a.removeAttribute('href'); a.style.width = '100%'; a.onclick = e => e.preventDefault(); pv.appendChild(a); }); }
+        const mu = bcFirstTok(p.text);
+        if (mu) { const u = mu; if (!VID_URL_RE.test(u) && !IMG_URL_RE.test(u)) linkPreviewData(u).then(d => { const a = d ? lpBuildCard(u, d) : null; if (!a || !o.isConnected) return; a.removeAttribute('href'); a.style.width = '100%'; a.onclick = e => e.preventDefault(); pv.appendChild(a); }); }
     }
     o.onclick = e => { if (e.target === o) o.remove(); };
     $id('bcShN').onclick = () => o.remove();
@@ -10279,7 +10279,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261219-1600';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261219-1700';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -10421,10 +10421,40 @@ function voiceBars(seed) {
     return out;
 }
 // ─── الروابط داخل الرسائل: نص قابل للنقر + (فيديو/صورة مباشرة أو بطاقة معاينة) ───
-const URL_SRC = '(?:https?:\\/\\/|mailto:|tg:\\/\\/|viber:\\/\\/|whatsapp:\\/\\/)[^\\s<>"\']+|[A-Za-z0-9._%+\\-]+@[A-Za-z0-9\\-]+(?:\\.[A-Za-z0-9\\-]+)*\\.[A-Za-z]{2,}';
+const URL_SRC = '(?:https?:\\/\\/|mailto:|tg:\\/\\/|viber:\\/\\/|whatsapp:\\/\\/)[^\\s<>"\']+|[A-Za-z0-9._%+\\-]+@[A-Za-z0-9\\-]+(?:\\.[A-Za-z0-9\\-]+)*\\.[A-Za-z]{2,}|(?:\\+|00)\\d[\\d\\s().\\-]{7,16}\\d|0\\d(?:[\\s.\\-]?\\d{2}){4}(?!\\d)';
 const URL_RE = new RegExp(URL_SRC, 'gi');
 const URL1_RE = new RegExp(URL_SRC, 'i');
-function bcNormUrl(u) { return /^[^\s:\/@]+@/.test(u) && !/^[a-z]+:/i.test(u) ? 'mailto:' + u : u; }
+const PHONE_CC = '213';
+function bcIsPhoneTok(u) { return /^[+\d][\d\s().\-]*$/.test(u); }
+function bcPhoneIntl(u) {
+    const dg = String(u).replace(/\D/g, ''); if (dg.length < 9 || dg.length > 15) return '';
+    if (/^\s*\+/.test(u)) return '+' + dg;
+    if (dg.startsWith('00')) return '+' + dg.slice(2);
+    if (dg.startsWith('0') && dg.length === 10) return '+' + PHONE_CC + dg.slice(1);
+    return '';
+}
+function bcNormUrl(u) {
+    if (bcIsPhoneTok(u)) { const p = bcPhoneIntl(u); return p ? 'tel:' + p : u; }
+    return /^[^\s:\/@]+@/.test(u) && !/^[a-z]+:/i.test(u) ? 'mailto:' + u : u;
+}
+function bcFirstTok(txt) {
+    const re = new RegExp(URL_SRC, 'gi'); let m;
+    while ((m = re.exec(txt))) {
+        const raw = trimUrl(m[0]);
+        if (bcIsPhoneTok(raw)) {
+            if (m.index > 0 && /\w/.test(txt[m.index - 1])) { re.lastIndex = m.index + 1; continue; }
+            const n = bcNormUrl(raw); if (!/^tel:/.test(n)) continue; return n;
+        }
+        return bcNormUrl(raw);
+    }
+    return '';
+}
+function fmtPhone(p) {
+    p = String(p).replace(/^tel:/i, '');
+    const m = p.match(/^\+213(\d)(\d{2})(\d{2})(\d{2})(\d{2})$/);
+    if (m) return '+213 ' + m[1] + ' ' + m[2] + ' ' + m[3] + ' ' + m[4] + ' ' + m[5];
+    return p;
+}
 const IMG_URL_RE = /\.(jpe?g|png|gif|webp|bmp|avif|svg)(\?[^#]*)?(#.*)?$/i;
 const VID_URL_RE = /\.(mp4|mov|webm|m4v|3gp|mkv)(\?[^#]*)?(#.*)?$/i;
 function trimUrl(u) { return u.replace(/[).,;!?،؛\]]+$/, ''); }
@@ -10483,6 +10513,7 @@ function linkifyHtml(raw) {
     let out = '', last = 0, m; URL_RE.lastIndex = 0;
     while ((m = URL_RE.exec(raw))) {
         const rawU = trimUrl(m[0]), u = bcNormUrl(rawU);
+        if (bcIsPhoneTok(rawU) && (!/^tel:/.test(u) || (m.index > 0 && /\w/.test(raw[m.index - 1])))) { URL_RE.lastIndex = m.index + 1; continue; }
         out += hlText(raw.slice(last, m.index));
         const bk = bcBrandKind(u), mp = isMapsUrl(u), hostN = linkHost(u).replace(/^https?:\/\//, '').replace(/^www\./, '');
         const ico = bk ? `<i class="${BR_ICON[bk]}" style="color:${BR_COLOR[bk][0]};margin-inline-end:5px"></i>` : mp ? '<i class="fas fa-location-dot" style="color:#ea4335;margin-inline-end:5px"></i>' : `<img class="lk-ic" alt="" src="${puEsc(linkHost(u))}/favicon.ico" data-h="${puEsc(linkHost(u).replace(/^https?:\/\//, ''))}" onerror="bcIcErr(this)">`;
@@ -10491,16 +10522,17 @@ function linkifyHtml(raw) {
     }
     return out + hlText(raw.slice(last));
 }
-const BR_ICON = { wa: 'fab fa-whatsapp', tg: 'fab fa-telegram', vb: 'fab fa-viber', mail: 'fas fa-envelope' };
-const BR_COLOR = { wa: ['#25d366', '#128c7e'], tg: ['#2aabee', '#1d93d2'], vb: ['#7d6cf5', '#5b4bd1'], mail: ['#6366f1', '#4338ca'] };
+const BR_ICON = { wa: 'fab fa-whatsapp', tg: 'fab fa-telegram', vb: 'fab fa-viber', mail: 'fas fa-envelope', tel: 'fas fa-phone' };
+const BR_COLOR = { wa: ['#25d366', '#128c7e'], tg: ['#2aabee', '#1d93d2'], vb: ['#7d6cf5', '#5b4bd1'], mail: ['#6366f1', '#4338ca'], tel: ['#14b8a6', '#0f766e'] };
 const BR_L = {
-    ar: { wa: 'واتساب', tg: 'تلغرام', vb: 'فايبر', mail: 'بريد إلكتروني', chat: 'مراسلة', joinG: 'انضمام للمجموعة', join: 'انضمام', open: 'فتح', channel: 'قناة', group: 'دعوة إلى مجموعة', send: 'إرسال بريد', copy: 'نسخ', copied: 'تم النسخ', msg: 'الرسالة', subj: 'الموضوع', share: 'مشاركة', invite: 'دعوة' },
-    en: { wa: 'WhatsApp', tg: 'Telegram', vb: 'Viber', mail: 'Email', chat: 'Message', joinG: 'Join group', join: 'Join', open: 'Open', channel: 'Channel', group: 'Group invitation', send: 'Send email', copy: 'Copy', copied: 'Copied', msg: 'Message', subj: 'Subject', share: 'Share', invite: 'Invitation' },
-    fr: { wa: 'WhatsApp', tg: 'Telegram', vb: 'Viber', mail: 'E-mail', chat: 'Écrire', joinG: 'Rejoindre le groupe', join: 'Rejoindre', open: 'Ouvrir', channel: 'Chaîne', group: 'Invitation de groupe', send: 'Envoyer un e-mail', copy: 'Copier', copied: 'Copié', msg: 'Message', subj: 'Objet', share: 'Partager', invite: 'Invitation' }
+    ar: { tel: 'رقم هاتف', call: 'اتصال', wa: 'واتساب', tg: 'تلغرام', vb: 'فايبر', mail: 'بريد إلكتروني', chat: 'مراسلة', joinG: 'انضمام للمجموعة', join: 'انضمام', open: 'فتح', channel: 'قناة', group: 'دعوة إلى مجموعة', send: 'إرسال بريد', copy: 'نسخ', copied: 'تم النسخ', msg: 'الرسالة', subj: 'الموضوع', share: 'مشاركة', invite: 'دعوة' },
+    en: { tel: 'Phone number', call: 'Call', wa: 'WhatsApp', tg: 'Telegram', vb: 'Viber', mail: 'Email', chat: 'Message', joinG: 'Join group', join: 'Join', open: 'Open', channel: 'Channel', group: 'Group invitation', send: 'Send email', copy: 'Copy', copied: 'Copied', msg: 'Message', subj: 'Subject', share: 'Share', invite: 'Invitation' },
+    fr: { tel: 'Numéro de téléphone', call: 'Appeler', wa: 'WhatsApp', tg: 'Telegram', vb: 'Viber', mail: 'E-mail', chat: 'Écrire', joinG: 'Rejoindre le groupe', join: 'Rejoindre', open: 'Ouvrir', channel: 'Chaîne', group: 'Invitation de groupe', send: 'Envoyer un e-mail', copy: 'Copier', copied: 'Copié', msg: 'Message', subj: 'Objet', share: 'Partager', invite: 'Invitation' }
 };
 function bcBrandKind(u) {
     u = String(u || '');
     if (/^mailto:/i.test(u)) return 'mail';
+    if (/^tel:/i.test(u)) return 'tel';
     if (/^(?:https?:\/\/(?:www\.)?(?:wa\.me|api\.whatsapp\.com|web\.whatsapp\.com|chat\.whatsapp\.com|whatsapp\.com)|whatsapp:\/\/)/i.test(u)) return 'wa';
     if (/^(?:https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)|tg:\/\/)/i.test(u)) return 'tg';
     if (/^(?:https?:\/\/(?:www\.)?(?:invite\.viber\.com|viber\.com|vb\.me)|viber:\/\/)/i.test(u)) return 'vb';
@@ -10537,6 +10569,8 @@ function brParse(u, k) {
         const nm = (u.match(/number=([^&]+)/i) || [])[1];
         if (nm) { o.sub = brPhone(decodeURIComponent(nm)); o.title = o.sub; }
         else if (host === 'invite.viber.com' || /g2=|chatURI|invite/i.test(u)) { o.kind = 'group'; o.fetch = true; }
+    } else if (k === 'tel') {
+        o.addr = u.replace(/^tel:/i, ''); o.title = fmtPhone(o.addr);
     } else if (k === 'mail') {
         const body = u.replace(/^mailto:/i, ''), qi = body.indexOf('?');
         let addr = qi >= 0 ? body.slice(0, qi) : body; try { addr = decodeURIComponent(addr); } catch (e) {}
@@ -10549,6 +10583,7 @@ function brParse(u, k) {
 function brLabel(u, k) {
     const L = BR_L[currentLang] || BR_L.ar, p = brParse(u, k);
     if (k === 'mail') return p.addr || L.mail;
+    if (k === 'tel') return p.title;
     if (p.title && !p.fetch) return p.title;
     if (p.fetch && p.title) return p.title;
     return L[k];
@@ -10567,7 +10602,7 @@ function brBuildCard(u, d) {
     }
     if (!title) title = p.kind === 'group' ? L.group : p.kind === 'channel' ? L.channel + ' ' + L[k] : p.kind === 'share' ? L.share : L[k];
     let btn = L.chat;
-    if (p.kind === 'group') btn = L.joinG; else if (p.kind === 'channel') btn = L.join; else if (p.kind === 'share') btn = L.open; else if (k === 'mail') btn = L.send;
+    if (p.kind === 'group') btn = L.joinG; else if (p.kind === 'channel') btn = L.join; else if (p.kind === 'share') btn = L.open; else if (k === 'mail') btn = L.send; else if (k === 'tel') btn = L.call;
     if (k === 'tg' && p.kind === 'chat' && p.uname) btn = L.chat;
     a.innerHTML = `<div class="bph" style="background:linear-gradient(135deg,${col[0]},${col[1]})"><div class="bpa0"><i class="${BR_ICON[k]}"></i></div><div class="bpn"><small></small><b></b><span></span></div></div><div class="bpb"></div>`;
     a.querySelector('small').textContent = L[k] + (k !== 'mail' && p.kind === 'group' ? ' · ' + L.invite : '');
@@ -10581,7 +10616,12 @@ function brBuildCard(u, d) {
     const pr = document.createElement('span'); pr.innerHTML = `<i class="${BR_ICON[k]}"></i><b></b>`; pr.querySelector('b').textContent = btn;
     pr.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); window.open(u, '_blank', 'noopener'); };
     bx.appendChild(pr);
-    if (k === 'mail' && p.addr) {
+    if (k === 'tel') {
+        const wb = document.createElement('span'); wb.className = 'wa'; wb.innerHTML = '<i class="fab fa-whatsapp"></i><b></b>'; wb.querySelector('b').textContent = L.wa;
+        wb.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); window.open('https://wa.me/' + p.addr.replace(/\D/g, ''), '_blank', 'noopener'); };
+        bx.appendChild(wb);
+    }
+    if ((k === 'mail' || k === 'tel') && p.addr) {
         const cp = document.createElement('span'); cp.className = 'sec'; cp.innerHTML = `<i class="far fa-copy"></i><b></b>`; cp.querySelector('b').textContent = L.copy;
         cp.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); try { navigator.clipboard.writeText(p.addr).then(() => showToast(L.copied, 'success')); } catch (e) {} };
         bx.appendChild(cp);
@@ -10722,8 +10762,8 @@ function lpBuildCard(u, d) {
     return a;
 }
 function chatLinkExtras(div, m) {
-    const u0r = (String(m.text || '').match(URL1_RE) || [])[0]; if (!u0r) return;
-    const u = bcNormUrl(trimUrl(u0r)), u0 = u, slot = document.createElement('div');
+    const u = bcFirstTok(String(m.text || '')); if (!u) return;
+    const u0 = u, slot = document.createElement('div');
     const sm = div.querySelector('small'); const bub = { appendChild: x => { sm ? div.insertBefore(x, sm) : div.appendChild(x); return x; } };
     if (VID_URL_RE.test(u)) {
         const nm = decodeURIComponent((u.split('?')[0].split('/').pop()) || 'video.mp4');
