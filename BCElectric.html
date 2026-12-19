@@ -92,6 +92,9 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         .lpv.br{background:var(--card2,#f8faff);color:var(--text,#0d1b3e);box-shadow:0 0 0 1px rgba(100,116,139,.22)}
         .lpv.br .bph{display:flex;align-items:center;gap:11px;padding:12px;color:#fff;position:relative;overflow:hidden}
         .lpv.br .bph::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 100% 0,rgba(255,255,255,.22),rgba(255,255,255,0) 60%);pointer-events:none}
+        .lpv.br .bpw{position:relative;flex:0 0 auto;z-index:1}
+        .lpv.br .bpbd{position:absolute;inset-inline-end:-4px;bottom:-4px;width:23px;height:23px;border-radius:50%;background:#fff;display:none;align-items:center;justify-content:center;font-size:.8rem;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+        .lpv.br .bpn small i{margin-inline-end:5px;font-size:.75rem}
         .lpv.br .bpa0{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex:0 0 auto;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.55);position:relative;z-index:1}
         .lpv.br .bpa0 img{width:100%;height:100%;object-fit:cover;display:block}
         .lpv.br .bpn{min-width:0;flex:1;position:relative;z-index:1}
@@ -10281,7 +10284,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261219-1850';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261219-1910';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -10651,15 +10654,16 @@ function brBuildCard(u, d) {
     if (p.kind === 'group') btn = L.joinG; else if (p.kind === 'channel') btn = L.join; else if (p.kind === 'share') btn = L.open; else if (k === 'mail') btn = L.send; else if (k === 'tel') btn = L.call;
     if (k === 'tg' && p.kind === 'chat' && p.uname) btn = L.chat;
     if (soc) btn = L.open;
-    a.innerHTML = `<div class="bph" style="background:linear-gradient(135deg,${col[0]},${col[1]}${col[2] ? ',' + col[2] : ''})"><div class="bpa0"><i class="${BR_ICON[k]}"></i></div><div class="bpn"><small></small><b></b><span></span></div></div><div class="bpb"></div>`;
+    a.innerHTML = `<div class="bph" style="background:linear-gradient(135deg,${col[0]},${col[1]}${col[2] ? ',' + col[2] : ''})"><div class="bpw"><div class="bpa0"><i class="${BR_ICON[k]}"></i></div><i class="bpbd ${BR_ICON[k]}" style="color:${BR_ICOC[k] || col[1]}"></i></div><div class="bpn"><small></small><b></b><span></span></div></div><div class="bpb"></div>`;
     a.querySelector('small').textContent = L[k] + (soc && L['k' + p.kind] ? ' · ' + L['k' + p.kind] : '') + (k !== 'mail' && p.kind === 'group' ? ' · ' + L.invite : '');
+    { const sm = a.querySelector('small'), ic = document.createElement('i'); ic.className = BR_ICON[k]; sm.insertBefore(ic, sm.firstChild); }
     a.querySelector('b').textContent = title;
     const sp = a.querySelector('.bpn span'); if (sub && k !== 'mail' && sub !== title) sp.textContent = sub; else sp.remove();
     if (img) {
         const banner = soc && /^(?:post|vid|reel|story)$/.test(p.kind);
         const im = document.createElement('img'); im.alt = ''; im.referrerPolicy = 'no-referrer';
         if (banner) { const bi = document.createElement('div'); bi.className = 'bpi'; im.onload = () => { bi.appendChild(im); a.insertBefore(bi, a.querySelector('.bpb')); }; }
-        else { const av = a.querySelector('.bpa0'); im.onload = () => { av.innerHTML = ''; av.appendChild(im); }; }
+        else { const av = a.querySelector('.bpa0'); im.onload = () => { av.innerHTML = ''; av.appendChild(im); const bd0 = a.querySelector('.bpbd'); if (bd0) bd0.style.display = 'flex'; }; }
         im.src = img;
     }
     const bd = a.querySelector('.bpb');
