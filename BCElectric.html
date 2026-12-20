@@ -33,6 +33,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js"></script>
     <style>
@@ -8616,7 +8617,7 @@ function employeeLogin() {
     if (localEmp && localEmp.hidden) { closeModal('employeeLoginModal'); showSuspendedNotice(localEmp); return; }
     if (localEmp) {
         currentEmpId = localEmp.id; currentEmpData = localEmp;
-        localStorage.setItem('employeeId', currentEmpId);
+        localStorage.setItem('employeeId', currentEmpId); bcWorkerLogin('employee', p, pin);
         authOk(); closeModal('employeeLoginModal');
         showLoadingOverlay(true);
         setTimeout(() => { showEmployeeUI(); showLoadingOverlay(false); getFCMToken(); }, 300);
@@ -8641,7 +8642,7 @@ function employeeLogin() {
             // تحديث المصفوفة المحلية أيضاً
             if (!employees.find(e => e.id === emp.id)) employees.push(emp);
             currentEmpId = emp.id; currentEmpData = emp;
-            localStorage.setItem('employeeId', currentEmpId);
+            localStorage.setItem('employeeId', currentEmpId); bcWorkerLogin('employee', p, pin);
             authOk(); closeModal('employeeLoginModal');
             showLoadingOverlay(true);
             setTimeout(() => { showEmployeeUI(); showLoadingOverlay(false); getFCMToken(); }, 300);
@@ -8697,7 +8698,7 @@ function adminLogin() {
             isAdmin = true; isSupervisor = true; isDirector = false;
             localStorage.setItem('isAdmin', 'true');
             localStorage.setItem('adminRole', 'supervisor');
-            localStorage.setItem('supId', me.id);
+            localStorage.setItem('supId', me.id); bcWorkerLogin('supervisor', phone, pin);
             localStorage.setItem('supName', me.name || ''); adminSessionStamp(); authOk();
             showAdminUI(); closeModal('adminModal');
             showToast(t('welcome_supervisor') + ' ' + (me.name || ''), 'success');
@@ -8705,6 +8706,43 @@ function adminLogin() {
         }, () => authFailed(dt('sup_login_err')));
     } else finishAdminLogin(pin);
 }
+// ── Firebase Auth (المرحلة 1: تسجيل دخول "ناعم" عبر Worker، لا يغيّر سلوك التطبيق إن فشل) ──
+async function bcFbSignIn(ft, role) {
+    try {
+        if (!ft || typeof firebase.auth !== 'function') return false;
+        const cred = await firebase.auth().signInWithCustomToken(ft);
+        const u = cred && cred.user;
+        if (u) {
+            try { database.ref('authSeen/' + u.uid).set({ t: firebase.database.ServerValue.TIMESTAMP, v: APP_VERSION, r: role || '' }); } catch (e) {}
+        }
+        return !!u;
+    } catch (e) { return false; }
+}
+async function bcWorkerLogin(mode, phone, pin) {
+    try {
+        const r = await fetch(BC_WORKER + '/login', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ mode, phone, pin }) });
+        const j = await r.json().catch(() => ({}));
+        if (!(j && j.ok)) return false;
+        try { if (j.st) localStorage.setItem('authSt', j.st); } catch (e) {}
+        return await bcFbSignIn(j.ft, j.role);
+    } catch (e) { return false; }
+}
+// عند فتح التطبيق: إن كان لدينا جلسة محفوظة ولا يوجد مستخدم Firebase، جدّد التوكن بصمت
+async function bcRestoreAuth() {
+    try {
+        if (typeof firebase.auth !== 'function') return;
+        const au = firebase.auth();
+        await new Promise(res => { const un = au.onAuthStateChanged(() => { un(); res(); }); });
+        if (au.currentUser) { try { database.ref('authSeen/' + au.currentUser.uid).update({ t: firebase.database.ServerValue.TIMESTAMP, v: APP_VERSION }); } catch (e) {} return; }
+        const st = localStorage.getItem('authSt');
+        if (!st) return;
+        const r = await fetch(BC_WORKER + '/auth-token', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ st }) });
+        if (r.status === 401) { localStorage.removeItem('authSt'); return; }
+        const j = await r.json().catch(() => ({}));
+        if (j && j.ok && j.ft) await bcFbSignIn(j.ft, j.role);
+    } catch (e) {}
+}
+setTimeout(bcRestoreAuth, 1500);
 const BC_WORKER = 'https://bc-electric-push.jawrab.workers.dev';
 const ADM_TX = {
     ar: { net: 'تعذّر الاتصال بالخادم، حاول لاحقًا', lock: 'محاولات كثيرة خاطئة، أعد المحاولة بعد {m} دقيقة', cfg: 'خادم الدخول غير مهيّأ (DIRECTOR_PIN)' },
@@ -8722,7 +8760,8 @@ async function finishAdminLogin(pin) {
     if (st === 429) { showToast(X.lock.replace('{m}', Math.max(1, Math.ceil((j.retry || 60) / 60))), 'danger'); return; }
     if (st === 501) { showToast(X.cfg, 'danger'); return; }
     if (!(j && j.ok)) { authFailed(t('alert_wrong_pin')); return; }
-    try { localStorage.setItem('adminToken', j.token || ''); } catch (e) {}
+    try { localStorage.setItem('adminToken', j.token || ''); if (j.st) localStorage.setItem('authSt', j.st); } catch (e) {}
+    if (j.ft) bcFbSignIn(j.ft, 'director');
     isAdmin = true; isDirector = true; isSupervisor = false;
     localStorage.setItem('isAdmin', 'true');
     localStorage.setItem('adminRole', 'director');
@@ -8744,7 +8783,7 @@ function removeDeviceToken() {
         window._fcmToken = null;
     } catch (e) {}
 }
-function logout() { try { removeDeviceToken(); } catch (e) {} try { stopPresence(); } catch (e) {} try { localStorage.removeItem('emp_cache_v1'); } catch (e) {} try { database.ref('calls').off(); } catch (e) {} try { stopEmpPopupListener(); } catch (e) {} window._topThreeShown = false; window._callListenerOn = false; isAdmin = false; isDirector = false; isSupervisor = false; localStorage.removeItem('isAdmin'); localStorage.removeItem('adminRole'); localStorage.removeItem('supId'); localStorage.removeItem('supName'); localStorage.removeItem('employeeId'); currentEmpId = null; currentEmpData = null; showWelcomeUI(); }
+function logout() { try { removeDeviceToken(); } catch (e) {} try { stopPresence(); } catch (e) {} try { localStorage.removeItem('emp_cache_v1'); } catch (e) {} try { database.ref('calls').off(); } catch (e) {} try { stopEmpPopupListener(); } catch (e) {} window._topThreeShown = false; window._callListenerOn = false; isAdmin = false; isDirector = false; isSupervisor = false; localStorage.removeItem('isAdmin'); localStorage.removeItem('adminRole'); localStorage.removeItem('supId'); localStorage.removeItem('supName'); localStorage.removeItem('employeeId'); localStorage.removeItem('authSt'); try { localStorage.removeItem('adminToken'); } catch (e) {} try { if (typeof firebase.auth === 'function') firebase.auth().signOut(); } catch (e) {} currentEmpId = null; currentEmpData = null; showWelcomeUI(); }
 function showPinModal(cb) { pendingAuthCallback = cb; document.getElementById('pinModal').style.display = 'flex'; }
 function closePinModal() { document.getElementById('pinModal').style.display = 'none'; }
 document.getElementById('pinConfirmBtn').onclick = () => { if (pendingAuthCallback) pendingAuthCallback(document.getElementById('pinInput').value); closePinModal(); };
@@ -10547,7 +10586,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261220-1300';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261220-1500';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
