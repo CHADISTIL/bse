@@ -5023,6 +5023,141 @@ database.ref('settings/cloudinary').on('value', snap => {
     window._cld = (v && v.cloud && v.preset) ? v : null;
 });
 function cloudReady() { return !!(window._cld && window._cld.cloud && window._cld.preset); }
+// ─── قراءة معلومات ملف APK في المتصفح (الاسم، الأيقونة، الحزمة، الإصدار) دون أي مكتبة ───
+async function bcZipEntries(buf) {
+    const dv = new DataView(buf), n = buf.byteLength;
+    let e = -1;
+    for (let i = n - 22; i >= Math.max(0, n - 70000); i--) { if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; } }
+    if (e < 0) throw new Error('zip');
+    const cnt = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const out = {};
+    for (let i = 0; i < cnt; i++) {
+        if (dv.getUint32(p, true) !== 0x02014b50) break;
+        const method = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), usz = dv.getUint32(p + 24, true);
+        const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+        const name = new TextDecoder().decode(new Uint8Array(buf, p + 46, nl));
+        out[name] = { method, csz, usz, lo };
+        p += 46 + nl + xl + cl;
+    }
+    return out;
+}
+async function bcZipRead(buf, en) {
+    const dv = new DataView(buf), lo = en.lo;
+    if (dv.getUint32(lo, true) !== 0x04034b50) throw new Error('zip');
+    const st = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+    const raw = new Uint8Array(buf, st, en.csz);
+    if (en.method === 0) return raw.slice().buffer;
+    const ds = new DecompressionStream('deflate-raw');
+    const w = ds.writable.getWriter(); w.write(raw); w.close();
+    return await new Response(ds.readable).arrayBuffer();
+}
+function bcPool(dv, o) {
+    const hs = dv.getUint16(o + 2, true), cnt = dv.getUint32(o + 8, true), fl = dv.getUint32(o + 16, true), sst = dv.getUint32(o + 20, true), utf8 = !!(fl & 0x100);
+    const out = new Array(cnt);
+    for (let i = 0; i < cnt; i++) {
+        let q = o + sst + dv.getUint32(o + hs + i * 4, true);
+        try {
+            if (utf8) {
+                let l = dv.getUint8(q++); if (l & 0x80) l = ((l & 0x7f) << 8) | dv.getUint8(q++);
+                let b = dv.getUint8(q++); if (b & 0x80) b = ((b & 0x7f) << 8) | dv.getUint8(q++);
+                out[i] = new TextDecoder().decode(new Uint8Array(dv.buffer, q, b));
+            } else {
+                let l = dv.getUint16(q, true); q += 2; if (l & 0x8000) { l = ((l & 0x7fff) << 16) | dv.getUint16(q, true); q += 2; }
+                let s = ''; for (let k = 0; k < l; k++) s += String.fromCharCode(dv.getUint16(q + k * 2, true)); out[i] = s;
+            }
+        } catch (e) { out[i] = ''; }
+    }
+    return out;
+}
+function bcAxml(buf) {
+    const dv = new DataView(buf); let o = dv.getUint16(2, true), pool = [];
+    const res = { manifest: {}, app: {} }; const end = dv.getUint32(4, true);
+    while (o < end && o + 8 <= buf.byteLength) {
+        const t = dv.getUint16(o, true), sz = dv.getUint32(o + 4, true);
+        if (t === 0x0001) pool = bcPool(dv, o);
+        else if (t === 0x0102) {
+            const ns = o + 16, nameIdx = dv.getUint32(ns + 4, true), as = dv.getUint16(ns + 8, true), ac = dv.getUint16(ns + 12, true);
+            const tag = pool[nameIdx];
+            if (tag === 'manifest' || tag === 'application') {
+                for (let i = 0; i < ac; i++) {
+                    const a = ns + as + i * 20, an = pool[dv.getUint32(a + 4, true)], raw = dv.getUint32(a + 8, true), dt = dv.getUint8(a + 15), data = dv.getUint32(a + 16, true);
+                    const v = dt === 0x03 ? { s: pool[raw !== 0xffffffff ? raw : data] } : dt === 0x01 ? { ref: data } : { n: data };
+                    (tag === 'manifest' ? res.manifest : res.app)[an] = v;
+                }
+            }
+            if (tag === 'application') break;
+        }
+        if (sz < 8) break; o += sz;
+    }
+    return res;
+}
+function bcArsc(buf) {
+    const dv = new DataView(buf); const T = { pool: [], pkgs: {} };
+    let o = dv.getUint16(2, true); const end = Math.min(dv.getUint32(4, true), buf.byteLength);
+    while (o < end) {
+        const t = dv.getUint16(o, true), hs = dv.getUint16(o + 2, true), sz = dv.getUint32(o + 4, true);
+        if (t === 0x0001 && !T.pool.length) T.pool = bcPool(dv, o);
+        else if (t === 0x0200) {
+            const pid = dv.getUint32(o + 8, true), pkg = T.pkgs[pid] = { types: {} };
+            let q = o + hs; const pend = o + sz;
+            while (q < pend) {
+                const tt = dv.getUint16(q, true), th = dv.getUint16(q + 2, true), ts = dv.getUint32(q + 4, true);
+                if (tt === 0x0201) {
+                    const id = dv.getUint8(q + 8), cnt = dv.getUint32(q + 12, true), es = dv.getUint32(q + 16, true), dens = dv.getUint16(q + 20 + 14, true);
+                    const ent = {};
+                    for (let i = 0; i < cnt; i++) {
+                        const off = dv.getUint32(q + th + i * 4, true); if (off === 0xffffffff) continue;
+                        const e = q + es + off, fl = dv.getUint16(e + 2, true);
+                        if (fl & 1) continue;
+                        const dt = dv.getUint8(e + 8 + 3), data = dv.getUint32(e + 8 + 4, true);
+                        ent[i] = { dt, data };
+                    }
+                    (pkg.types[id] = pkg.types[id] || []).push({ dens, ent });
+                }
+                if (ts < 8) break; q += ts;
+            }
+        }
+        if (sz < 8) break; o += sz;
+    }
+    return T;
+}
+function bcArscGet(T, id) {
+    const pk = T.pkgs[id >>> 24]; if (!pk) return [];
+    const list = pk.types[(id >>> 16) & 0xff] || [], idx = id & 0xffff, out = [];
+    for (const c of list) { const v = c.ent[idx]; if (v && v.dt === 0x03) out.push({ dens: c.dens, s: T.pool[v.data] }); }
+    return out;
+}
+async function bcApkInfo(file) {
+    const buf = await file.arrayBuffer(), ent = await bcZipEntries(buf);
+    if (!ent['AndroidManifest.xml']) throw new Error('not apk');
+    const mf = bcAxml(await bcZipRead(buf, ent['AndroidManifest.xml']));
+    const info = { pkg: (mf.manifest.package || {}).s || '', ver: (mf.manifest.versionName || {}).s || '', name: '', iconBuf: null, iconType: '' };
+    let T = null; const arsc = async () => (T = T || (ent['resources.arsc'] ? bcArsc(await bcZipRead(buf, ent['resources.arsc'])) : { pkgs: {}, pool: [] }));
+    const lb = mf.app.label;
+    if (lb) { if (lb.s) info.name = lb.s; else if (lb.ref) { const v = bcArscGet(await arsc(), lb.ref); if (v.length) info.name = (v.find(x => x.dens === 0) || v[0]).s || ''; } }
+    let path = '';
+    const ic = mf.app.icon || mf.app.roundIcon;
+    if (ic && ic.ref) {
+        const v = bcArscGet(await arsc(), ic.ref).filter(x => /\.(png|webp)$/i.test(x.s || '') && ent[x.s]).sort((a, b) => b.dens - a.dens);
+        if (v.length) path = v[0].s;
+    } else if (ic && ic.s && ent[ic.s]) path = ic.s;
+    if (!path) { const c = Object.keys(ent).filter(n => /(^|\/)(ic_launcher|icon|logo)[^\/]*\.(png|webp)$/i.test(n) && !/foreground|background|monochrome/i.test(n)).sort((a, b) => ent[b].usz - ent[a].usz); if (c.length) path = c[0]; }
+    if (path) { try { info.iconBuf = await bcZipRead(buf, ent[path]); info.iconType = /\.webp$/i.test(path) ? 'image/webp' : 'image/png'; } catch (e) {} }
+    if (!info.name) info.name = info.pkg;
+    return info;
+}
+async function bcApkMeta(file) {
+    try {
+        const i = await bcApkInfo(file), m = { appName: String(i.name || '').slice(0, 60), appPkg: String(i.pkg || '').slice(0, 100), appVer: String(i.ver || '').slice(0, 30) };
+        if (i.iconBuf) {
+            try {
+                const bm = await createImageBitmap(new Blob([i.iconBuf], { type: i.iconType })), c = document.createElement('canvas'); c.width = c.height = 96;
+                c.getContext('2d').drawImage(bm, 0, 0, 96, 96); const u = c.toDataURL('image/png'); if (u.length < 40000) m.appIcon = u;
+            } catch (e) {}
+        }
+        return m.appName ? m : null;
+    } catch (e) { return null; }
+}
+
 async function cloudUpload(blob, name, cfg) {
     cfg = cfg || window._cld;
     const once = async (nm) => {
@@ -9606,6 +9741,14 @@ function chatBubble(m, cont) {
             inner = `<div class="vidmsg"><video preload="metadata" playsinline></video><button type="button" class="vbig" aria-label="play"><i class="fas fa-play"></i></button>
                 <div class="vbar"><span class="vtm">0:00</span><div class="vsk"><div><i></i></div></div><button type="button" class="vbt vfs" aria-label="fullscreen"><i class="fas fa-expand"></i></button><button type="button" class="vbt vdl" aria-label="download"><i class="fas fa-download"></i></button></div></div>`;
             if (m.fileName) inner += `<small style="opacity:0.7;display:block;">${hlText(m.fileName)}</small>`;
+        } else if (m.appName) {
+        inner = `<div class="chat-file" style="display:flex;align-items:center;gap:10px;color:inherit;cursor:pointer;background:rgba(0,0,0,0.1);padding:9px 11px;border-radius:12px;margin-bottom:4px;">
+            ${m.appIcon ? `<img src="${puEsc(m.appIcon)}" alt="" style="width:46px;height:46px;border-radius:11px;flex:0 0 46px;object-fit:cover;box-shadow:0 1px 4px rgba(0,0,0,.3);">` : `<span style="width:46px;height:46px;border-radius:11px;flex:0 0 46px;background:#3ddc84;color:#0b3d1f;display:flex;align-items:center;justify-content:center;font-size:1.5rem;"><i class="fab fa-android"></i></span>`}
+            <div style="min-width:0;flex:1;"><div style="font-size:0.9rem;font-weight:800;line-height:1.25;unicode-bidi:plaintext;">${hlText(m.appName)}</div>
+                <div style="font-size:0.7rem;opacity:0.8;direction:ltr;text-align:start;">${m.appVer ? 'v' + puEsc(m.appVer) + ' · ' : ''}${m.fileSize || ''} · APK</div>
+                ${m.appPkg ? `<div style="font-size:0.62rem;opacity:0.6;direction:ltr;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${puEsc(m.appPkg)}</div>` : ''}</div>
+            <button type="button" class="cf-dl" style="border:none;background:rgba(0,0,0,.18);color:inherit;width:32px;height:32px;border-radius:50%;cursor:pointer;flex:0 0 32px;"><i class="fas fa-download" style="font-size:.75rem;"></i></button>
+        </div>`;
         } else {
         inner = `<div class="chat-file" style="display:flex;align-items:center;gap:8px;color:inherit;cursor:pointer;background:rgba(0,0,0,0.1);padding:8px 12px;border-radius:10px;margin-bottom:4px;">
             <i class="fas ${icon}" style="font-size:1.4rem;"></i>
@@ -9782,6 +9925,7 @@ async function sendFile(input) {
         const now = Date.now();
         const sizeStr = file.size > 1024 * 1024 ? `${(file.size / 1024 / 1024).toFixed(1)} MB` : `${Math.round(file.size / 1024)} KB`;
         const msg = Object.assign(chatMsgBase(now), { type: isImage ? 'image' : 'file', fileData: data, fileName: file.name, fileSize: sizeStr });
+        if (/\.apk$/i.test(file.name)) { try { const mt = await bcApkMeta(file); if (mt) Object.assign(msg, mt); } catch (e) {} }
         await database.ref(`${chatPath()}/${msg.id}`).set(msg);
         playSnd('send');
         chatNotify(fileNotifText(file.name, isImage), isImage ? 'image' : 'file', now);
@@ -10300,7 +10444,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261220-0930';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261220-1000';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
