@@ -109,3 +109,36 @@ jobs:
           r = requests.patch(DB + '/.json', headers=H, data=json.dumps(up))
           print('stripped fields:', len(up), r.status_code)
           PY
+      - name: Migrate profile photos to Cloudinary
+        if: ${{ github.event.inputs.action == 'photos' }}
+        run: |
+          pip install -q pillow requests
+          python3 - <<'PY'
+          import os, io, json, base64, requests
+          from PIL import Image, ImageOps
+          DB = os.environ['DB']; H = {'Authorization': 'Bearer ' + os.environ['FB_TOKEN']}
+          cfg = requests.get(DB + '/settings/cloudinary.json', headers=H).json() or {}
+          cloud, preset = cfg.get('cloud'), cfg.get('preset')
+          print('cloudinary configured:', bool(cloud and preset))
+          assert cloud and preset, 'settings/cloudinary missing'
+          emps = requests.get(DB + '/employees.json?shallow=true', headers=H).json() or {}
+          done = failed = skipped = 0
+          for k in emps:
+              img = requests.get(DB + '/employees/%s/img.json' % k, headers=H).json()
+              if not (isinstance(img, str) and img.startswith('data:image')): skipped += 1; continue
+              try:
+                  raw = base64.b64decode(img.split(',', 1)[1])
+                  im = ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert('RGB')
+                  w, h = im.size; m = min(w, h)
+                  im = im.crop(((w - m) // 2, (h - m) // 2, (w - m) // 2 + m, (h - m) // 2 + m)).resize((512, 512), Image.LANCZOS)
+                  buf = io.BytesIO(); im.save(buf, 'JPEG', quality=82, optimize=True)
+                  r = requests.post('https://api.cloudinary.com/v1_1/%s/image/upload' % cloud, data={'upload_preset': preset}, files={'file': ('avatar_%s.jpg' % k, buf.getvalue(), 'image/jpeg')}, timeout=60)
+                  j = r.json()
+                  if r.status_code != 200 or not j.get('secure_url'): raise Exception(str(j.get('error') or r.status_code)[:120])
+                  w2 = requests.put(DB + '/employees/%s/img.json' % k, headers=H, data=json.dumps(j['secure_url']))
+                  if w2.status_code != 200: raise Exception('db write %s' % w2.status_code)
+                  done += 1; print('ok', k, len(raw), '->', len(buf.getvalue()))
+              except Exception as e:
+                  failed += 1; print('FAILED', k, str(e)[:160])
+          print('photos migrated:', done, '| failed:', failed, '| skipped(no base64):', skipped)
+          PY

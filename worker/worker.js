@@ -37,7 +37,7 @@ export default {
 
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(origin) });
 
-    if (url.pathname === '/health') return new Response('BC Electric Worker Running v7.2', { status: 200, headers: corsHeaders(origin) });
+    if (url.pathname === '/health') return new Response('BC Electric Worker Running v7.3', { status: 200, headers: corsHeaders(origin) });
 
     // صورة الموظف كأيقونة للإشعار (مخزّنة base64 في قاعدة البيانات)
     if (request.method === 'GET' && url.pathname.startsWith('/avatar/')) {
@@ -239,6 +239,10 @@ export default {
       } catch (e) { return bad(); }
     }
 
+    if (request.method === 'POST' && url.pathname === '/admin-change-pin') {
+      try { return await handleAdminChangePin(request, env, origin); }
+      catch (e) { console.error('[admin-change-pin]', e); return json({ ok: false, error: 'server error' }, 500, origin); }
+    }
     if (request.method === 'POST' && url.pathname === '/admin-login') {
       try { return await handleAdminLogin(request, env, origin); }
       catch (e) { console.error('[admin-login]', e); return json({ ok: false, error: 'server error' }, 500, origin); }
@@ -321,8 +325,44 @@ async function verifyAdminToken(env, tok) {
     return o && o.exp > Date.now() ? o : null;
   } catch (e) { return null; }
 }
+// رمز المدير: المخزَّن في secrets/director (بعد تغييره من التطبيق) له الأولوية، وإلا السر DIRECTOR_PIN
+async function directorPinOk(env, pin) {
+  let rec = null; try { rec = await fbGet(env, 'secrets/director'); } catch (e) {}
+  if (rec && rec.salt && rec.h) return _ctEq(await _sha('cmp|' + _b64u(await _sha('dpin|' + rec.salt + '|' + pin))), await _sha('cmp|' + String(rec.h)));
+  if (!env.DIRECTOR_PIN) return false;
+  return _ctEq(await _sha('pin|' + pin), await _sha('pin|' + env.DIRECTOR_PIN));
+}
+async function directorConfigured(env) {
+  if (env.DIRECTOR_PIN) return true;
+  try { const rec = await fbGet(env, 'secrets/director'); return !!(rec && rec.h); } catch (e) { return false; }
+}
+async function handleAdminChangePin(request, env, origin) {
+  if (!(await directorConfigured(env))) return json({ ok: false, error: 'not configured' }, 501, origin);
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const key = new Request('https://rl.bc-internal/' + _b64u(await _sha('adm|' + ip)));
+  const cache = caches.default, hit = await cache.match(key);
+  let st = { n: 0, until: 0 }; if (hit) { try { st = await hit.json(); } catch (e) {} }
+  const now = Date.now();
+  if (st.until > now) return json({ ok: false, error: 'locked', retry: Math.ceil((st.until - now) / 1000) }, 429, origin);
+  let body = {}; try { body = JSON.parse(await request.text()); } catch (e) {}
+  const oldPin = String(body.old == null ? '' : body.old).slice(0, 64), np = String(body.new == null ? '' : body.new);
+  if (!/^[0-9]{6}$/.test(np)) return json({ ok: false, error: 'bad format' }, 400, origin);
+  if (!(await directorPinOk(env, oldPin))) {
+    st.n = (st.n || 0) + 1; st.until = 0;
+    if (st.n % 5 === 0) st.until = now + Math.min(30, 5 * Math.pow(2, Math.floor(st.n / 5) - 1)) * 60000;
+    await cache.put(key, new Response(JSON.stringify(st), { headers: { 'Cache-Control': 'max-age=3600' } }));
+    await new Promise(r => setTimeout(r, 500));
+    return json({ ok: false, error: 'wrong' }, 401, origin);
+  }
+  await cache.delete(key);
+  const salt = _b64u(crypto.getRandomValues(new Uint8Array(16)).buffer);
+  const h = _b64u(await _sha('dpin|' + salt + '|' + np));
+  const r = await fbPut(env, 'secrets/director', { salt, h, t: Date.now() });
+  if (!r || r.ok === false) return json({ ok: false, error: 'store failed' }, 500, origin);
+  return json({ ok: true }, 200, origin);
+}
 async function handleAdminLogin(request, env, origin) {
-  if (!env.DIRECTOR_PIN) return json({ ok: false, error: 'not configured' }, 501, origin);
+  if (!(await directorConfigured(env))) return json({ ok: false, error: 'not configured' }, 501, origin);
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   const key = new Request('https://rl.bc-internal/' + _b64u(await _sha('adm|' + ip)));
   const cache = caches.default, hit = await cache.match(key);
@@ -331,7 +371,7 @@ async function handleAdminLogin(request, env, origin) {
   if (st.until > now) return json({ ok: false, error: 'locked', retry: Math.ceil((st.until - now) / 1000) }, 429, origin);
   let body = {}; try { body = JSON.parse(await request.text()); } catch (e) {}
   const pin = String(body.pin == null ? '' : body.pin).slice(0, 64);
-  const ok = _ctEq(await _sha('pin|' + pin), await _sha('pin|' + env.DIRECTOR_PIN));
+  const ok = await directorPinOk(env, pin);
   if (ok) {
     await cache.delete(key);
     const t = await signAdminToken(env, 'director', 30 * 24 * 3600 * 1000);

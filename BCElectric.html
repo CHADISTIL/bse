@@ -36,7 +36,29 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js"></script>
-    <style>
+    <style id="bcUi3">
+.as-card{background:var(--card);border-radius:var(--r-xl);padding:20px 16px 16px;width:92%;max-width:400px;max-height:88vh;max-height:88dvh;overflow-y:auto;box-shadow:var(--sh-xl);animation:zoomIn .25s cubic-bezier(.32,.72,0,1)}
+.as-h{font-size:1.05rem;font-weight:800;margin:0 0 14px;display:flex;align-items:center;gap:8px;color:var(--text)}
+.as-h i{color:var(--accent)}
+.as-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:10px 12px;background:var(--bg2);border:1.5px solid var(--border-light);border-radius:var(--r);margin-bottom:8px;cursor:pointer;transition:transform .12s,border-color .12s}
+.as-row:active{transform:scale(.985);border-color:var(--accent)}
+.as-l{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.as-ic{width:38px;height:38px;flex:0 0 38px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-size:1rem}
+.as-t{font-weight:700;font-size:.88rem;color:var(--text);line-height:1.35}
+.as-s{font-size:.72rem;color:var(--text-secondary);line-height:1.35}
+.as-ch{color:var(--text-secondary);font-size:.8rem;flex:0 0 auto}
+.crp-ov{position:fixed;inset:0;z-index:100010;background:rgba(5,15,40,.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:12px}
+.crp-card{background:var(--card);border-radius:var(--r-xl);padding:16px;width:100%;max-width:380px;box-shadow:var(--sh-xl);max-height:96dvh;overflow:auto}
+.crp-vp{position:relative;margin:0 auto;background:#111;border-radius:14px;overflow:hidden;touch-action:none;cursor:grab}
+.crp-vp canvas{display:block;width:100%;height:100%}
+.crp-ring{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.85);pointer-events:none}
+.crp-row{display:flex;align-items:center;gap:8px;margin-top:12px}
+.crp-row input[type=range]{flex:1}
+.crp-b{background:var(--bg2);border:1.5px solid var(--border-light);color:var(--text);border-radius:12px;width:42px;height:42px;font-size:1rem;cursor:pointer}
+.emp-ph{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.emp-ph img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--bg2);border:2px solid var(--border-light)}
+</style>
+<style>
         .chat-message.has-rx{margin-bottom:14px}
         .rx-row{position:absolute;bottom:-14px;inset-inline-end:10px;display:flex;gap:4px;z-index:2}
         .rx-chip{display:inline-flex;align-items:center;gap:3px;border:1.5px solid var(--border-light,#e2e8f0);background:var(--card,#fff);color:var(--text,#0f172a);border-radius:99px;padding:1px 7px;font-size:.82rem;line-height:1.5;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.12)}
@@ -2106,6 +2128,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
                 <button class="close-btn" onclick="closeModal('empModal')"><i class="fas fa-times"></i></button>
             </div>
             <input type="hidden" id="editId">
+            <div class="emp-ph"><img id="empPhotoPrev" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23cbd5e1'/%3E%3Ccircle cx='32' cy='25' r='11' fill='%2394a3b8'/%3E%3Cpath d='M10 60c2-14 12-20 22-20s20 6 22 20z' fill='%2394a3b8'/%3E%3C/svg%3E"><button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('empPhotoInput').click()"><i class="fas fa-camera"></i> <span id="empPhotoBtnTx">اختيار صورة</span></button><input type="file" id="empPhotoInput" hidden accept="image/*" onchange="pickEmpPhoto(this)"></div>
             <div class="form-row"><input type="text" id="empName" class="input" data-ph="emp_name_placeholder" placeholder="الاسم الكامل"></div>
             <div class="form-row"><input type="text" id="empRole" class="input" data-ph="emp_role_placeholder" placeholder="المسمى الوظيفي"></div>
             <div class="form-row"><input type="tel" id="empPhone" class="input" data-ph="emp_phone_placeholder" placeholder="رقم الهاتف"></div>
@@ -2345,100 +2368,104 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
 
     <!-- ADMIN SETTINGS PANEL -->
     <div id="adminSettingsPanel" onclick="if(event.target===this)closeAdminSettings()" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(5,15,40,0.65);backdrop-filter:blur(8px);z-index:99999;display:none;align-items:center;justify-content:center;">
-        <div style="background:var(--card);border-radius:var(--r-xl);padding:24px 20px;width:92%;max-width:400px;box-shadow:var(--sh-xl);animation:zoomIn 0.25s cubic-bezier(0.32,0.72,0,1);">
-            <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:18px;display:flex;align-items:center;gap:8px;color:var(--text);">
+        <div class="as-card">
+            <h3 class="as-h">
                 <i class="fas fa-cog" style="color:var(--accent);"></i>
                 <span data-i18n="settings">الإعدادات</span>
             </h3>
-            <div class="bcBatRow" style="display:none;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg2);border-radius:var(--r);margin-bottom:10px;cursor:pointer;border:1.5px solid var(--border-light);" onclick="bcBatteryAsk()">
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <div style="width:36px;height:36px;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--success-bg),#a7f3d0);display:flex;align-items:center;justify-content:center;"><i class="fas fa-battery-full" style="color:var(--success);font-size:1rem;"></i></div>
-                    <div><div class="bcBatTitle" style="font-weight:700;font-size:0.88rem;color:var(--text);">إلغاء تحسين البطارية</div><div class="bcBatSub" style="font-size:0.72rem;color:var(--text-secondary);">لوصول الرسائل فوراً والتطبيق في الخلفية</div></div>
+            <div class="bcBatRow as-row" style="display:none;" onclick="bcBatteryAsk()">
+                <div class="as-l">
+                    <div class="as-ic"><i class="fas fa-battery-full"></i></div>
+                    <div><div class="bcBatTitle as-t">إلغاء تحسين البطارية</div><div class="bcBatSub as-s">لوصول الرسائل فوراً والتطبيق في الخلفية</div></div>
                 </div>
-                <i class="fas fa-chevron-left" style="color:var(--text-secondary);font-size:0.8rem;"></i>
+                <i class="fas fa-chevron-left as-ch"></i>
             </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg2);border-radius:var(--r);margin-bottom:10px;cursor:pointer;border:1.5px solid var(--border-light);" onclick="closeAdminSettings();openNotifications()">
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <div style="width:36px;height:36px;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--warning-bg),#fde68a);display:flex;align-items:center;justify-content:center;">
-                        <i class="fas fa-bell" style="color:var(--warning);font-size:1rem;"></i>
+            <div class="as-row" onclick="closeAdminSettings();openNotifications()">
+                <div class="as-l">
+                    <div class="as-ic">
+                        <i class="fas fa-bell"></i>
                     </div>
-                    <span style="font-weight:700;font-size:0.88rem;color:var(--text);" data-i18n="notifications">الإشعارات</span>
+                    <span class="as-t" data-i18n="notifications">الإشعارات</span>
                 </div>
-                <i class="fas fa-chevron-left" style="color:var(--text-secondary);font-size:0.8rem;"></i>
+                <i class="fas fa-chevron-left as-ch"></i>
             </div>
-            <div id="adminSettingsSupervisorBtn" style="display:none;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg2);border-radius:var(--r);margin-bottom:10px;cursor:pointer;border:1.5px solid var(--border-light);" onclick="closeAdminSettings();openSupervisorMgmt()">
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <div style="width:36px;height:36px;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--purple-bg),#ddd6fe);display:flex;align-items:center;justify-content:center;">
-                        <i class="fas fa-user-tie" style="color:var(--purple);font-size:1rem;"></i>
+            <div id="adminSettingsSupervisorBtn" class="as-row" style="display:none;" onclick="closeAdminSettings();openSupervisorMgmt()">
+                <div class="as-l">
+                    <div class="as-ic">
+                        <i class="fas fa-user-tie"></i>
                     </div>
-                    <span style="font-weight:700;font-size:0.88rem;color:var(--text);" data-i18n="supervisors">المشرفون</span>
+                    <span class="as-t" data-i18n="supervisors">المشرفون</span>
                 </div>
-                <i class="fas fa-chevron-left" style="color:var(--text-secondary);font-size:0.8rem;"></i>
+                <i class="fas fa-chevron-left as-ch"></i>
             </div>
-            <div id="adminSettingsAuditBtn" style="display:none;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg2);border-radius:var(--r);margin-bottom:10px;cursor:pointer;border:1.5px solid var(--border-light);" onclick="closeAdminSettings();openAuditLog()">
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <div style="width:36px;height:36px;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--success-bg),#a7f3d0);display:flex;align-items:center;justify-content:center;">
-                        <i class="fas fa-clipboard-check" style="color:var(--success);font-size:1rem;"></i>
+            <div id="adminSettingsPinBtn" class="as-row" style="display:none;" onclick="closeAdminSettings();openChangeDirectorPin()">
+                <div class="as-l"><div class="as-ic"><i class="fas fa-key"></i></div><span class="as-t" data-i18n="chg_pin_row">تغيير رمز المدير</span></div>
+                <i class="fas fa-chevron-left as-ch"></i>
+            </div>
+            <div id="adminSettingsAuditBtn" class="as-row" style="display:none;" onclick="closeAdminSettings();openAuditLog()">
+                <div class="as-l">
+                    <div class="as-ic">
+                        <i class="fas fa-clipboard-check"></i>
                     </div>
-                    <span style="font-weight:700;font-size:0.88rem;color:var(--text);" data-i18n="audit_log">سجل العمليات</span>
+                    <span class="as-t" data-i18n="audit_log">سجل العمليات</span>
                 </div>
-                <i class="fas fa-chevron-left" style="color:var(--text-secondary);font-size:0.8rem;"></i>
+                <i class="fas fa-chevron-left as-ch"></i>
             </div>
-            <div id="adminSettingsCloudBtn" style="display:none;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg2);border-radius:var(--r);margin-bottom:10px;cursor:pointer;border:1.5px solid var(--border-light);" onclick="closeAdminSettings();openCloudinarySettings()">
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <div style="width:36px;height:36px;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--info-bg),#bae6fd);display:flex;align-items:center;justify-content:center;">
-                        <i class="fas fa-cloud-arrow-up" style="color:var(--info);font-size:1rem;"></i>
+            <div id="adminSettingsCloudBtn" class="as-row" style="display:none;" onclick="closeAdminSettings();openCloudinarySettings()">
+                <div class="as-l">
+                    <div class="as-ic">
+                        <i class="fas fa-cloud-arrow-up"></i>
                     </div>
-                    <span data-i18n="set_cloud_row" style="font-weight:700;font-size:0.88rem;color:var(--text);">تخزين ملفات المحادثات (Cloudinary)</span>
+                    <span class="as-t" data-i18n="set_cloud_row">تخزين ملفات المحادثات (Cloudinary)</span>
                 </div>
-                <i class="fas fa-chevron-left" style="color:var(--text-secondary);font-size:0.8rem;"></i>
+                <i class="fas fa-chevron-left as-ch"></i>
             </div>
-            <div id="adminSettingsDevBtn" style="display:none;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg2);border-radius:var(--r);margin-bottom:10px;cursor:pointer;border:1.5px solid var(--border-light);" onclick="closeAdminSettings();openDevices()">
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <div style="width:36px;height:36px;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--info-bg),#bae6fd);display:flex;align-items:center;justify-content:center;">
-                        <i class="fas fa-mobile-screen-button" style="color:var(--info);font-size:1rem;"></i>
+            <div id="adminSettingsDevBtn" class="as-row" style="display:none;" onclick="closeAdminSettings();openDevices()">
+                <div class="as-l">
+                    <div class="as-ic">
+                        <i class="fas fa-mobile-screen-button"></i>
                     </div>
-                    <span style="font-weight:700;font-size:0.88rem;color:var(--text);" data-i18n="set_dev_row">أجهزة الإشعارات</span>
+                    <span class="as-t" data-i18n="set_dev_row">أجهزة الإشعارات</span>
                 </div>
-                <i class="fas fa-chevron-left" style="color:var(--text-secondary);font-size:0.8rem;"></i>
+                <i class="fas fa-chevron-left as-ch"></i>
             </div>
-            <div id="adminSettingsCallBtn" style="display:none;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg2);border-radius:var(--r);margin-bottom:10px;cursor:pointer;border:1.5px solid var(--border-light);" onclick="closeAdminSettings();openCallSettings()">
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <div style="width:36px;height:36px;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--success-bg),#a7f3d0);display:flex;align-items:center;justify-content:center;">
-                        <i class="fas fa-phone-volume" style="color:var(--success);font-size:1rem;"></i>
+            <div id="adminSettingsCallBtn" class="as-row" style="display:none;" onclick="closeAdminSettings();openCallSettings()">
+                <div class="as-l">
+                    <div class="as-ic">
+                        <i class="fas fa-phone-volume"></i>
                     </div>
-                    <span data-i18n="set_call_row" style="font-weight:700;font-size:0.88rem;color:var(--text);">إعدادات المكالمات (النغمة وخادم TURN)</span>
+                    <span class="as-t" data-i18n="set_call_row">إعدادات المكالمات (النغمة وخادم TURN)</span>
                 </div>
-                <i class="fas fa-chevron-left" style="color:var(--text-secondary);font-size:0.8rem;"></i>
+                <i class="fas fa-chevron-left as-ch"></i>
             </div>
-            <div id="adminSettingsSizeBtn" style="display:none;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg2);border-radius:var(--r);margin-bottom:10px;cursor:pointer;border:1.5px solid var(--border-light);" onclick="closeAdminSettings();openDataSizeReport()">
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <div style="width:36px;height:36px;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--warning-bg),#fde68a);display:flex;align-items:center;justify-content:center;">
-                        <i class="fas fa-gauge-high" style="color:var(--warning);font-size:1rem;"></i>
+            <div id="adminSettingsSizeBtn" class="as-row" style="display:none;" onclick="closeAdminSettings();openDataSizeReport()">
+                <div class="as-l">
+                    <div class="as-ic">
+                        <i class="fas fa-gauge-high"></i>
                     </div>
-                    <span data-i18n="set_size_row" style="font-weight:700;font-size:0.88rem;color:var(--text);">تشخيص حجم البيانات</span>
+                    <span class="as-t" data-i18n="set_size_row">تشخيص حجم البيانات</span>
                 </div>
-                <i class="fas fa-chevron-left" style="color:var(--text-secondary);font-size:0.8rem;"></i>
+                <i class="fas fa-chevron-left as-ch"></i>
             </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg2);border-radius:var(--r);margin-bottom:10px;cursor:pointer;border:1.5px solid var(--border-light);" onclick="closeAdminSettings();showLanguageSelector()">
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <div style="width:36px;height:36px;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--info-bg),#bae6fd);display:flex;align-items:center;justify-content:center;">
-                        <i class="fas fa-globe" style="color:var(--info);font-size:1rem;"></i>
+            <div class="as-row" onclick="closeAdminSettings();showLanguageSelector()">
+                <div class="as-l">
+                    <div class="as-ic">
+                        <i class="fas fa-globe"></i>
                     </div>
-                    <span style="font-weight:700;font-size:0.88rem;color:var(--text);" data-i18n="language">اللغة</span>
+                    <span class="as-t" data-i18n="language">اللغة</span>
                 </div>
-                <i class="fas fa-chevron-left" style="color:var(--text-secondary);font-size:0.8rem;"></i>
+                <i class="fas fa-chevron-left as-ch"></i>
             </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg2);border-radius:var(--r);margin-bottom:18px;cursor:pointer;border:1.5px solid var(--border-light);" onclick="closeAdminSettings();showThemeSwitcher()">
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <div style="width:36px;height:36px;border-radius:var(--r-sm);background:linear-gradient(135deg,#ede9fe,#ddd6fe);display:flex;align-items:center;justify-content:center;">
-                        <i class="fas fa-palette" style="color:var(--purple);font-size:1rem;"></i>
+            <div class="as-row" onclick="closeAdminSettings();showThemeSwitcher()">
+                <div class="as-l">
+                    <div class="as-ic">
+                        <i class="fas fa-palette"></i>
                     </div>
-                    <span style="font-weight:700;font-size:0.88rem;color:var(--text);" data-i18n="theme_settings">المظهر والثيم</span>
+                    <span class="as-t" data-i18n="theme_settings">المظهر والثيم</span>
                 </div>
-                <i class="fas fa-chevron-left" style="color:var(--text-secondary);font-size:0.8rem;"></i>
+                <i class="fas fa-chevron-left as-ch"></i>
             </div>
-            <button class="btn btn-outline btn-block btn-sm" onclick="closeAdminSettings()" data-i18n="close">إغلاق</button>
+            <button class="btn btn-outline btn-block btn-sm" style="margin-top:6px;" onclick="closeAdminSettings()" data-i18n="close">إغلاق</button>
         </div>
     </div>
 
@@ -8876,6 +8903,7 @@ function openEmployeeDetails(id) {
 function openEmpModal() {
     document.getElementById('empModalTitle').innerText = t('add_employee');
     document.getElementById('editId').value = '';
+    window._empPhotoUrl = null; { const im = document.getElementById('empPhotoPrev'); if (im) im.src = im.getAttribute('data-def') || im.src; }
     ['empName','empRole','empPhone','empRate','empPin'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('deleteBtn').style.display = 'none';
     document.getElementById('hideBtn').style.display = 'none';
@@ -8889,6 +8917,7 @@ function editEmployee(id) {
     document.getElementById('empRole').value = e.role||'';
     document.getElementById('empPhone').value = e.phone||'';
     document.getElementById('empRate').value = e.dailyRate;
+    window._empPhotoUrl = null; { const im = document.getElementById('empPhotoPrev'); if (im) im.src = e.img || `https://ui-avatars.com/api/?background=1e2b5a&color=fff&name=${encodeURIComponent(e.name || '')}`; }
     document.getElementById('empPin').value = '';
     database.ref('secrets/emp/' + e.id).once('value').then(sn => { const v = sn.val(); const el = document.getElementById('empPin'); if (el && String(document.getElementById('editId').value) === String(e.id)) el.value = v != null ? v : (e.empCode || ''); }).catch(() => {});
     document.getElementById('deleteBtn').style.display = 'block';
@@ -8900,7 +8929,7 @@ function saveEmployee() {
     const name = document.getElementById('empName')?.value;
     if (!name) { showToast(t('alert_name_required'), 'warning'); return; }
     { const _pv = (document.getElementById('empPin')?.value || '').trim(); if (_pv && !bcPinOk(_pv)) { showToast(({ ar: 'الرمز يجب أن يكون من 4 إلى 6 أرقام فقط', en: 'PIN must be 4 to 6 digits only', fr: 'Le code doit contenir 4 à 6 chiffres' })[currentLang] || 'PIN must be 4 to 6 digits', 'warning'); return; } }
-    database.ref(`employees/${id}`).update({ id: parseInt(id), name, role: document.getElementById('empRole')?.value||'', phone: document.getElementById('empPhone')?.value||'', dailyRate: parseFloat(document.getElementById('empRate')?.value||0)||0, startDate: today, points: 0 });
+    database.ref(`employees/${id}`).update({ id: parseInt(id), name, role: document.getElementById('empRole')?.value||'', phone: document.getElementById('empPhone')?.value||'', dailyRate: parseFloat(document.getElementById('empRate')?.value||0)||0, startDate: today, points: 0, ...(window._empPhotoUrl ? { img: window._empPhotoUrl } : {}) });
     { const isEdit = !!document.getElementById('editId')?.value; const pv = (document.getElementById('empPin')?.value || '').trim();
       if (pv) database.ref('secrets/emp/' + id).set(pv); else if (!isEdit) database.ref('secrets/emp/' + id).set('1234'); }
     closeModal('empModal');
@@ -9407,13 +9436,126 @@ function requestRaise() {
 // PROFILE UPDATE
 // ═══════════════════════════════════════════════════════════════
 function openImageModal() { document.getElementById('newPin').value = ''; document.getElementById('newPhone').value = ''; document.getElementById('imageModal').style.display = 'flex'; }
-function uploadImage() {
-    const f = document.getElementById('imageInput')?.files[0];
-    if (!f) return;
-    compressImage(f, 400, 0.8)
-        .then(data => database.ref(`employees/${currentEmpId}/img`).set(data))
-        .then(() => { showToast(t('alert_image_updated'), 'success', t('alert_image_updated_title')); updateEmployeeProfile(); closeModal('imageModal'); })
-        .catch(() => showToast(t('error_sending_message'), 'danger'));
+// ═══ تغيير رمز المدير (عبر الـ Worker؛ الرمز لا يُخزَّن في الصفحة) ═══
+const CP_TX = {
+    ar: { t: 'تغيير رمز المدير', old: 'الرمز الحالي', nw: 'الرمز الجديد (6 أرقام)', cf: 'تأكيد الرمز الجديد', save: 'حفظ', cancel: 'إلغاء', fmt: 'الرمز الجديد يجب أن يكون 6 أرقام', mism: 'تأكيد الرمز غير مطابق', wrong: 'الرمز الحالي غير صحيح', ok: 'تم تغيير رمز المدير', same: 'الرمز الجديد مطابق للحالي' },
+    en: { t: 'Change director PIN', old: 'Current PIN', nw: 'New PIN (6 digits)', cf: 'Confirm new PIN', save: 'Save', cancel: 'Cancel', fmt: 'New PIN must be 6 digits', mism: 'Confirmation does not match', wrong: 'Current PIN is incorrect', ok: 'Director PIN changed', same: 'New PIN equals the current one' },
+    fr: { t: 'Changer le code directeur', old: 'Code actuel', nw: 'Nouveau code (6 chiffres)', cf: 'Confirmer le code', save: 'Enregistrer', cancel: 'Annuler', fmt: 'Le code doit contenir 6 chiffres', mism: 'La confirmation ne correspond pas', wrong: 'Code actuel incorrect', ok: 'Code directeur modifié', same: 'Le nouveau code est identique' }
+};
+function openChangeDirectorPin() {
+    if (!isDirector) return;
+    const X = CP_TX[currentLang] || CP_TX.ar;
+    document.getElementById('cpOv')?.remove();
+    const ov = document.createElement('div'); ov.id = 'cpOv'; ov.className = 'crp-ov';
+    const fld = (id, ph) => `<div class="form-row"><input type="password" id="${id}" class="input" placeholder="${ph}" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-numpin></div>`;
+    ov.innerHTML = `<div class="crp-card"><h3 class="as-h"><i class="fas fa-key"></i><span>${X.t}</span></h3>${fld('cpOld', X.old)}${fld('cpNew', X.nw)}${fld('cpCnf', X.cf)}
+        <div style="display:flex;gap:8px;margin-top:6px;"><button class="btn btn-primary" style="flex:2;" id="cpSave">${X.save}</button><button class="btn btn-outline" style="flex:1;" onclick="document.getElementById('cpOv').remove()">${X.cancel}</button></div></div>`;
+    document.body.appendChild(ov); bcInitNumPins();
+    document.getElementById('cpSave').onclick = async () => {
+        const o = document.getElementById('cpOld').value, n = document.getElementById('cpNew').value, c = document.getElementById('cpCnf').value;
+        if (!/^[0-9]{6}$/.test(n)) { showToast(X.fmt, 'warning'); return; }
+        if (n !== c) { showToast(X.mism, 'warning'); return; }
+        if (n === o) { showToast(X.same, 'warning'); return; }
+        const btn = document.getElementById('cpSave'); btn.disabled = true;
+        try {
+            const r = await fetch(BC_WORKER + '/admin-change-pin', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ old: o, new: n }) });
+            const j = await r.json().catch(() => ({}));
+            if (r.status === 429) { const A = ADM_TX[currentLang] || ADM_TX.ar; showToast(A.lock.replace('{m}', Math.max(1, Math.ceil((j.retry || 60) / 60))), 'danger'); }
+            else if (j && j.ok) { showToast(X.ok, 'success'); ov.remove(); return; }
+            else showToast(r.status === 401 ? X.wrong : ((ADM_TX[currentLang] || ADM_TX.ar).net), 'danger');
+        } catch (e) { showToast((ADM_TX[currentLang] || ADM_TX.ar).net, 'danger'); }
+        btn.disabled = false;
+    };
+}
+
+// ═══ صور الملفات الشخصية: قص 1:1 + ضغط + رفع إلى Cloudinary ═══
+const PH_TX = {
+    ar: { t: 'ضبط الصورة', zoom: 'تكبير', rotL: 'تدوير لليسار', rotR: 'تدوير لليمين', reset: 'إعادة الضبط', cancel: 'إلغاء', save: 'حفظ ورفع', up: 'جارٍ الرفع', bad: 'تعذّر قراءة الصورة', fail: 'فشل رفع الصورة، حاول مرة أخرى', fallback: 'تخزين الصور (Cloudinary) غير مفعّل، حُفظت مضغوطة', hint: 'حرّك الصورة وكبّرها لضبط الوجه داخل الدائرة', pick: 'اختيار صورة', change: 'تغيير الصورة' },
+    en: { t: 'Adjust photo', zoom: 'Zoom', rotL: 'Rotate left', rotR: 'Rotate right', reset: 'Reset', cancel: 'Cancel', save: 'Save & upload', up: 'Uploading', bad: 'Could not read the image', fail: 'Upload failed, try again', fallback: 'Cloudinary storage is not enabled; saved compressed', hint: 'Drag and zoom to center the face in the circle', pick: 'Choose photo', change: 'Change photo' },
+    fr: { t: 'Ajuster la photo', zoom: 'Zoom', rotL: 'Pivoter à gauche', rotR: 'Pivoter à droite', reset: 'Réinitialiser', cancel: 'Annuler', save: 'Enregistrer', up: 'Envoi', bad: "Impossible de lire l'image", fail: "Échec de l'envoi, réessayez", fallback: 'Stockage Cloudinary non activé; image compressée enregistrée', hint: 'Déplacez et zoomez pour centrer le visage', pick: 'Choisir une photo', change: 'Changer la photo' }
+};
+async function bcLoadBitmap(file) {
+    try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) {}
+    return await new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { res(im); }; im.onerror = rej; im.src = u; });
+}
+// يفتح أداة القص ويعيد رابط الصورة النهائي (أو null عند الإلغاء)
+function bcCropPhoto(file) {
+    const X = PH_TX[currentLang] || PH_TX.ar;
+    return new Promise(async resolve => {
+        let bmp; try { bmp = await bcLoadBitmap(file); } catch (e) { showToast(X.bad, 'danger'); resolve(null); return; }
+        const iw = bmp.width || bmp.naturalWidth, ih = bmp.height || bmp.naturalHeight;
+        if (!iw || !ih) { showToast(X.bad, 'danger'); resolve(null); return; }
+        const S = Math.max(220, Math.min(320, window.innerWidth - 56));
+        const ov = document.createElement('div'); ov.className = 'crp-ov';
+        ov.innerHTML = `<div class="crp-card"><h3 class="as-h"><i class="fas fa-crop-simple"></i><span>${X.t}</span></h3>
+            <div class="crp-vp" style="width:${S}px;height:${S}px"><canvas width="${S * 2}" height="${S * 2}"></canvas><div class="crp-ring"></div></div>
+            <div class="as-s" style="text-align:center;margin-top:8px;">${X.hint}</div>
+            <div class="crp-row"><i class="fas fa-magnifying-glass-minus as-ch"></i><input type="range" min="1" max="4" step="0.01" value="1" aria-label="${X.zoom}"><i class="fas fa-magnifying-glass-plus as-ch"></i></div>
+            <div class="crp-row" style="justify-content:center;"><button type="button" class="crp-b" data-a="l" aria-label="${X.rotL}"><i class="fas fa-rotate-left"></i></button><button type="button" class="crp-b" data-a="r" aria-label="${X.rotR}"><i class="fas fa-rotate-right"></i></button><button type="button" class="crp-b" data-a="z" aria-label="${X.reset}"><i class="fas fa-arrows-rotate"></i></button></div>
+            <div style="display:flex;gap:8px;margin-top:14px;"><button type="button" class="btn btn-primary" style="flex:2;" data-a="ok">${X.save}</button><button type="button" class="btn btn-outline" style="flex:1;" data-a="no">${X.cancel}</button></div></div>`;
+        document.body.appendChild(ov);
+        const vp = ov.querySelector('.crp-vp'), cv = ov.querySelector('canvas'), ctx = cv.getContext('2d'), rng = ov.querySelector('input[type=range]'), okb = ov.querySelector('[data-a=ok]');
+        const st = { rot: 0, zoom: 1, ox: 0, oy: 0 };
+        const dims = () => (st.rot % 2 ? [ih, iw] : [iw, ih]);
+        const clamp = () => { const [rw, rh] = dims(), eff = (S / Math.min(rw, rh)) * st.zoom; const mx = Math.max(0, rw * eff / 2 - S / 2), my = Math.max(0, rh * eff / 2 - S / 2); st.ox = Math.min(mx, Math.max(-mx, st.ox)); st.oy = Math.min(my, Math.max(-my, st.oy)); };
+        const paint = (c, size) => {
+            const k = size / S, [rw, rh] = dims(), eff = (S / Math.min(rw, rh)) * st.zoom * k;
+            c.save(); c.fillStyle = '#000'; c.fillRect(0, 0, size, size);
+            c.translate(size / 2 + st.ox * k, size / 2 + st.oy * k); c.rotate(st.rot * Math.PI / 2); c.scale(eff, eff);
+            c.drawImage(bmp, -iw / 2, -ih / 2); c.restore();
+        };
+        const draw = () => { clamp(); paint(ctx, S * 2); };
+        draw();
+        rng.oninput = () => { st.zoom = parseFloat(rng.value); draw(); };
+        const ptrs = new Map(); let pd = 0;
+        vp.onpointerdown = e => { vp.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); pd = 0; vp.style.cursor = 'grabbing'; };
+        vp.onpointermove = e => {
+            if (!ptrs.has(e.pointerId)) return;
+            const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+            if (ptrs.size === 1) { st.ox += e.clientX - prev[0]; st.oy += e.clientY - prev[1]; }
+            else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pd) { st.zoom = Math.min(4, Math.max(1, st.zoom * d / pd)); rng.value = st.zoom; } pd = d; }
+            draw();
+        };
+        const up = e => { ptrs.delete(e.pointerId); pd = 0; vp.style.cursor = 'grab'; };
+        vp.onpointerup = up; vp.onpointercancel = up;
+        vp.addEventListener('wheel', e => { e.preventDefault(); st.zoom = Math.min(4, Math.max(1, st.zoom * (e.deltaY < 0 ? 1.06 : 0.94))); rng.value = st.zoom; draw(); }, { passive: false });
+        const close = v => { ov.remove(); try { bmp.close && bmp.close(); } catch (e) {} resolve(v); };
+        ov.addEventListener('click', async ev => {
+            const b = ev.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+            if (a === 'l') { st.rot = (st.rot + 3) % 4; draw(); }
+            else if (a === 'r') { st.rot = (st.rot + 1) % 4; draw(); }
+            else if (a === 'z') { st.rot = 0; st.zoom = 1; st.ox = 0; st.oy = 0; rng.value = 1; draw(); }
+            else if (a === 'no') close(null);
+            else if (a === 'ok') {
+                okb.disabled = true;
+                try {
+                    const useCloud = cloudReady(), size = useCloud ? 512 : 360;
+                    const oc = document.createElement('canvas'); oc.width = oc.height = size; paint(oc.getContext('2d'), size);
+                    if (useCloud) {
+                        const blob = await new Promise(r => oc.toBlob(r, 'image/jpeg', 0.82));
+                        const url = await cloudUpload(blob, 'avatar.jpg', null, p => { okb.textContent = X.up + ' ' + Math.round(p * 100) + '%'; });
+                        close(url);
+                    } else { showToast(X.fallback, 'warning'); close(oc.toDataURL('image/jpeg', 0.78)); }
+                } catch (e) { showToast(X.fail, 'danger'); okb.disabled = false; okb.textContent = X.save; }
+            }
+        });
+    });
+}
+// صورة الملف الشخصي للموظف نفسه
+async function uploadImage() {
+    const inp = document.getElementById('imageInput'); const f = inp?.files[0]; if (!f) return;
+    const url = await bcCropPhoto(f); inp.value = '';
+    if (!url) return;
+    try { await database.ref(`employees/${currentEmpId}/img`).set(url); showToast(t('alert_image_updated'), 'success', t('alert_image_updated_title')); updateEmployeeProfile(); closeModal('imageModal'); }
+    catch (e) { showToast(t('error_sending_message'), 'danger'); }
+}
+// صورة الموظف من نافذة المدير (إضافة/تعديل)
+window._empPhotoUrl = null;
+async function pickEmpPhoto(inp) {
+    const f = inp.files[0]; if (!f) return;
+    const url = await bcCropPhoto(f); inp.value = '';
+    if (!url) return;
+    window._empPhotoUrl = url; const im = document.getElementById('empPhotoPrev'); if (im) im.src = url;
 }
 function updateProfile() {
     const u = {};
@@ -10667,7 +10809,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261220-2200';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261220-2300';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -12788,6 +12930,8 @@ function openAdminSettings() {
     if (!panel) return;
     const supBtn = document.getElementById('adminSettingsSupervisorBtn');
     if (supBtn) supBtn.style.display = isDirector ? 'flex' : 'none';
+    const pinBtn = document.getElementById('adminSettingsPinBtn');
+    if (pinBtn) pinBtn.style.display = isDirector ? 'flex' : 'none';
     const auditBtn = document.getElementById('adminSettingsAuditBtn');
     if (auditBtn) auditBtn.style.display = isDirector ? 'flex' : 'none';
     const callBtn = document.getElementById('adminSettingsCallBtn');
