@@ -6993,7 +6993,7 @@ function openSupervisorMgmt() {
 }
 function loadSupervisorsList() {
     const box = document.getElementById('supervisorsList'); if (!box) return;
-    database.ref('supervisors').once('value', snap => {
+    database.ref('secrets/sup').once('value').then(x => { window._supPins = x.val() || {}; }).catch(() => { window._supPins = {}; }).then(() => database.ref('supervisors').once('value', snap => {
         window._sups = snap.val() || {};
         const list = Object.values(window._sups).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
         if (!list.length) { box.innerHTML = '<div style="padding:14px;text-align:center;font-size:.78rem;color:var(--text-secondary);"><i class="fas fa-user-slash"></i> ' + dt('sup_none') + '</div>'; return; }
@@ -7002,19 +7002,19 @@ function loadSupervisorsList() {
                 <div style="width:38px;height:38px;border-radius:50%;background:var(--purple-bg);color:var(--purple);display:flex;align-items:center;justify-content:center;flex:0 0 38px;"><i class="fas fa-user-tie"></i></div>
                 <div style="flex:1;min-width:0;">
                     <strong style="display:block;font-size:.85rem;">${puEsc(u.name)}</strong>
-                    <small style="color:var(--text-secondary);font-size:.72rem;direction:ltr;unicode-bidi:plaintext;"><i class="fas fa-phone" style="font-size:.6rem;"></i> ${puEsc(u.phone)} &nbsp; <i class="fas fa-key" style="font-size:.6rem;"></i> ${puEsc(u.pin)}</small>
+                    <small style="color:var(--text-secondary);font-size:.72rem;direction:ltr;unicode-bidi:plaintext;"><i class="fas fa-phone" style="font-size:.6rem;"></i> ${puEsc(u.phone)} &nbsp; <i class="fas fa-key" style="font-size:.6rem;"></i> ${puEsc((window._supPins || {})[u.id] != null ? (window._supPins || {})[u.id] : (u.pin || ''))}</small>
                 </div>
                 <button class="btn btn-ghost btn-sm" onclick="editSupervisor('${u.id}')" aria-label="edit"><i class="fas fa-pen"></i></button>
                 <button class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="deleteSupervisor('${u.id}')" aria-label="delete"><i class="fas fa-trash"></i></button>
             </div>`).join('');
-    });
+    }));
 }
 function editSupervisor(id) {
     const u = window._sups[id]; if (!u) return;
     document.getElementById('supEditId').value = id;
     document.getElementById('supName').value = u.name || '';
     document.getElementById('supPhone').value = u.phone || '';
-    document.getElementById('supCode').value = u.pin || '';
+    document.getElementById('supCode').value = (window._supPins || {})[id] != null ? window._supPins[id] : (u.pin || '');
     document.querySelector('#supFormTitle span').textContent = dt('sup_edit');
     document.getElementById('supCancelBtn').style.display = '';
 }
@@ -7026,8 +7026,8 @@ function saveSupervisor() {
     const dup = Object.values(window._sups || {}).find(u => supNorm(u.phone) === supNorm(phone) && u.id !== eid);
     if (dup) { showToast(dt('sup_dup'), 'warning'); return; }
     const id = eid || ('sup_' + Date.now().toString(36));
-    const rec = { id, name, phone, pin, createdAt: (window._sups[id] && window._sups[id].createdAt) || Date.now() };
-    database.ref('supervisors/' + id).set(rec).then(() => {
+    const rec = { id, name, phone, createdAt: (window._sups[id] && window._sups[id].createdAt) || Date.now() };
+    database.ref('secrets/sup/' + id).set(pin).then(() => database.ref('supervisors/' + id).set(rec)).then(() => {
         showToast(t('alert_profile_updated'), 'success');
         resetSupForm(); loadSupervisorsList();
     }).catch(() => showToast(t('error') || 'Error', 'danger'));
@@ -7035,7 +7035,7 @@ function saveSupervisor() {
 function deleteSupervisor(id) {
     const u = window._sups[id]; if (!u) return;
     if (!confirm(dt('sup_confirm_del').replace('{n}', u.name))) return;
-    database.ref('supervisors/' + id).remove().then(() => { resetSupForm(); loadSupervisorsList(); });
+    database.ref('supervisors/' + id).remove().then(() => { try { database.ref('secrets/sup/' + id).remove(); } catch (e) {} resetSupForm(); loadSupervisorsList(); });
 }
 function showEmployeeUI() {
     document.getElementById('welcomePage').style.display = 'none';
@@ -8889,7 +8889,8 @@ function editEmployee(id) {
     document.getElementById('empRole').value = e.role||'';
     document.getElementById('empPhone').value = e.phone||'';
     document.getElementById('empRate').value = e.dailyRate;
-    document.getElementById('empPin').value = e.empCode;
+    document.getElementById('empPin').value = '';
+    database.ref('secrets/emp/' + e.id).once('value').then(sn => { const v = sn.val(); const el = document.getElementById('empPin'); if (el && String(document.getElementById('editId').value) === String(e.id)) el.value = v != null ? v : (e.empCode || ''); }).catch(() => {});
     document.getElementById('deleteBtn').style.display = 'block';
     document.getElementById('hideBtn').style.display = 'block';
     document.getElementById('empModal').style.display = 'flex';
@@ -8898,10 +8899,12 @@ function saveEmployee() {
     const id = document.getElementById('editId')?.value || Date.now();
     const name = document.getElementById('empName')?.value;
     if (!name) { showToast(t('alert_name_required'), 'warning'); return; }
-    database.ref(`employees/${id}`).update({ id: parseInt(id), name, role: document.getElementById('empRole')?.value||'', phone: document.getElementById('empPhone')?.value||'', dailyRate: parseFloat(document.getElementById('empRate')?.value||0)||0, empCode: document.getElementById('empPin')?.value||'1234', startDate: today, points: 0 });
+    database.ref(`employees/${id}`).update({ id: parseInt(id), name, role: document.getElementById('empRole')?.value||'', phone: document.getElementById('empPhone')?.value||'', dailyRate: parseFloat(document.getElementById('empRate')?.value||0)||0, startDate: today, points: 0 });
+    { const isEdit = !!document.getElementById('editId')?.value; const pv = (document.getElementById('empPin')?.value || '').trim();
+      if (pv) database.ref('secrets/emp/' + id).set(pv); else if (!isEdit) database.ref('secrets/emp/' + id).set('1234'); }
     closeModal('empModal');
 }
-function deleteEmployee() { showAppDialog({icon:'<i class="fas fa-user-slash" style="color:white;"></i>',iconBg:'linear-gradient(135deg,#b91c1c,var(--danger))',title:t('confirm_title'),msg:t('alert_delete_employee_confirm'),confirmClass:'btn-danger',onConfirm:()=>{ database.ref(`employees/${document.getElementById('editId')?.value}`).remove().then(() => closeModal('empModal')); }}); }
+function deleteEmployee() { showAppDialog({icon:'<i class="fas fa-user-slash" style="color:white;"></i>',iconBg:'linear-gradient(135deg,#b91c1c,var(--danger))',title:t('confirm_title'),msg:t('alert_delete_employee_confirm'),confirmClass:'btn-danger',onConfirm:()=>{ const _did = document.getElementById('editId')?.value; database.ref(`employees/${_did}`).remove().then(() => { try { database.ref('secrets/emp/' + _did).remove(); } catch (e) {} closeModal('empModal'); }); }}); }
 function hideEmployee() { showAppDialog({icon:'<i class="fas fa-eye-slash" style="color:white;"></i>',iconBg:'linear-gradient(135deg,#b45309,var(--warning))',title:t('confirm_title'),msg:t('alert_hide_employee_confirm'),confirmClass:'btn-warning',onConfirm:()=>{ database.ref(`employees/${document.getElementById('editId')?.value}/hidden`).set(true).then(() => { closeModal('empModal'); showToast(t('alert_employee_hidden'), 'warning', t('alert_employee_hidden_title')); }); }}); }
 function showHiddenEmployees(keep) {
     const h = employees.filter(e => e.hidden);
@@ -9413,7 +9416,8 @@ function uploadImage() {
 }
 function updateProfile() {
     const u = {};
-    if (document.getElementById('newPin')?.value) u.empCode = document.getElementById('newPin').value;
+    const _np = document.getElementById('newPin')?.value;
+    if (_np) database.ref('secrets/emp/' + currentEmpId).set(String(_np)).then(() => showToast(t('alert_profile_updated'), 'success', t('alert_profile_updated_title'))).catch(() => showToast(t('error_sending_message'), 'danger'));
     if (document.getElementById('newPhone')?.value) u.phone = document.getElementById('newPhone').value;
     if (Object.keys(u).length) database.ref(`employees/${currentEmpId}`).update(u).then(() => showToast(t('alert_profile_updated'), 'success', t('alert_profile_updated_title')));
     closeModal('imageModal');
@@ -10661,7 +10665,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261220-2000';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261220-2100';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
