@@ -5025,13 +5025,23 @@ database.ref('settings/cloudinary').on('value', snap => {
 function cloudReady() { return !!(window._cld && window._cld.cloud && window._cld.preset); }
 async function cloudUpload(blob, name, cfg) {
     cfg = cfg || window._cld;
-    const fd = new FormData();
-    fd.append('file', blob, name || 'file');
-    fd.append('upload_preset', cfg.preset);
-    const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cfg.cloud)}/auto/upload`, { method: 'POST', body: fd });
-    let j = {}; try { j = await res.json(); } catch (e) {}
-    if (!res.ok || !j.secure_url) throw new Error((j.error && j.error.message) || 'upload failed');
-    return j.secure_url;
+    const once = async (nm) => {
+        const fd = new FormData();
+        fd.append('file', blob, nm || 'file');
+        fd.append('upload_preset', cfg.preset);
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cfg.cloud)}/auto/upload`, { method: 'POST', body: fd });
+        let j = {}; try { j = await res.json(); } catch (e) {}
+        if (!res.ok || !j.secure_url) throw new Error((j.error && j.error.message) || 'upload failed');
+        return j.secure_url;
+    };
+    try { return await once(name); }
+    catch (e) {
+        // بعض الامتدادات (مثل apk) مرفوضة في الاستضافة: نرفعها بامتداد محايد؛ الاسم الأصلي يبقى محفوظًا في الرسالة ويُستعاد عند التحميل
+        if (name && /\.[A-Za-z0-9]{1,8}$/.test(name) && /not allowed|extension|format|restrict/i.test(String(e && e.message))) {
+            for (const suf of ['.bin', '.zip']) { try { return await once(name + suf); } catch (e2) {} }
+        }
+        throw e;
+    }
 }
 // ═══ تسجيل الحضور لعدة أيام + التسجيل التلقائي ═══
 const _ymd = dt0 => dt0.getFullYear() + '-' + String(dt0.getMonth() + 1).padStart(2, '0') + '-' + String(dt0.getDate()).padStart(2, '0');
@@ -10290,7 +10300,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261220-0900';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261220-0930';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
