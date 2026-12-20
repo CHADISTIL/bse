@@ -8705,19 +8705,31 @@ function adminLogin() {
         }, () => authFailed(dt('sup_login_err')));
     } else finishAdminLogin(pin);
 }
-function finishAdminLogin(pin) {
-    const DIRECTOR_PIN = String.fromCharCode(49,55,48,55,48,55);
-    if (currentAdminRole === 'director' && pin === DIRECTOR_PIN) {
-        isAdmin = true; isDirector = true; isSupervisor = false;
-        localStorage.setItem('isAdmin', 'true');
-        localStorage.setItem('adminRole', 'director');
-        localStorage.removeItem('supId'); localStorage.removeItem('supName'); adminSessionStamp(); authOk();
-        showAdminUI(); closeModal('adminModal');
-        showToast(t('welcome_director'), 'success');
-        setTimeout(() => { try { getFCMToken(); } catch (e) {} }, 800);
-    } else {
-        authFailed(t('alert_wrong_pin'));
-    }
+const BC_WORKER = 'https://bc-electric-push.jawrab.workers.dev';
+const ADM_TX = {
+    ar: { net: 'تعذّر الاتصال بالخادم، حاول لاحقًا', lock: 'محاولات كثيرة خاطئة، أعد المحاولة بعد {m} دقيقة', cfg: 'خادم الدخول غير مهيّأ (DIRECTOR_PIN)' },
+    en: { net: 'Cannot reach the server, try again later', lock: 'Too many wrong attempts, try again in {m} min', cfg: 'Login server is not configured (DIRECTOR_PIN)' },
+    fr: { net: 'Serveur injoignable, réessayez plus tard', lock: 'Trop de tentatives, réessayez dans {m} min', cfg: 'Serveur de connexion non configuré (DIRECTOR_PIN)' }
+};
+async function finishAdminLogin(pin) {
+    const X = ADM_TX[currentLang] || ADM_TX.ar;
+    if (currentAdminRole !== 'director') { authFailed(t('alert_wrong_pin')); return; }
+    let st = 0, j = {};
+    try {
+        const r = await fetch(BC_WORKER + '/admin-login', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ pin }) });
+        st = r.status; j = await r.json().catch(() => ({}));
+    } catch (e) { showToast(X.net, 'danger'); return; }
+    if (st === 429) { showToast(X.lock.replace('{m}', Math.max(1, Math.ceil((j.retry || 60) / 60))), 'danger'); return; }
+    if (st === 501) { showToast(X.cfg, 'danger'); return; }
+    if (!(j && j.ok)) { authFailed(t('alert_wrong_pin')); return; }
+    try { localStorage.setItem('adminToken', j.token || ''); } catch (e) {}
+    isAdmin = true; isDirector = true; isSupervisor = false;
+    localStorage.setItem('isAdmin', 'true');
+    localStorage.setItem('adminRole', 'director');
+    localStorage.removeItem('supId'); localStorage.removeItem('supName'); adminSessionStamp(); authOk();
+    showAdminUI(); closeModal('adminModal');
+    showToast(t('welcome_director'), 'success');
+    setTimeout(() => { try { getFCMToken(); } catch (e) {} }, 800);
 }
 // إزالة توكن إشعارات هذا الجهاز من القاعدة عند الخروج (لكل خانة تحمل نفس التوكن: مدير أو موظف)
 function removeDeviceToken() {
@@ -10535,7 +10547,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261220-1130';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261220-1300';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
