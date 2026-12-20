@@ -47,3 +47,24 @@ jobs:
           code=$(curl -s -o /tmp/out.txt -w "%{http_code}" -X PUT -H "Authorization: Bearer $FB_TOKEN" --data-binary @firebase/database.rules.json "$DB/.settings/rules.json")
           echo "deploy status: $code"; cat /tmp/out.txt
           test "$code" = "200"
+      - name: Auth test (custom token sign-in) + authSeen
+        if: ${{ github.event.inputs.action == 'authtest' }}
+        run: |
+          python3 - <<'PY'
+          import os, time, json, requests
+          from google.oauth2 import service_account
+          import google.auth.crypt, google.auth.jwt
+          info = json.load(open(os.environ['GOOGLE_APPLICATION_CREDENTIALS']))
+          signer = google.auth.crypt.RSASigner.from_service_account_info(info)
+          now = int(time.time())
+          pl = {'iss': info['client_email'], 'sub': info['client_email'], 'aud': 'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit', 'iat': now, 'exp': now + 3000, 'uid': 'diag_test', 'claims': {'role': 'diag'}}
+          tok = google.auth.jwt.encode(signer, pl).decode()
+          r = requests.post('https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=AIzaSyC4MIj9F4OVgT-MztP5Kycl3GIBYM7QrEE', json={'token': tok, 'returnSecureToken': True})
+          print('signInWithCustomToken status:', r.status_code)
+          j = r.json()
+          print(json.dumps(j.get('error', {'ok': True}), ensure_ascii=False)[:600])
+          PY
+          echo "---- authSeen (shallow) ----"
+          curl -s -H "Authorization: Bearer $FB_TOKEN" "$DB/authSeen.json?shallow=true" | head -c 600; echo
+          echo "---- authSeen (versions/roles only) ----"
+          curl -s -H "Authorization: Bearer $FB_TOKEN" "$DB/authSeen.json" | python3 -c "import sys,json;d=json.load(sys.stdin) or {};[print(v.get('v'),v.get('r')) for v in d.values() if isinstance(v,dict)]"
