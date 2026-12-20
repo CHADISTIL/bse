@@ -37,7 +37,7 @@ export default {
 
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(origin) });
 
-    if (url.pathname === '/health') return new Response('BC Electric Worker Running v7.1', { status: 200, headers: corsHeaders(origin) });
+    if (url.pathname === '/health') return new Response('BC Electric Worker Running v7.2', { status: 200, headers: corsHeaders(origin) });
 
     // صورة الموظف كأيقونة للإشعار (مخزّنة base64 في قاعدة البيانات)
     if (request.method === 'GET' && url.pathname.startsWith('/avatar/')) {
@@ -392,11 +392,17 @@ async function handleLogin(request, env, origin) {
   if (phone && pin) {
     if (mode === 'supervisor') {
       const all = await fbGet(env, 'supervisors') || {};
-      const me = Object.values(all).find(u => u && _supNorm(u.phone) === _supNorm(phone) && String(u.pin) === pin);
+      const secs = await fbGet(env, 'secrets/sup') || {};
+      const me = Object.values(all).find(u => u && _supNorm(u.phone) === _supNorm(phone) && String(secs[u.id] != null ? secs[u.id] : (u.pin == null ? '' : u.pin)) === pin);
       if (me) { uid = 's_' + me.id; claims = { role: 'supervisor' }; extra = { id: me.id, name: me.name || '' }; }
     } else {
       const q = await fbGet(env, 'employees', 'orderBy=' + encodeURIComponent('"phone"') + '&equalTo=' + encodeURIComponent(JSON.stringify(phone)));
-      const emp = Object.values(q || {}).find(e => e && e.phone === phone && String(e.empCode) === pin);
+      let emp = null;
+      for (const e of Object.values(q || {})) {
+        if (!e || e.phone !== phone) continue;
+        const sec = await fbGet(env, 'secrets/emp/' + encodeURIComponent(e.id));
+        if (String(sec != null ? sec : (e.empCode == null ? '' : e.empCode)) === pin) { emp = e; break; }
+      }
       if (emp) { uid = 'e_' + emp.id; claims = { role: 'employee', empId: String(emp.id) }; extra = { id: emp.id, hidden: !!emp.hidden }; }
     }
   }

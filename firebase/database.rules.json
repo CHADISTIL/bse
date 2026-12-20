@@ -1,14 +1,108 @@
 {
   "rules": {
-    ".read": "auth != null",
-    ".write": "auth != null",
-
-    "calls": { ".read": true, ".write": true },
-    "notifications": { ".write": true },
-    "employees": {
-      ".indexOn": ["phone"],
-      "$e": { "messages": { ".read": true, ".write": true } }
+    "monthlyBonuses": {
+      ".read": "auth != null",
+      ".write": "auth != null"
     },
-    "status": { ".indexOn": ["state"] }
+    "payslipAccess": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "supervisors": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "auditLog": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "fcm_tokens": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "crew_data": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "workerState": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "presence": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "empPopups": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "staff": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "settings": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "gcalls": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "groups": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "groupMsgs": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "suspReq": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "authSeen": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "status": {
+      ".indexOn": [
+        "state"
+      ],
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "calls": {
+      ".read": true,
+      ".write": true
+    },
+    "notifications": {
+      ".read": "auth != null",
+      ".write": true
+    },
+    "employees": {
+      ".indexOn": [
+        "phone"
+      ],
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$e": {
+        "messages": {
+          ".read": true,
+          ".write": true
+        }
+      }
+    },
+    "secrets": {
+      "emp": {
+        "$id": {
+          ".read": "auth != null && (auth.token.role == 'director' || auth.token.role == 'supervisor') || auth.token.empId == $id",
+          ".write": "auth != null && (auth.token.role == 'director' || auth.token.role == 'supervisor') || auth.token.empId == $id"
+        }
+      },
+      "sup": {
+        ".read": "auth != null && auth.token.role == 'director'",
+        ".write": "auth != null && auth.token.role == 'director'"
+      }
+    }
   }
 }

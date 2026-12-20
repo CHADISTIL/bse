@@ -74,3 +74,38 @@ jobs:
           for p in employees supervisors auditLog payslipAccess "employees/1/messages" calls notifications; do
             echo "anonymous GET /$p -> $(curl -s -o /dev/null -w '%{http_code}' "$DB/$p.json?shallow=true")"
           done
+      - name: Migrate secrets (copy empCode/pin to secrets/*)
+        if: ${{ github.event.inputs.action == 'migrate' }}
+        run: |
+          python3 - <<'PY'
+          import os, json, requests
+          DB = os.environ['DB']; H = {'Authorization': 'Bearer ' + os.environ['FB_TOKEN']}
+          emps = requests.get(DB + '/employees.json', headers=H).json() or {}
+          sups = requests.get(DB + '/supervisors.json', headers=H).json() or {}
+          se, ss = {}, {}
+          for k, v in emps.items():
+              if isinstance(v, dict) and v.get('empCode') not in (None, ''): se[str(v.get('id', k))] = str(v['empCode'])
+          for k, v in sups.items():
+              if isinstance(v, dict) and v.get('pin') not in (None, ''): ss[str(v.get('id', k))] = str(v['pin'])
+          r1 = requests.patch(DB + '/secrets/emp.json', headers=H, data=json.dumps(se))
+          r2 = requests.patch(DB + '/secrets/sup.json', headers=H, data=json.dumps(ss))
+          print('employees copied:', len(se), r1.status_code, '| supervisors copied:', len(ss), r2.status_code)
+          PY
+      - name: Strip secrets from employees/supervisors (after client updated)
+        if: ${{ github.event.inputs.action == 'strip' }}
+        run: |
+          python3 - <<'PY'
+          import os, json, requests
+          DB = os.environ['DB']; H = {'Authorization': 'Bearer ' + os.environ['FB_TOKEN']}
+          se = requests.get(DB + '/secrets/emp.json', headers=H).json() or {}
+          ss = requests.get(DB + '/secrets/sup.json', headers=H).json() or {}
+          emps = requests.get(DB + '/employees.json?shallow=true', headers=H).json() or {}
+          sups = requests.get(DB + '/supervisors.json?shallow=true', headers=H).json() or {}
+          up = {}
+          for k in emps:
+              if str(k) in se: up['employees/%s/empCode' % k] = None
+          for k in sups:
+              if str(k) in ss: up['supervisors/%s/pin' % k] = None
+          r = requests.patch(DB + '/.json', headers=H, data=json.dumps(up))
+          print('stripped fields:', len(up), r.status_code)
+          PY
