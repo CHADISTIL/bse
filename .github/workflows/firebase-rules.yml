@@ -68,3 +68,9 @@ jobs:
           curl -s -H "Authorization: Bearer $FB_TOKEN" "$DB/authSeen.json?shallow=true" | head -c 600; echo
           echo "---- authSeen (versions/roles only) ----"
           curl -s -H "Authorization: Bearer $FB_TOKEN" "$DB/authSeen.json" | python3 -c "import sys,json;d=json.load(sys.stdin) or {};[print(v.get('v'),v.get('r')) for v in d.values() if isinstance(v,dict)]"
+      - name: Anonymous access check
+        if: ${{ github.event.inputs.action == 'deploy' }}
+        run: |
+          for p in employees supervisors auditLog payslipAccess "employees/1/messages" calls notifications; do
+            echo "anonymous GET /$p -> $(curl -s -o /dev/null -w '%{http_code}' "$DB/$p.json?shallow=true")"
+          done

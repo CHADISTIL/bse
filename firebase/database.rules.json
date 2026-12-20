@@ -1,26 +1,14 @@
 {
   "rules": {
-    ".read": true,
-    ".write": true,
+    ".read": "auth != null",
+    ".write": "auth != null",
 
+    "calls": { ".read": true, ".write": true },
+    "notifications": { ".write": true },
     "employees": {
-      ".indexOn": ["phone"]
+      ".indexOn": ["phone"],
+      "$e": { "messages": { ".read": true, ".write": true } }
     },
-
-    "notifications": {
-      ".read": true,
-      ".write": true
-    },
-
-    "fcm_tokens": {
-      ".read": true,
-      ".write": true
-    },
-
-    "status": {
-      ".indexOn": ["state"],
-      ".read": true,
-      ".write": true
-    }
+    "status": { ".indexOn": ["state"] }
   }
 }
