@@ -64,6 +64,10 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         #composePrev .cp-x{z-index:20;position:absolute;top:12px;right:16px;left:auto;width:26px;height:26px;border-radius:50%;border:none;background:rgba(15,23,42,.6);color:#fff;font-size:.8rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
         .lpv{display:block;width:250px;max-width:100%;border-radius:14px;overflow:hidden;background:rgba(0,0,0,.14);margin-top:6px;text-decoration:none;color:inherit;cursor:pointer;direction:ltr;text-align:left;position:relative}
         .chat-message.admin .lpv, .chat-message:not(.employee) .lpv{background:rgba(100,116,139,.13)}
+        .lpv.pw .pwr{display:flex;align-items:center;gap:11px;padding:11px}
+        .lpv.pw .pwi{width:58px;height:58px;border-radius:14px;flex:0 0 58px;object-fit:cover;background:rgba(255,255,255,.9);box-shadow:0 1px 5px rgba(0,0,0,.25)}
+        .lpv.pw .pwn{min-width:0;flex:1}
+        .lpv.pw .lpd{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
         .lpv .lpi{display:block;width:100%;aspect-ratio:1.91/1;object-fit:cover;background:rgba(0,0,0,.12)}
         .lpv .lpp{position:absolute;left:50%;top:0;margin-top:calc((250px / 1.91) / 2 - 22px);transform:translateX(-50%);width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.95rem}
         .lpv .lpt{padding:9px 11px 10px}
@@ -10444,7 +10448,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261220-1000';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261220-1030';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -10963,7 +10967,7 @@ async function linkPreviewData(u) {
     for (const base of bases) {
         try {
             const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 10000);
-            const r = await fetch(base + '/link-preview?v=4&url=' + encodeURIComponent(u), { signal: ctl.signal }); clearTimeout(tm);
+            const r = await fetch(base + '/link-preview?v=5&url=' + encodeURIComponent(u), { signal: ctl.signal }); clearTimeout(tm);
             if (!r.ok) throw new Error('HTTP ' + r.status);
             const j = await r.json(); if (j && (j.title || j.image || (j.kind === 'map' && (j.url || j.lat != null)))) { d = j; break; } else console.error('link-preview: empty result');
         } catch (e) { console.error('link-preview ' + (e && (e.name + ': ' + e.message))); }
@@ -10989,6 +10993,13 @@ function lpBuildCard(u, d) {
         const im = a.querySelector('img'); if (d.icon) { im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = d.icon; } else im.style.visibility = 'hidden';
         a.querySelector('em').innerHTML = d.rating ? d.rating.toFixed(1) + ' <i class="fas fa-star" style="font-size:.8em"></i>' : 'Google Play';
         a.querySelector('u span').textContent = L.install;
+    } else if (!d.image && d.icon) {
+        a.className = 'lpv pw';
+        a.innerHTML = `<div class="pwr"><img class="pwi" alt=""><div class="pwn"><div class="lps"><i class="fas fa-globe"></i><span></span></div><div class="lph"></div><div class="lpd"></div></div></div>`;
+        a.querySelector('.lps span').textContent = d.site || host;
+        const hh = a.querySelector('.lph'); if (d.title) hh.textContent = d.title; else hh.remove();
+        const dd = a.querySelector('.lpd'); if (d.desc) dd.textContent = d.desc; else dd.remove();
+        const pi = a.querySelector('.pwi'); pi.onerror = () => { pi.style.visibility = 'hidden'; }; pi.referrerPolicy = 'no-referrer'; pi.src = d.icon;
     } else {
         a.className = 'lpv';
         a.innerHTML = (d.image ? `<img class="lpi" alt="" loading="lazy">` : '') + (d.image && d.kind === 'video' ? `<span class="lpp"><i class="fas fa-play" style="margin-left:3px;"></i></span>` : '') +
