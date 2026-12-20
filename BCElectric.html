@@ -2110,7 +2110,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
             <div class="form-row"><input type="text" id="empRole" class="input" data-ph="emp_role_placeholder" placeholder="المسمى الوظيفي"></div>
             <div class="form-row"><input type="tel" id="empPhone" class="input" data-ph="emp_phone_placeholder" placeholder="رقم الهاتف"></div>
             <div class="form-row"><input type="number" id="empRate" class="input" data-ph="emp_rate_placeholder" placeholder="الأجر اليومي (دج)"></div>
-            <div class="form-row"><input type="password" id="empPin" class="input" data-ph="emp_pin_placeholder" placeholder="رمز الدخول (4 أرقام)" maxlength="4"></div>
+            <div class="form-row"><input type="password" id="empPin" class="input" data-ph="emp_pin_placeholder" placeholder="رمز الدخول (4 إلى 6 أرقام)" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-numpin></div>
             <div style="display:flex; gap:8px; margin-top:8px;">
                 <button class="btn btn-primary" style="flex:2;" onclick="saveEmployee()" data-i18n="save">حفظ</button>
                 <button id="hideBtn" class="btn btn-warning" style="flex:1; display:none;" onclick="hideEmployee()" data-i18n="hide">إخفاء</button>
@@ -2145,7 +2145,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
                 <div id="supFormTitle" style="font-size:.75rem;font-weight:800;color:var(--purple);margin-bottom:10px;"><i class="fas fa-user-plus"></i> <span></span></div>
                 <input type="text" id="supName" class="input" style="margin-bottom:8px;" maxlength="40">
                 <input type="tel" id="supPhone" class="input" inputmode="tel" style="margin-bottom:8px;" maxlength="20">
-                <input type="text" id="supCode" class="input" inputmode="numeric" style="letter-spacing:4px;font-family:monospace;margin-bottom:10px;" maxlength="6">
+                <input type="password" id="supCode" class="input" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-numpin style="letter-spacing:4px;font-family:monospace;margin-bottom:10px;" maxlength="6">
                 <div style="display:flex; gap:8px;">
                     <button class="btn btn-purple" style="flex:1;" onclick="saveSupervisor()"><i class="fas fa-save"></i> <span data-i18n="save">حفظ</span></button>
                     <button class="btn btn-outline" id="supCancelBtn" style="display:none;" onclick="resetSupForm()"><i class="fas fa-times"></i></button>
@@ -2173,7 +2173,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
                 <p style="font-size:0.85rem; color:var(--text-secondary);" data-i18n="click_to_upload">اضغط لاختيار صورة</p>
                 <input type="file" id="imageInput" hidden accept="image/*" onchange="uploadImage()">
             </div>
-            <div class="form-row"><input type="password" id="newPin" class="input" data-ph="new_pin_placeholder" placeholder="رمز جديد (4 أرقام)" maxlength="4"></div>
+            <div class="form-row"><input type="password" id="newPin" class="input" data-ph="new_pin_placeholder" placeholder="رمز جديد (4 إلى 6 أرقام)" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-numpin></div>
             <div class="form-row"><input type="tel" id="newPhone" class="input" data-ph="new_phone_placeholder" placeholder="رقم هاتف جديد"></div>
             <button class="btn btn-primary btn-block" onclick="updateProfile()" data-i18n="save_changes">حفظ التغييرات</button>
         </div>
@@ -2744,7 +2744,7 @@ const localization = {
         special_work_participants:"العمال المشاركون",special_work_rate_per_worker:"أجر كل عامل",
         special_work_total:"المبلغ الإجمالي",select_workers:"اختيار العمال",
         full_name:"الاسم الكامل",job_title:"المسمى الوظيفي",phone_number:"رقم الهاتف",
-        pin_placeholder:"رمز الدخول (4 أرقام)",new_pin_placeholder:"رمز جديد (4 أرقام)",new_phone_placeholder:"رقم هاتف جديد",
+        pin_placeholder:"رمز الدخول (4 إلى 6 أرقام)",new_pin_placeholder:"رمز جديد (4 إلى 6 أرقام)",new_phone_placeholder:"رقم هاتف جديد",
         search_employee:"ابحث باسم موظف...",type_message:"اكتب رسالتك...",pin_code:"الرمز السري",admin_pin_code:"الرمز السري للإدارة",enter_pin:"أدخل الرمز السري",or:"أو",
         special_share_label:"حصتك من العمل",
         duration:"المدة",
@@ -2766,14 +2766,14 @@ const localization = {
         propose_share_sent:"تم إرسال اقتراحك بنجاح",
         share_request_title:"طلب موافقة على الحصة",
         phone_placeholder:"أدخل رقم الهاتف",
-        pin_login_placeholder:"الرمز السري (4 أرقام)",
+        pin_login_placeholder:"الرمز السري (4 إلى 6 أرقام)",
         admin_pin_placeholder:"أدخل رمز الإدارة",
         enter_data:"الرجاء إدخال جميع البيانات",
         emp_name_placeholder:"الاسم الكامل للموظف",
         emp_role_placeholder:"المسمى الوظيفي",
         emp_phone_placeholder:"رقم الهاتف",
         emp_rate_placeholder:"الأجر اليومي (دج)",
-        emp_pin_placeholder:"رمز الدخول (4 أرقام)",
+        emp_pin_placeholder:"رمز الدخول (4 إلى 6 أرقام)",
         ot_placeholder:"ساعات إضافية",
         exp_placeholder:"المصروف (دج)",
         rating_placeholder:"التقييم (1-5)",
@@ -2835,15 +2835,15 @@ const localization = {
         request_value:"القيمة",
         request_note:"ملاحظة (اختياري)",
         send_request_btn:"إرسال الطلب",
-        new_pin_placeholder:"رمز جديد (4 أرقام)",
+        new_pin_placeholder:"رمز جديد (4 إلى 6 أرقام)",
         new_phone_placeholder:"رقم هاتف جديد",
         emp_name_placeholder:"الاسم الكامل للموظف",
         emp_role_placeholder:"المسمى الوظيفي",
         emp_phone_placeholder:"رقم الهاتف",
         emp_rate_placeholder:"الأجر اليومي (دج)",
-        emp_pin_placeholder:"رمز الدخول (4 أرقام)",
+        emp_pin_placeholder:"رمز الدخول (4 إلى 6 أرقام)",
         phone_placeholder:"أدخل رقم الهاتف",
-        pin_login_placeholder:"الرمز السري (4 أرقام)",
+        pin_login_placeholder:"الرمز السري (4 إلى 6 أرقام)",
         admin_pin_placeholder:"أدخل رمز الإدارة",
         search_placeholder:"ابحث باسم موظف...",
         type_message_placeholder:"اكتب رسالتك هنا...",
@@ -2873,13 +2873,13 @@ const localization = {
         request_value:"القيمة",
         request_note:"ملاحظة (اختياري)",
         send_request_btn:"إرسال الطلب",
-        new_pin_placeholder:"رمز جديد (4 أرقام)",
+        new_pin_placeholder:"رمز جديد (4 إلى 6 أرقام)",
         new_phone_placeholder:"رقم هاتف جديد",
         emp_name_placeholder:"الاسم الكامل للموظف",
         emp_role_placeholder:"المسمى الوظيفي",
         emp_phone_placeholder:"رقم الهاتف",
         emp_rate_placeholder:"الأجر اليومي (دج)",
-        emp_pin_placeholder:"رمز الدخول (4 أرقام)",
+        emp_pin_placeholder:"رمز الدخول (4 إلى 6 أرقام)",
         phone_placeholder:"أدخل رقم الهاتف",
         role_supervisor:"مشرف",
         role_director:"مدير",
@@ -3060,11 +3060,11 @@ localization.en = {
     dark_mode:"Dark Mode",dark_mode_desc:"Reduce eye strain at night",
     choose_theme:"Choose Theme",theme_blue:"Blue",theme_teal:"Teal",
     theme_purple:"Purple",theme_rose:"Rose",theme_amber:"Amber",
-    new_pin_placeholder:"New PIN (4 digits)",new_phone_placeholder:"New phone number",
+    new_pin_placeholder:"New PIN (4 to 6 digits)",new_phone_placeholder:"New phone number",
     emp_name_placeholder:"Full employee name",emp_role_placeholder:"Job title",
     emp_phone_placeholder:"Phone number",emp_rate_placeholder:"Daily wage (DZD)",
-    emp_pin_placeholder:"Login PIN (4 digits)",phone_placeholder:"Enter phone number",
-    pin_login_placeholder:"Secret PIN (4 digits)",admin_pin_placeholder:"Enter admin PIN",
+    emp_pin_placeholder:"Login PIN (4 to 6 digits)",phone_placeholder:"Enter phone number",
+    pin_login_placeholder:"Secret PIN (4 to 6 digits)",admin_pin_placeholder:"Enter admin PIN",
     search_placeholder:"Search employee name...",type_message_placeholder:"Type your message here...",
     holiday_request:"Holiday Request",expense_request:"Expense Request",
     raise_request_label:"Raise Request",request_value:"Value",
@@ -3416,15 +3416,15 @@ localization.en = {
     enter_fixed_amount:"Enter amount",
     total_exceeds_warning:"Total exceeds the overall amount",
     your_calculated_share:"Your calculated share",
-    new_pin_placeholder:"New PIN (4 digits)",
+    new_pin_placeholder:"New PIN (4 to 6 digits)",
     new_phone_placeholder:"New phone number",
     emp_name_placeholder:"Full employee name",
     emp_role_placeholder:"Job title",
     emp_phone_placeholder:"Phone number",
     emp_rate_placeholder:"Daily wage (DZD)",
-    emp_pin_placeholder:"Login PIN (4 digits)",
+    emp_pin_placeholder:"Login PIN (4 to 6 digits)",
     phone_placeholder:"Enter phone number",
-    pin_login_placeholder:"Secret PIN (4 digits)",
+    pin_login_placeholder:"Secret PIN (4 to 6 digits)",
     admin_pin_placeholder:"Enter admin PIN",
     search_placeholder:"Search employee name...",
     type_message_placeholder:"Type your message here...",
@@ -3546,11 +3546,11 @@ localization.fr = { ...localization.en,
     no_participants:"Aucun participant",
     total_exceeds_warning:"Total des propositions dépasse le montant global",
     your_calculated_share:"Votre part calculée",
-    new_pin_placeholder:"Nouveau code PIN (4 chiffres)", new_phone_placeholder:"Nouveau numéro de téléphone",
+    new_pin_placeholder:"Nouveau code PIN (4 à 6 chiffres)", new_phone_placeholder:"Nouveau numéro de téléphone",
     emp_name_placeholder:"Nom complet de l'employé", emp_role_placeholder:"Titre du poste",
     emp_phone_placeholder:"Numéro de téléphone", emp_rate_placeholder:"Salaire journalier (DA)",
-    emp_pin_placeholder:"Code PIN (4 chiffres)", phone_placeholder:"Entrez le numéro de téléphone",
-    pin_login_placeholder:"Code PIN (4 chiffres)", admin_pin_placeholder:"Entrez le code Admin",
+    emp_pin_placeholder:"Code PIN (4 à 6 chiffres)", phone_placeholder:"Entrez le numéro de téléphone",
+    pin_login_placeholder:"Code PIN (4 à 6 chiffres)", admin_pin_placeholder:"Entrez le code Admin",
     search_placeholder:"Rechercher un employé...", type_message_placeholder:"Tapez votre message ici...",
     holiday_request:"Demande de congé", expense_request:"Demande de dépense",
     raise_request_label:"Demande d'augmentation", request_value:"Valeur",
@@ -3895,7 +3895,7 @@ Object.assign(localization.ar, {
     contact_chat: 'مراسلة', call_btn: 'اتصال', hidden_chat_unread: 'رسائل جديدة'
 });
 Object.assign(localization.en, {
-    employee: 'Employee', full_name: 'Full name', job_title: 'Job title', phone_number: 'Phone number', pin_placeholder: 'Login code (4 digits)',
+    employee: 'Employee', full_name: 'Full name', job_title: 'Job title', phone_number: 'Phone number', pin_placeholder: 'Login code (4 to 6 digits)',
     special_work_notes: 'Work details', special_work_notes_ph: 'Write the details of the special work...',
     reject_share: 'Reject / adjust', propose_share: 'Propose a new share', share_pending_approval: 'Waiting for everyone\'s approval', share_rejected_by: 'Rejected by',
     alert_no_data: 'No data',
@@ -3910,7 +3910,7 @@ Object.assign(localization.en, {
 });
 Object.assign(localization.fr, {
     audio_call: 'Appel vocal', video_call: 'Appel vidéo', call_ended: 'Appel terminé', incoming_call: 'Appel entrant', call_from: 'Appel de', answer: 'Répondre', reject_call: 'Refuser', end_call: 'Raccrocher',
-    employee: 'Employé', full_name: 'Nom complet', job_title: 'Poste', phone_number: 'Numéro de téléphone', pin_placeholder: 'Code de connexion (4 chiffres)',
+    employee: 'Employé', full_name: 'Nom complet', job_title: 'Poste', phone_number: 'Numéro de téléphone', pin_placeholder: 'Code de connexion (4 à 6 chiffres)',
     special_work_notes: 'Détails du travail', special_work_notes_ph: 'Écrivez les détails du travail exceptionnel...',
     reject_share: 'Refuser / modifier', propose_share: 'Proposer une nouvelle part', share_pending_approval: 'En attente de l\'approbation de tous', share_rejected_by: 'Refusé par',
     alert_no_data: 'Aucune donnée',
@@ -7022,7 +7022,7 @@ function saveSupervisor() {
     if (!isDirector) return;
     const g = i => (document.getElementById(i)?.value || '').trim();
     const name = g('supName'), phone = g('supPhone'), pin = g('supCode'), eid = g('supEditId');
-    if (!name || supNorm(phone).length < 8 || pin.length < 4) { showToast(dt('sup_invalid'), 'warning'); return; }
+    if (!name || supNorm(phone).length < 8 || !bcPinOk(pin)) { showToast(dt('sup_invalid'), 'warning'); return; }
     const dup = Object.values(window._sups || {}).find(u => supNorm(u.phone) === supNorm(phone) && u.id !== eid);
     if (dup) { showToast(dt('sup_dup'), 'warning'); return; }
     const id = eid || ('sup_' + Date.now().toString(36));
@@ -8899,6 +8899,7 @@ function saveEmployee() {
     const id = document.getElementById('editId')?.value || Date.now();
     const name = document.getElementById('empName')?.value;
     if (!name) { showToast(t('alert_name_required'), 'warning'); return; }
+    { const _pv = (document.getElementById('empPin')?.value || '').trim(); if (_pv && !bcPinOk(_pv)) { showToast(({ ar: 'الرمز يجب أن يكون من 4 إلى 6 أرقام فقط', en: 'PIN must be 4 to 6 digits only', fr: 'Le code doit contenir 4 à 6 chiffres' })[currentLang] || 'PIN must be 4 to 6 digits', 'warning'); return; } }
     database.ref(`employees/${id}`).update({ id: parseInt(id), name, role: document.getElementById('empRole')?.value||'', phone: document.getElementById('empPhone')?.value||'', dailyRate: parseFloat(document.getElementById('empRate')?.value||0)||0, startDate: today, points: 0 });
     { const isEdit = !!document.getElementById('editId')?.value; const pv = (document.getElementById('empPin')?.value || '').trim();
       if (pv) database.ref('secrets/emp/' + id).set(pv); else if (!isEdit) database.ref('secrets/emp/' + id).set('1234'); }
@@ -9417,6 +9418,7 @@ function uploadImage() {
 function updateProfile() {
     const u = {};
     const _np = document.getElementById('newPin')?.value;
+    if (_np && !bcPinOk(_np)) { showToast(({ ar: 'الرمز يجب أن يكون من 4 إلى 6 أرقام فقط', en: 'PIN must be 4 to 6 digits only', fr: 'Le code doit contenir 4 à 6 chiffres' })[currentLang] || 'PIN must be 4 to 6 digits', 'warning'); return; }
     if (_np) database.ref('secrets/emp/' + currentEmpId).set(String(_np)).then(() => showToast(t('alert_profile_updated'), 'success', t('alert_profile_updated_title'))).catch(() => showToast(t('error_sending_message'), 'danger'));
     if (document.getElementById('newPhone')?.value) u.phone = document.getElementById('newPhone').value;
     if (Object.keys(u).length) database.ref(`employees/${currentEmpId}`).update(u).then(() => showToast(t('alert_profile_updated'), 'success', t('alert_profile_updated_title')));
@@ -10665,7 +10667,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261220-2100';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261220-2200';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -11361,7 +11363,7 @@ Object.assign(DT, {
   sup_add:['إضافة مشرف','Add supervisor','Ajouter un superviseur'],
   sup_edit:['تعديل المشرف','Edit supervisor','Modifier le superviseur'],
   sup_none:['لا يوجد مشرفون بعد','No supervisors yet','Aucun superviseur'],
-  sup_invalid:['أدخل الاسم ورقم هاتف صحيحًا ورمزًا من 4 أرقام على الأقل','Enter a name, a valid phone and a code of at least 4 digits','Saisissez un nom, un téléphone valide et un code d\'au moins 4 chiffres'],
+  sup_invalid:['أدخل الاسم ورقم هاتف صحيحًا ورمزًا من 4 إلى 6 أرقام','Enter a name, a valid phone and a code of at least 4 digits','Saisissez un nom, un téléphone valide et un code d\'au moins 4 chiffres'],
   sup_dup:['رقم الهاتف مستخدم لمشرف آخر','This phone belongs to another supervisor','Ce numéro appartient déjà à un autre superviseur'],
   sup_confirm_del:['حذف المشرف «{n}»؟ سيُمنع من الدخول فورًا.','Delete supervisor "{n}"? Access will be revoked immediately.','Supprimer le superviseur « {n} » ? Son accès sera révoqué.'],
   sup_login_err:['رقم الهاتف أو الرمز غير صحيح','Incorrect phone number or code','Téléphone ou code incorrect'],
@@ -11387,7 +11389,7 @@ Object.assign(DT, {
   au_wrong:['رقم الهاتف أو الرمز غير صحيح · تبقّت {n} محاولات','Wrong phone or code · {n} attempts left','Téléphone ou code incorrect · {n} essais restants'],
   au_wrong_dir:['رمز خاطئ · تبقّت {n} محاولات','Wrong code · {n} attempts left','Code incorrect · {n} essais restants'],
   au_locked:['محاولات كثيرة. انتظر {s} ثانية','Too many attempts. Wait {s} s','Trop d\'essais. Patientez {s} s'],
-  au_need:['أدخل رقم الهاتف ورمزًا من 4 أرقام على الأقل','Enter your phone and at least 4 digits','Saisissez le téléphone et au moins 4 chiffres'],
+  au_need:['أدخل رقم الهاتف ورمزًا من 4 إلى 6 أرقام','Enter your phone and at least 4 digits','Saisissez le téléphone et au moins 4 chiffres'],
   au_bio_ask:['تفعيل الدخول بالبصمة على هذا الجهاز؟','Enable fingerprint login on this device?','Activer la connexion par empreinte sur cet appareil ?'],
   au_bio_yes:['تفعيل','Enable','Activer'],
   au_bio_no:['لاحقًا','Later','Plus tard'],
@@ -11414,8 +11416,23 @@ window.dtApply = function() {
 };
 setInterval(() => { try { dtApply(); } catch (e) {} }, 60000);
 
+// حقول الرموز: أرقام فقط (4 إلى 6) مع زر إظهار/إخفاء
+function bcPinOk(v) { return /^[0-9]{4,6}$/.test(String(v || '')); }
+function bcInitNumPins() {
+    document.querySelectorAll('input[data-numpin]').forEach(inp => {
+        if (inp._np) return; inp._np = 1;
+        inp.addEventListener('input', () => { const c = inp.value.replace(/[^0-9\u0660-\u0669]/g, '').replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x660)).slice(0, 6); if (c !== inp.value) inp.value = c; });
+        const w = document.createElement('div'); w.style.cssText = 'position:relative;' + (inp.style.marginBottom ? 'margin-bottom:' + inp.style.marginBottom + ';' : '');
+        inp.parentNode.insertBefore(w, inp); w.appendChild(inp); inp.style.marginBottom = '0'; inp.style.paddingInlineEnd = '44px';
+        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'show'); b.innerHTML = '<i class="fas fa-eye"></i>';
+        b.style.cssText = 'position:absolute;top:50%;inset-inline-end:8px;transform:translateY(-50%);background:none;border:0;color:var(--text-secondary);font-size:1rem;padding:8px;cursor:pointer;';
+        b.onclick = () => { const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; b.firstChild.className = show ? 'fas fa-eye-slash' : 'fas fa-eye'; };
+        w.appendChild(b);
+    });
+}
+document.addEventListener('DOMContentLoaded', bcInitNumPins); setTimeout(bcInitNumPins, 0);
 const AU = { open: false, mode: 'employee', pin: '', max: 4, eye: false, pending: null, viaBio: false };
-const AU_MAX = { employee: 4, supervisor: 6, director: 6 };
+const AU_MAX = { employee: 6, supervisor: 6, director: 6 };
 function auLockInfo() { try { return JSON.parse(localStorage.getItem('auLock') || '{}'); } catch (e) { return {}; } }
 function auLockSave(o) { try { localStorage.setItem('auLock', JSON.stringify(o)); } catch (e) {} }
 function auLeft() { const l = auLockInfo(); return l.until && l.until > Date.now() ? Math.ceil((l.until - Date.now()) / 1000) : 0; }
@@ -11477,8 +11494,7 @@ function authKey(d) {
     const w = auLeft(); if (w) { authMsg(dt('au_locked').replace('{s}', w)); return; }
     if (AU.pin.length >= AU.max) return;
     AU.pin += String(d); authRenderDots(); authMsg(''); authRenderEnter();
-    if (AU.mode === 'employee' && AU.pin.length === 4) setTimeout(authSubmit, 120);
-    else if (AU.mode === 'director' && AU.pin.length === 6) setTimeout(authSubmit, 120);
+    if (AU.pin.length === 6 && (AU.mode === 'employee' || AU.mode === 'director')) setTimeout(authSubmit, 120);
 }
 function authDel() { AU.pin = AU.pin.slice(0, -1); authRenderDots(); authMsg(''); authRenderEnter(); }
 function authSubmit() {
