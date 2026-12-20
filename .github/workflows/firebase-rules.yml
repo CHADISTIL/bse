@@ -14,26 +14,36 @@ jobs:
       DB: https://faddi-410e9-default-rtdb.firebaseio.com
     steps:
       - uses: actions/checkout@v4
-      - id: auth
-        uses: google-github-actions/auth@v2
+      - uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.FIREBASE_RULES_SA }}
-          token_format: access_token
-          access_token_scopes: https://www.googleapis.com/auth/firebase.database,https://www.googleapis.com/auth/userinfo.email
+      - name: Mint access token
+        run: |
+          pip install -q google-auth requests
+          python3 - <<'PY'
+          import os
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import Request
+          c = service_account.Credentials.from_service_account_file(os.environ['GOOGLE_APPLICATION_CREDENTIALS'], scopes=['https://www.googleapis.com/auth/firebase.database','https://www.googleapis.com/auth/userinfo.email'])
+          c.refresh(Request())
+          print('::add-mask::' + c.token)
+          open(os.environ['GITHUB_ENV'], 'a').write('FB_TOKEN=' + c.token + '\n')
+          print('token ok for', c.service_account_email)
+          PY
       - name: Current rules
         run: |
           echo "---- القواعد الحالية ----"
-          curl -s -H "Authorization: Bearer ${{ steps.auth.outputs.access_token }}" "$DB/.settings/rules.json"
+          curl -s -H "Authorization: Bearer $FB_TOKEN" "$DB/.settings/rules.json"
           echo
       - name: Top-level node names (no data)
         run: |
-          curl -s -H "Authorization: Bearer ${{ steps.auth.outputs.access_token }}" "$DB/.json?shallow=true"
+          curl -s -H "Authorization: Bearer $FB_TOKEN" "$DB/.json?shallow=true"
           echo
       - name: Deploy rules
         if: ${{ github.event.inputs.action == 'deploy' }}
         run: |
           test -f firebase/database.rules.json
           python3 -c "import json;json.load(open('firebase/database.rules.json'))"
-          code=$(curl -s -o /tmp/out.txt -w "%{http_code}" -X PUT -H "Authorization: Bearer ${{ steps.auth.outputs.access_token }}" --data-binary @firebase/database.rules.json "$DB/.settings/rules.json")
+          code=$(curl -s -o /tmp/out.txt -w "%{http_code}" -X PUT -H "Authorization: Bearer $FB_TOKEN" --data-binary @firebase/database.rules.json "$DB/.settings/rules.json")
           echo "deploy status: $code"; cat /tmp/out.txt
           test "$code" = "200"
