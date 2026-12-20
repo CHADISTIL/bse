@@ -68,6 +68,13 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         .lpv.pw .pwi{width:58px;height:58px;border-radius:14px;flex:0 0 58px;object-fit:cover;background:rgba(255,255,255,.9);box-shadow:0 1px 5px rgba(0,0,0,.25)}
         .lpv.pw .pwn{min-width:0;flex:1}
         .lpv.pw .lpd{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+        #pasteBox{display:none;padding:8px 12px 0}
+        #pasteBox .pb-in{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px}
+        #pasteBox .pb-i{position:relative;flex:0 0 auto}
+        #pasteBox .pb-i img{display:block;height:84px;max-width:150px;object-fit:cover;border-radius:12px;box-shadow:0 1px 5px rgba(0,0,0,.25)}
+        #pasteBox .pb-x{position:absolute;top:-6px;inset-inline-end:-6px;width:24px;height:24px;border-radius:50%;border:none;background:#ef4444;color:#fff;font-size:.7rem;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+        #pasteBox .pb-h{font-size:.7rem;opacity:.7;margin-top:2px}
+        .img-cap{font-size:.86rem;line-height:1.45;margin-top:4px;max-width:260px;word-break:break-word;unicode-bidi:plaintext;text-align:start}
         .chat-upl .upl-row{display:flex;align-items:center;gap:8px;margin-top:6px;min-width:150px}
         .chat-upl .upl-bar{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden;position:relative}
         .chat-upl .upl-bar i{display:block;height:100%;width:0;background:#fff;border-radius:3px;transition:width .2s}
@@ -1928,6 +1935,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
                 <div id="typingRow"><span class="typ-b"><i></i><i></i><i></i></span><span id="typingTxt"></span></div>
             </div>
             <div class="chat-bottom">
+                <div id="pasteBox"></div>
                 <div id="composePrev"></div>
                 <div id="replyStrip"><i class="fas fa-reply" style="color:var(--accent,#3b82f6);"></i><div class="rs-b"><b></b><span></span></div><button type="button" onclick="clearReply()"><i class="fas fa-times"></i></button></div>
                 <div class="chat-input-area">
@@ -9536,7 +9544,7 @@ function isMine(m) {
 }
 function gColor(name) { let h = 0; String(name || '').split('').forEach(c => { h = (h * 31 + c.charCodeAt(0)) % 360; }); return `hsl(${h},90%,84%)`; }
 function msgSnippet(m) {
-    if (m.type === 'image') return t('photo');
+    if (m.type === 'image') return t('photo') + (m.caption ? ': ' + String(m.caption).slice(0, 60) : '');
     if (m.type === 'file') return (m.fileName || t('file_label'));
     if (m.type === 'audio') return t('voice_msg') + ' ' + voiceFmt(m.duration);
     const tx = String(m.text || ''), mu = tx.match(/^\s*(https?:\/\/[^\s<>"']+)\s*$/i);
@@ -9554,7 +9562,7 @@ function hlText(raw) {
 
 // ─── فتح المحادثات ───
 function chatResetUI() {
-    clearReply(); try { composePrevClear(); } catch (e) {}
+    clearReply(); try { composePrevClear(); pasteClear(); } catch (e) {}
     _chatQ = ''; _chatHits = []; _chatHitI = -1; _chatShown = CHAT_PAGE; _chatForceBottom = true;
     const b = $id('chatSearchBar'), i = $id('chatSearchInp'); if (b) b.style.display = 'none'; if (i) i.value = '';
 }
@@ -9769,7 +9777,8 @@ function chatBubble(m, cont) {
     let inner = '';
     if (m.type === 'image') {
         inner = `<img class="chat-img" style="pointer-events:auto;max-width:200px;max-height:200px;border-radius:10px;cursor:pointer;display:block;margin-bottom:4px;-webkit-touch-callout:none;">`;
-        if (m.fileName) inner += `<small style="opacity:0.7;">${hlText(m.fileName)}</small>`;
+        if (m.caption) inner += `<div class="img-cap">${linkifyHtml(m.caption)}</div>`;
+        else if (m.fileName && !/^image-\d+(?:-\d+)?\.\w+$/.test(m.fileName)) inner += `<small style="opacity:0.7;">${hlText(m.fileName)}</small>`;
     } else if (m.type === 'file') {
         const ext = (m.fileName || '').split('.').pop().toLowerCase();
         const icon = { pdf: 'fa-file-pdf', doc: 'fa-file-word', docx: 'fa-file-word', xls: 'fa-file-excel', xlsx: 'fa-file-excel', mp3: 'fa-file-audio', mp4: 'fa-file-video' }[ext] || 'fa-file';
@@ -9827,7 +9836,7 @@ function chatRender() {
     _chatHits = [];
     if (_chatQ) {
         const ql = _chatQ.toLowerCase();
-        ms.forEach(m => { if (m.type !== 'call' && (String(m.text || '').toLowerCase().includes(ql) || String(m.fileName || '').toLowerCase().includes(ql))) _chatHits.push(m.id); });
+        ms.forEach(m => { if (m.type !== 'call' && (String(m.text || '').toLowerCase().includes(ql) || String(m.caption || '').toLowerCase().includes(ql) || String(m.fileName || '').toLowerCase().includes(ql))) _chatHits.push(m.id); });
         if (_chatHitI < 0 || _chatHitI >= _chatHits.length) _chatHitI = _chatHits.length - 1;
     }
     // نعرض آخر الرسائل فقط (تحميل أسرع)؛ الأقدم تُضاف تدريجيًا عند صعود المستخدم
@@ -9939,7 +9948,7 @@ function chatNotify(message, fileKind, now) {
     database.ref(`groups/${gid}/last`).set({ text: message, ts: now, sender: s, senderName: myLabel() });
     return database.ref('notifications').push(Object.assign({ type: 'group_message', groupId: gid, groupName: g.name || '', senderId: sk, senderName: myLabel(), forAdmin: !isAdmin, forEmployees: rec }, base));
 }
-async function sendFile(input) {
+async function sendFile(input, caption) {
     const files = Array.from(input.files || []);
     if (!files.length) return;
     input.value = '';
@@ -9962,10 +9971,11 @@ async function sendFile(input) {
         const now = Date.now();
         const sizeStr = file.size > 1024 * 1024 ? `${(file.size / 1024 / 1024).toFixed(1)} MB` : `${Math.round(file.size / 1024)} KB`;
         const msg = Object.assign(chatMsgBase(now), { type: isImage ? 'image' : 'file', fileData: data, fileName: file.name, fileSize: sizeStr });
+        if (caption && file === files[0]) msg.caption = String(caption).slice(0, 1000);
         if (/\.apk$/i.test(file.name)) { try { const mt = await bcApkMeta(file); if (mt) Object.assign(msg, mt); } catch (e) {} }
         try { await database.ref(`${chatPath()}/${msg.id}`).set(msg); } finally { if (ph) ph.done(); }
         playSnd('send');
-        chatNotify(fileNotifText(file.name, isImage), isImage ? 'image' : 'file', now);
+        chatNotify((caption && file === files[0]) ? String(caption).slice(0, 120) : fileNotifText(file.name, isImage), isImage ? 'image' : 'file', now);
     }
 }
 // ─── معاينة الرابط داخل صندوق الكتابة قبل الإرسال ───
@@ -10063,7 +10073,51 @@ setInterval(() => {
     bind(); document.addEventListener('DOMContentLoaded', bind); window.addEventListener('load', bind);
 })();
 
+// ─── لصق صورة في خانة الكتابة (معاينة + تعليق اختياري) ───
+let _pasteFiles = [], _pastePh = null;
+const PASTE_TX = { ar: 'أضف تعليقًا (اختياري)', en: 'Add a caption (optional)', fr: 'Ajouter une légende (facultatif)' };
+function pasteRender() {
+    const box = $id('pasteBox'), inp = $id('chatInput'); if (!box) return;
+    if (!_pasteFiles.length) {
+        box.style.display = 'none'; box.innerHTML = '';
+        if (inp && _pastePh != null) { inp.placeholder = _pastePh; _pastePh = null; }
+        return;
+    }
+    box.innerHTML = '<div class="pb-in"></div>'; box.style.display = 'block';
+    const row = box.firstChild;
+    _pasteFiles.forEach((f, i) => {
+        const w = document.createElement('div'); w.className = 'pb-i';
+        const im = document.createElement('img'); im.alt = ''; im.src = f._url; w.appendChild(im);
+        const x = document.createElement('button'); x.type = 'button'; x.className = 'pb-x'; x.innerHTML = '<i class="fas fa-xmark"></i>';
+        x.onclick = () => { try { URL.revokeObjectURL(f._url); } catch (e) {} _pasteFiles.splice(i, 1); pasteRender(); };
+        w.appendChild(x); row.appendChild(w);
+    });
+    if (inp) { if (_pastePh == null) _pastePh = inp.placeholder; inp.placeholder = PASTE_TX[currentLang] || PASTE_TX.ar; }
+}
+function pasteClear() { _pasteFiles.forEach(f => { try { URL.revokeObjectURL(f._url); } catch (e) {} }); _pasteFiles = []; pasteRender(); }
+document.addEventListener('paste', e => {
+    const t0 = e.target; if (!t0 || t0.id !== 'chatInput') return;
+    const cd = e.clipboardData; if (!cd) return;
+    const imgs = [];
+    for (const it of Array.from(cd.items || [])) { if (it.kind === 'file' && /^image\//.test(it.type)) { const f = it.getAsFile(); if (f) imgs.push(f); } }
+    if (!imgs.length) return;
+    e.preventDefault();
+    const txt = cd.getData('text/plain'); if (txt && !/^https?:\/\/\S+$/.test(txt.trim()) && txt.length < 2000) { try { t0.setRangeText(txt, t0.selectionStart, t0.selectionEnd, 'end'); } catch (er) {} }
+    imgs.slice(0, Math.max(0, 5 - _pasteFiles.length)).forEach((f, i) => {
+        const ext = (f.type.split('/')[1] || 'png').replace('jpeg', 'jpg').replace(/[^a-z0-9]/g, '');
+        const nf = new File([f], 'image-' + Date.now() + '-' + i + '.' + ext, { type: f.type });
+        nf._url = URL.createObjectURL(nf); _pasteFiles.push(nf);
+    });
+    pasteRender(); try { t0.focus(); } catch (er) {}
+});
+async function sendPasted() {
+    const inp = $id('chatInput'), caption = (inp && inp.value || '').trim(), files = _pasteFiles.slice();
+    _pasteFiles = []; if (inp) inp.value = ''; pasteRender(); try { typingStop(); composePrevClear(); } catch (e) {}
+    await sendFile({ files, value: '' }, caption);
+    files.forEach(f => { try { URL.revokeObjectURL(f._url); } catch (e) {} });
+}
 function sendMessage() {
+    if (_pasteFiles.length) { sendPasted(); return; }
     const txt = $id('chatInput')?.value.trim();
     if (!txt) return;
     const now = Date.now(), msg = Object.assign(chatMsgBase(now), { text: txt });
@@ -10481,7 +10535,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261220-1100';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261220-1130';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
