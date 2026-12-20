@@ -1,0 +1,39 @@
+name: Firebase Rules
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'show = عرض القواعد الحالية فقط | deploy = نشر firebase/database.rules.json'
+        default: 'show'
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      DB: https://faddi-410e9-default-rtdb.firebaseio.com
+    steps:
+      - uses: actions/checkout@v4
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_RULES_SA }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.database,https://www.googleapis.com/auth/userinfo.email
+      - name: Current rules
+        run: |
+          echo "---- القواعد الحالية ----"
+          curl -s -H "Authorization: Bearer ${{ steps.auth.outputs.access_token }}" "$DB/.settings/rules.json"
+          echo
+      - name: Top-level node names (no data)
+        run: |
+          curl -s -H "Authorization: Bearer ${{ steps.auth.outputs.access_token }}" "$DB/.json?shallow=true"
+          echo
+      - name: Deploy rules
+        if: ${{ github.event.inputs.action == 'deploy' }}
+        run: |
+          test -f firebase/database.rules.json
+          python3 -c "import json;json.load(open('firebase/database.rules.json'))"
+          code=$(curl -s -o /tmp/out.txt -w "%{http_code}" -X PUT -H "Authorization: Bearer ${{ steps.auth.outputs.access_token }}" --data-binary @firebase/database.rules.json "$DB/.settings/rules.json")
+          echo "deploy status: $code"; cat /tmp/out.txt
+          test "$code" = "200"
