@@ -37,13 +37,17 @@ export default {
 
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(origin) });
 
-    if (url.pathname === '/health') return new Response('BC Electric Worker Running v7.3', { status: 200, headers: corsHeaders(origin) });
+    if (url.pathname === '/health') return new Response('BC Electric Worker Running v7.4', { status: 200, headers: corsHeaders(origin) });
 
     // صورة الموظف كأيقونة للإشعار (مخزّنة base64 في قاعدة البيانات)
     if (request.method === 'GET' && url.pathname.startsWith('/avatar/')) {
       const id = decodeURIComponent(url.pathname.slice(8));
       if (/^[A-Za-z0-9_-]{1,60}$/.test(id)) {
         const img = await fbGet(env, `employees/${id}/img`);
+        if (typeof img === 'string' && /^https:\/\/res\.cloudinary\.com\//.test(img)) {
+          const small = img.replace('/image/upload/', '/image/upload/c_fill,w_256,h_256,q_auto/');
+          return new Response(null, { status: 302, headers: { Location: small, 'Cache-Control': 'public, max-age=3600', 'Access-Control-Allow-Origin': '*' } });
+        }
         const m = typeof img === 'string' && img.match(/^data:(image\/[a-z+.-]+);base64,(.+)$/s);
         if (m) {
           const bin = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0));
