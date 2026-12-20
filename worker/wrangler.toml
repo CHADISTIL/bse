@@ -1,0 +1,9 @@
+name = "bc-electric-push"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+workers_dev = true
+# يحافظ على المتغيرات النصية المضبوطة يدويًا في لوحة Cloudflare (مثل FIREBASE_URL) ولا يحذفها عند النشر
+keep_vars = true
+
+[triggers]
+crons = ["* * * * *"]

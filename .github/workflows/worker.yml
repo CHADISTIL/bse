@@ -1,0 +1,24 @@
+name: Deploy Worker
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**', '.github/workflows/worker.yml']
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to Cloudflare
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          command: deploy
+      - name: Verify
+        run: |
+          sleep 6
+          echo "health: $(curl -s https://bc-electric-push.jawrab.workers.dev/health)"
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST -H 'Content-Type: text/plain' -d '{"pin":"not-the-pin"}' https://bc-electric-push.jawrab.workers.dev/admin-login)
+          echo "admin-login status: $code (401 = DIRECTOR_PIN configured, 501 = missing)"
