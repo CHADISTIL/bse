@@ -2535,6 +2535,30 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const database = firebase.database();
+// ── إعادة ربط المستمعين بعد تسجيل الدخول (القاعدة ستُقفل: المستمع المرفوض يُلغى ولا يعود وحده) ──
+window._bcAuthed = false;
+(function () {
+    try {
+        const Q = firebase.database.Query.prototype;
+        if (typeof Q.on !== 'function' || typeof Q.off !== 'function') return;
+        const on0 = Q.on, off0 = Q.off, reg = [];
+        Q.on = function (ev, cb, cancel, ctx) {
+            if (!window._bcAuthed) { try { reg.push({ q: this, k: String(this), ev, cb, cancel, ctx }); } catch (e) {} }
+            return on0.apply(this, arguments);
+        };
+        Q.off = function (ev, cb, ctx) {
+            try {
+                const k = String(this);
+                for (let i = reg.length - 1; i >= 0; i--) { const x = reg[i]; if (x.k === k && (ev === undefined || (x.ev === ev && (cb === undefined || x.cb === cb)))) reg.splice(i, 1); }
+            } catch (e) {}
+            return off0.apply(this, arguments);
+        };
+        window._bcReattach = function () {
+            const l = reg.splice(0);
+            l.forEach(x => { try { off0.call(x.q, x.ev, x.cb, x.ctx); on0.call(x.q, x.ev, x.cb, x.cancel, x.ctx); } catch (e) {} });
+        };
+    } catch (e) {}
+})();
 
 let employees = [];
 let isAdmin = false;
@@ -8607,10 +8631,34 @@ function clearAllNotifications() {
 // AUTH
 // ═══════════════════════════════════════════════════════════════
 function showEmployeeLoginModal() { authShow('employee'); }
-function employeeLogin() {
+async function employeeLogin() {
     const p = document.getElementById('loginPhone')?.value.trim() || '';
     const pin = document.getElementById('loginPin')?.value || '';
     if (!p || !pin) { showToast(t('enter_data'), 'warning'); return; }
+    const loginBtn0 = document.querySelector('#employeeLoginModal .btn-primary');
+    if (loginBtn0) { loginBtn0.disabled = true; loginBtn0.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; }
+    const X = ADM_TX[currentLang] || ADM_TX.ar;
+    const R = await bcWorkerLoginRaw('employee', p, pin);
+    if (loginBtn0) { loginBtn0.disabled = false; loginBtn0.innerHTML = t('login_btn') || 'دخول'; }
+    if (R.st === 429) { showToast(X.lock.replace('{m}', Math.max(1, Math.ceil((R.j.retry || 60) / 60))), 'danger'); return; }
+    if (R.ok && R.signed) {
+        showLoadingOverlay(true);
+        let emp = null;
+        try { const snap = await database.ref('employees').once('value'); emp = Object.values(snap.val() || {}).find(e => e && String(e.id) === String(R.j.id)) || null; } catch (e) {}
+        showLoadingOverlay(false);
+        if (!emp) { authFailed(t('alert_wrong_pin')); return; }
+        if (!employees.find(e => e.id === emp.id)) employees.push(emp);
+        if (emp.hidden) { closeModal('employeeLoginModal'); showSuspendedNotice(emp); return; }
+        currentEmpId = emp.id; currentEmpData = emp;
+        localStorage.setItem('employeeId', currentEmpId);
+        authOk(); closeModal('employeeLoginModal');
+        showLoadingOverlay(true);
+        setTimeout(() => { showEmployeeUI(); showLoadingOverlay(false); getFCMToken(); }, 300);
+        return;
+    }
+    employeeLoginLegacy(p, pin);
+}
+function employeeLoginLegacy(p, pin) {
 
     // أولاً: ابحث في البيانات المحلية (سريع إذا كانت محملة)
     const localEmp = employees.find(e => e.phone === p && e.empCode === pin);
@@ -8692,57 +8740,84 @@ function adminLogin() {
     if (currentAdminRole === 'supervisor') {
         const phone = supNorm(document.getElementById('adminPhone')?.value || '');
         if (phone.length < 8 || !pin) { authFailed(dt('sup_login_err')); return; }
-        database.ref('supervisors').once('value', snap => {
-            const me = Object.values(snap.val() || {}).find(u => supNorm(u.phone) === phone && String(u.pin) === pin);
-            if (!me) { authFailed(dt('sup_login_err')); return; }
+        const supSuccess = (me, soft) => {
             isAdmin = true; isSupervisor = true; isDirector = false;
             localStorage.setItem('isAdmin', 'true');
             localStorage.setItem('adminRole', 'supervisor');
-            localStorage.setItem('supId', me.id); bcWorkerLogin('supervisor', phone, pin);
+            localStorage.setItem('supId', me.id); if (soft) bcWorkerLogin('supervisor', phone, pin);
             localStorage.setItem('supName', me.name || ''); adminSessionStamp(); authOk();
             showAdminUI(); closeModal('adminModal');
             showToast(t('welcome_supervisor') + ' ' + (me.name || ''), 'success');
             setTimeout(() => { try { getFCMToken(); } catch (e) {} }, 800);
-        }, () => authFailed(dt('sup_login_err')));
+        };
+        (async () => {
+            const X = ADM_TX[currentLang] || ADM_TX.ar;
+            const R = await bcWorkerLoginRaw('supervisor', phone, pin);
+            if (R.st === 429) { showToast(X.lock.replace('{m}', Math.max(1, Math.ceil((R.j.retry || 60) / 60))), 'danger'); return; }
+            if (R.ok && R.signed) { supSuccess({ id: R.j.id, name: R.j.name }, false); return; }
+            database.ref('supervisors').once('value', snap => {
+                const me = Object.values(snap.val() || {}).find(u => supNorm(u.phone) === phone && String(u.pin) === pin);
+                if (!me) { authFailed(dt('sup_login_err')); return; }
+                supSuccess(me, true);
+            }, () => authFailed(dt('sup_login_err')));
+        })();
     } else finishAdminLogin(pin);
 }
 // ── Firebase Auth (المرحلة 1: تسجيل دخول "ناعم" عبر Worker، لا يغيّر سلوك التطبيق إن فشل) ──
+function bcOnSignedIn() {
+    window._bcAuthed = true;
+    try { if (window._bcReattach) window._bcReattach(); } catch (e) {}
+    try { if (isAdmin || currentEmpId) setTimeout(() => { try { getFCMToken(); } catch (e) {} try { startPresence(); } catch (e) {} }, 800); } catch (e) {}
+}
+try { if (typeof firebase.auth === 'function') firebase.auth().onAuthStateChanged(u => { if (u) bcOnSignedIn(); else window._bcAuthed = false; }); } catch (e) {}
 async function bcFbSignIn(ft, role) {
     try {
         if (!ft || typeof firebase.auth !== 'function') return false;
         const cred = await firebase.auth().signInWithCustomToken(ft);
         const u = cred && cred.user;
         if (u) {
+            window._bcAuthed = true;
             try { database.ref('authSeen/' + u.uid).set({ t: firebase.database.ServerValue.TIMESTAMP, v: APP_VERSION, r: role || '' }); } catch (e) {}
         }
         return !!u;
     } catch (e) { return false; }
 }
-async function bcWorkerLogin(mode, phone, pin) {
+// دخول عبر الـ Worker: يعيد { net, st, ok, signed, j }
+async function bcWorkerLoginRaw(mode, phone, pin) {
+    const R = { net: false, st: 0, ok: false, signed: false, j: {} };
     try {
         const r = await fetch(BC_WORKER + '/login', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ mode, phone, pin }) });
-        const j = await r.json().catch(() => ({}));
-        if (!(j && j.ok)) return false;
-        try { if (j.st) localStorage.setItem('authSt', j.st); } catch (e) {}
-        return await bcFbSignIn(j.ft, j.role);
-    } catch (e) { return false; }
+        R.st = r.status; R.j = await r.json().catch(() => ({}));
+    } catch (e) { R.net = true; return R; }
+    R.ok = !!(R.j && R.j.ok);
+    if (R.ok) {
+        try { if (R.j.st) localStorage.setItem('authSt', R.j.st); } catch (e) {}
+        R.signed = await bcFbSignIn(R.j.ft, R.j.role);
+    }
+    return R;
 }
-// عند فتح التطبيق: إن كان لدينا جلسة محفوظة ولا يوجد مستخدم Firebase، جدّد التوكن بصمت
+async function bcWorkerLogin(mode, phone, pin) { const R = await bcWorkerLoginRaw(mode, phone, pin); return R.signed; }
+// عند فتح التطبيق: جلسة Firebase محفوظة في المتصفح؛ وإلا نجدّدها من جلسة الـ Worker؛ وإلا يُطلب دخول جديد
 async function bcRestoreAuth() {
     try {
         if (typeof firebase.auth !== 'function') return;
         const au = firebase.auth();
         await new Promise(res => { const un = au.onAuthStateChanged(() => { un(); res(); }); });
         if (au.currentUser) { try { database.ref('authSeen/' + au.currentUser.uid).update({ t: firebase.database.ServerValue.TIMESTAMP, v: APP_VERSION }); } catch (e) {} return; }
+        const loggedIn = isAdmin || currentEmpId;
         const st = localStorage.getItem('authSt');
-        if (!st) return;
-        const r = await fetch(BC_WORKER + '/auth-token', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ st }) });
-        if (r.status === 401) { localStorage.removeItem('authSt'); return; }
-        const j = await r.json().catch(() => ({}));
-        if (j && j.ok && j.ft) await bcFbSignIn(j.ft, j.role);
+        let definitive = !st;   // لا جلسة محفوظة = نحتاج دخولًا جديدًا
+        if (st) {
+            try {
+                const r = await fetch(BC_WORKER + '/auth-token', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ st }) });
+                if (r.status === 401) { localStorage.removeItem('authSt'); definitive = true; }
+                else { const j = await r.json().catch(() => ({})); if (j && j.ok && j.ft) { await bcFbSignIn(j.ft, j.role); return; } }
+            } catch (e) { return; }   // لا اتصال: لا نُخرج المستخدم
+        }
+        if (loggedIn && definitive) { logout(); showToast(({ ar: 'انتهت الجلسة، سجّل الدخول من جديد', en: 'Session expired, please sign in again', fr: 'Session expirée, reconnectez-vous' })[currentLang] || 'Please sign in again', 'warning'); }
     } catch (e) {}
 }
-setTimeout(bcRestoreAuth, 1500);
+setTimeout(bcRestoreAuth, 600);
 const BC_WORKER = 'https://bc-electric-push.jawrab.workers.dev';
 const ADM_TX = {
     ar: { net: 'تعذّر الاتصال بالخادم، حاول لاحقًا', lock: 'محاولات كثيرة خاطئة، أعد المحاولة بعد {m} دقيقة', cfg: 'خادم الدخول غير مهيّأ (DIRECTOR_PIN)' },
@@ -10586,7 +10661,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261220-1500';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261220-2000';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
