@@ -68,6 +68,13 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         .lpv.pw .pwi{width:58px;height:58px;border-radius:14px;flex:0 0 58px;object-fit:cover;background:rgba(255,255,255,.9);box-shadow:0 1px 5px rgba(0,0,0,.25)}
         .lpv.pw .pwn{min-width:0;flex:1}
         .lpv.pw .lpd{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+        .chat-upl .upl-row{display:flex;align-items:center;gap:8px;margin-top:6px;min-width:150px}
+        .chat-upl .upl-bar{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden;position:relative}
+        .chat-upl .upl-bar i{display:block;height:100%;width:0;background:#fff;border-radius:3px;transition:width .2s}
+        .chat-upl .upl-bar.ind i{width:35%;position:absolute;animation:uplInd 1.1s ease-in-out infinite}
+        @keyframes uplInd{0%{left:-35%}100%{left:100%}}
+        .chat-upl .upl-pc{font-size:.68rem;font-weight:700;min-width:30px;text-align:end;direction:ltr}
+        .chat-upl .upl-x{border:none;background:rgba(0,0,0,.25);color:inherit;width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:.7rem;flex:0 0 24px}
         .lpv .lpi{display:block;width:100%;aspect-ratio:1.91/1;object-fit:cover;background:rgba(0,0,0,.12)}
         .lpv .lpp{position:absolute;left:50%;top:0;margin-top:calc((250px / 1.91) / 2 - 22px);transform:translateX(-50%);width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.95rem}
         .lpv .lpt{padding:9px 11px 10px}
@@ -5162,25 +5169,51 @@ async function bcApkMeta(file) {
     } catch (e) { return null; }
 }
 
-async function cloudUpload(blob, name, cfg) {
+async function cloudUpload(blob, name, cfg, onProg, ctl) {
     cfg = cfg || window._cld;
-    const once = async (nm) => {
+    const once = (nm) => new Promise((resolve, reject) => {
         const fd = new FormData();
         fd.append('file', blob, nm || 'file');
         fd.append('upload_preset', cfg.preset);
-        const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cfg.cloud)}/auto/upload`, { method: 'POST', body: fd });
-        let j = {}; try { j = await res.json(); } catch (e) {}
-        if (!res.ok || !j.secure_url) throw new Error((j.error && j.error.message) || 'upload failed');
-        return j.secure_url;
-    };
+        const x = new XMLHttpRequest(); if (ctl) ctl.x = x;
+        x.open('POST', `https://api.cloudinary.com/v1_1/${encodeURIComponent(cfg.cloud)}/auto/upload`);
+        if (onProg && x.upload) x.upload.onprogress = ev => { if (ev.lengthComputable) onProg(ev.loaded / ev.total); };
+        x.onload = () => {
+            let j = {}; try { j = JSON.parse(x.responseText); } catch (e) {}
+            if (x.status >= 200 && x.status < 300 && j.secure_url) resolve(j.secure_url);
+            else reject(new Error((j.error && j.error.message) || 'upload failed'));
+        };
+        x.onerror = () => reject(new Error('network'));
+        x.onabort = () => { const er = new Error('cancelled'); er.cancelled = true; reject(er); };
+        x.send(fd);
+    });
     try { return await once(name); }
     catch (e) {
         // بعض الامتدادات (مثل apk) مرفوضة في الاستضافة: نرفعها بامتداد محايد؛ الاسم الأصلي يبقى محفوظًا في الرسالة ويُستعاد عند التحميل
-        if (name && /\.[A-Za-z0-9]{1,8}$/.test(name) && /not allowed|extension|format|restrict/i.test(String(e && e.message))) {
-            for (const suf of ['.bin', '.zip']) { try { return await once(name + suf); } catch (e2) {} }
+        if (!e.cancelled && name && /\.[A-Za-z0-9]{1,8}$/.test(name) && /not allowed|extension|format|restrict/i.test(String(e && e.message))) {
+            for (const suf of ['.bin', '.zip']) { try { return await once(name + suf); } catch (e2) { if (e2.cancelled) throw e2; } }
         }
         throw e;
     }
+}
+// ─── معاينة فورية أثناء رفع الملف (فقاعة مؤقتة محلية مع شريط تقدّم وزر إلغاء) ───
+function uplPlaceholder(file, isImage, ctl) {
+    const list = $id('chatMessagesList'); if (!list) return null;
+    let mine = 'emp'; try { mine = chatMsgBase(Date.now()).sender === 'employee' ? 'emp' : 'admin'; } catch (e) {}
+    const d = document.createElement('div'); d.className = 'chat-message ' + mine + ' chat-upl';
+    const ext = (file.name || '').split('.').pop().toLowerCase();
+    const icon = { pdf: 'fa-file-pdf', doc: 'fa-file-word', docx: 'fa-file-word', xls: 'fa-file-excel', xlsx: 'fa-file-excel', mp3: 'fa-file-audio', mp4: 'fa-file-video', apk: 'fa-android' }[ext] || 'fa-file';
+    const sz = file.size > 1048576 ? (file.size / 1048576).toFixed(1) + ' MB' : Math.round(file.size / 1024) + ' KB';
+    let url = ''; if (isImage) { try { url = URL.createObjectURL(file); } catch (e) {} }
+    d.innerHTML = (url ? `<img src="${url}" alt="" style="max-width:200px;max-height:200px;border-radius:10px;display:block;opacity:.7;">`
+        : `<div style="display:flex;align-items:center;gap:8px;background:rgba(0,0,0,0.1);padding:8px 12px;border-radius:10px;"><i class="${ext === 'apk' ? 'fab' : 'fas'} ${icon}" style="font-size:1.4rem;"></i><div style="min-width:0;"><div style="font-size:.85rem;font-weight:600;unicode-bidi:plaintext;">${puEsc(file.name)}</div><div style="font-size:.72rem;opacity:.7;">${sz}</div></div></div>`) +
+        `<div class="upl-row"><div class="upl-bar ind"><i></i></div><span class="upl-pc"></span><button type="button" class="upl-x" aria-label="cancel"><i class="fas fa-xmark"></i></button></div>`;
+    d.querySelector('.upl-x').onclick = () => { try { if (ctl && ctl.x) ctl.x.abort(); else if (ctl) ctl.cancelled = true; } catch (e) {} };
+    list.appendChild(d); list.scrollTop = list.scrollHeight;
+    return {
+        set(p) { const bar = d.querySelector('.upl-bar'); bar.classList.remove('ind'); d.querySelector('.upl-bar i').style.width = Math.round(p * 100) + '%'; d.querySelector('.upl-pc').textContent = Math.round(p * 100) + '%'; },
+        done() { d.remove(); if (url) { try { URL.revokeObjectURL(url); } catch (e) {} } }
+    };
 }
 // ═══ تسجيل الحضور لعدة أيام + التسجيل التلقائي ═══
 const _ymd = dt0 => dt0.getFullYear() + '-' + String(dt0.getMonth() + 1).padStart(2, '0') + '-' + String(dt0.getDate()).padStart(2, '0');
@@ -9914,23 +9947,23 @@ async function sendFile(input) {
         const MAX = 5 * 1024 * 1024; // 5MB
         if (file.size > MAX) { showToast(t('file_too_big'), 'danger'); continue; }
         const isImage = file.type.startsWith('image/');
-        let data;
+        let data; const ctl = {}, ph = uplPlaceholder(file, isImage, ctl);
         try {
             if (cloudReady()) {
                 // الاستضافة الخارجية: نرفع الملف ونخزّن الرابط فقط في قاعدة البيانات
                 let blob = file;
                 if (isImage) { try { blob = await (await fetch(await compressImage(file, 1280, 0.8))).blob(); } catch (err) {} }
-                data = await cloudUpload(blob, file.name);
+                data = await cloudUpload(blob, file.name, null, p => { if (ph) ph.set(p); }, ctl);
             } else {
                 data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
                 if (isImage) { try { data = await compressImage(file, 1280, 0.8); } catch (err) {} }
             }
-        } catch (err) { showToast(t('upload_failed') + ': ' + ((err && err.message) || ''), 'warning'); continue; }
+        } catch (err) { if (ph) ph.done(); if (!(err && err.cancelled)) showToast(t('upload_failed') + ': ' + ((err && err.message) || ''), 'warning'); continue; }
         const now = Date.now();
         const sizeStr = file.size > 1024 * 1024 ? `${(file.size / 1024 / 1024).toFixed(1)} MB` : `${Math.round(file.size / 1024)} KB`;
         const msg = Object.assign(chatMsgBase(now), { type: isImage ? 'image' : 'file', fileData: data, fileName: file.name, fileSize: sizeStr });
         if (/\.apk$/i.test(file.name)) { try { const mt = await bcApkMeta(file); if (mt) Object.assign(msg, mt); } catch (e) {} }
-        await database.ref(`${chatPath()}/${msg.id}`).set(msg);
+        try { await database.ref(`${chatPath()}/${msg.id}`).set(msg); } finally { if (ph) ph.done(); }
         playSnd('send');
         chatNotify(fileNotifText(file.name, isImage), isImage ? 'image' : 'file', now);
     }
@@ -10448,7 +10481,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261220-1030';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261220-1100';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
