@@ -1,0 +1,26 @@
+{
+  "rules": {
+    ".read": true,
+    ".write": true,
+
+    "employees": {
+      ".indexOn": ["phone"]
+    },
+
+    "notifications": {
+      ".read": true,
+      ".write": true
+    },
+
+    "fcm_tokens": {
+      ".read": true,
+      ".write": true
+    },
+
+    "status": {
+      ".indexOn": ["state"],
+      ".read": true,
+      ".write": true
+    }
+  }
+}

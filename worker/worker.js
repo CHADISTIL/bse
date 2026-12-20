@@ -37,7 +37,7 @@ export default {
 
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(origin) });
 
-    if (url.pathname === '/health') return new Response('BC Electric Worker Running v7.0', { status: 200, headers: corsHeaders(origin) });
+    if (url.pathname === '/health') return new Response('BC Electric Worker Running v7.1', { status: 200, headers: corsHeaders(origin) });
 
     // صورة الموظف كأيقونة للإشعار (مخزّنة base64 في قاعدة البيانات)
     if (request.method === 'GET' && url.pathname.startsWith('/avatar/')) {
@@ -244,6 +244,15 @@ export default {
       catch (e) { console.error('[admin-login]', e); return json({ ok: false, error: 'server error' }, 500, origin); }
     }
 
+    if (request.method === 'POST' && url.pathname === '/login') {
+      try { return await handleLogin(request, env, origin); }
+      catch (e) { console.error('[login]', e); return json({ ok: false, error: 'server error' }, 500, origin); }
+    }
+    if (request.method === 'POST' && url.pathname === '/auth-token') {
+      try { return await handleAuthToken(request, env, origin); }
+      catch (e) { console.error('[auth-token]', e); return json({ ok: false, error: 'server error' }, 500, origin); }
+    }
+
     if (url.pathname === '/send-test') {
       const result = await checkAndSendNotifications(env);
       return new Response('Test done: ' + result, { status: 200 });
@@ -326,13 +335,90 @@ async function handleAdminLogin(request, env, origin) {
   if (ok) {
     await cache.delete(key);
     const t = await signAdminToken(env, 'director', 30 * 24 * 3600 * 1000);
-    return json({ ok: true, token: t.token, exp: t.exp }, 200, origin);
+    let ft = ''; try { ft = await mintFirebaseToken(env, 'director', { role: 'director' }); } catch (e) { console.error('[ft]', e); }
+    const st = await signSession(env, { u: 'director', c: { role: 'director' } }, 30 * 24 * 3600 * 1000);
+    return json({ ok: true, token: t.token, exp: t.exp, ft, st }, 200, origin);
   }
   st.n = (st.n || 0) + 1; st.until = 0;
   if (st.n % 5 === 0) st.until = now + Math.min(30, 5 * Math.pow(2, Math.floor(st.n / 5) - 1)) * 60000;
   await cache.put(key, new Response(JSON.stringify(st), { headers: { 'Cache-Control': 'max-age=3600' } }));
   await new Promise(r => setTimeout(r, 500));
   return json({ ok: false, error: 'wrong', left: st.until ? 0 : 5 - (st.n % 5) }, 401, origin);
+}
+
+// ─── تحديد المحاولات (Cache API: لا يستطيع العملاء كتابته) ───
+function _rlReq(key) { return new Request('https://rl.bc-internal/' + key); }
+async function rlKey(...parts) { return _b64u(await _sha(parts.join('|'))); }
+async function rlRead(key) { const h = await caches.default.match(_rlReq(key)); if (!h) return { n: 0, until: 0 }; try { return await h.json(); } catch (e) { return { n: 0, until: 0 }; } }
+async function rlFail(key, every, baseMin) {
+  const st = await rlRead(key); st.n = (st.n || 0) + 1; st.until = 0;
+  if (st.n % every === 0) st.until = Date.now() + Math.min(30, baseMin * Math.pow(2, Math.floor(st.n / every) - 1)) * 60000;
+  await caches.default.put(_rlReq(key), new Response(JSON.stringify(st), { headers: { 'Cache-Control': 'max-age=3600' } }));
+  return st;
+}
+// ─── رمز دخول Firebase المخصص (JWT موقّع بمفتاح حساب الخدمة) ───
+async function mintFirebaseToken(env, uid, claims) {
+  const privateKey = String(env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n');
+  const now = Math.floor(Date.now() / 1000);
+  const header = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const payload = b64url(JSON.stringify({
+    iss: CLIENT_EMAIL, sub: CLIENT_EMAIL,
+    aud: 'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit',
+    iat: now, exp: now + 3600, uid, claims: claims || {}
+  }));
+  const data = `${header}.${payload}`;
+  const key = await crypto.subtle.importKey('pkcs8', pemToArrayBuffer(privateKey), { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, _enc.encode(data));
+  return `${data}.${arrayToBase64url(sig)}`;
+}
+async function signSession(env, obj, ttlMs) {
+  const p = _b64u(_enc.encode(JSON.stringify(Object.assign({}, obj, { exp: Date.now() + ttlMs }))));
+  return p + '.' + _b64u(await crypto.subtle.sign('HMAC', await _hmacKey(env), _enc.encode(p)));
+}
+async function readSession(env, tok) { return verifyAdminToken(env, tok); }
+const _supNorm = p => String(p || '').replace(/\D/g, '').slice(-9);
+
+// POST /login  {mode:'supervisor'|'employee', phone, pin} → رمز Firebase + رمز جلسة
+async function handleLogin(request, env, origin) {
+  if (!env.DIRECTOR_PIN) return json({ ok: false, error: 'not configured' }, 501, origin);
+  let body = {}; try { body = JSON.parse(await request.text()); } catch (e) {}
+  const mode = String(body.mode || ''); if (mode !== 'supervisor' && mode !== 'employee') return json({ ok: false, error: 'bad mode' }, 400, origin);
+  const phone = String(body.phone || '').trim().slice(0, 32), pin = String(body.pin == null ? '' : body.pin).slice(0, 64);
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const kPhone = await rlKey('login', mode, ip, _supNorm(phone)), kIp = await rlKey('login-ip', ip);
+  const now = Date.now();
+  for (const k of [kPhone, kIp]) { const st = await rlRead(k); if (st.until > now) return json({ ok: false, error: 'locked', retry: Math.ceil((st.until - now) / 1000) }, 429, origin); }
+  let uid = '', claims = null, extra = {};
+  if (phone && pin) {
+    if (mode === 'supervisor') {
+      const all = await fbGet(env, 'supervisors') || {};
+      const me = Object.values(all).find(u => u && _supNorm(u.phone) === _supNorm(phone) && String(u.pin) === pin);
+      if (me) { uid = 's_' + me.id; claims = { role: 'supervisor' }; extra = { id: me.id, name: me.name || '' }; }
+    } else {
+      const q = await fbGet(env, 'employees', 'orderBy=' + encodeURIComponent('"phone"') + '&equalTo=' + encodeURIComponent(JSON.stringify(phone)));
+      const emp = Object.values(q || {}).find(e => e && e.phone === phone && String(e.empCode) === pin);
+      if (emp) { uid = 'e_' + emp.id; claims = { role: 'employee', empId: String(emp.id) }; extra = { id: emp.id, hidden: !!emp.hidden }; }
+    }
+  }
+  if (!uid) {
+    await rlFail(kPhone, 5, 5); await rlFail(kIp, 30, 15);
+    await new Promise(r => setTimeout(r, 500));
+    return json({ ok: false, error: 'wrong' }, 401, origin);
+  }
+  const ft = await mintFirebaseToken(env, uid, claims);
+  const st = await signSession(env, { u: uid, c: claims }, 30 * 24 * 3600 * 1000);
+  return json(Object.assign({ ok: true, ft, st, role: claims.role, uid }, extra), 200, origin);
+}
+// POST /auth-token {st} → رمز Firebase جديد بدون إعادة إدخال الرمز السري
+async function handleAuthToken(request, env, origin) {
+  let body = {}; try { body = JSON.parse(await request.text()); } catch (e) {}
+  const s = await readSession(env, body.st);
+  if (!s || !s.u) return json({ ok: false, error: 'invalid session' }, 401, origin);
+  if (s.c && s.c.role === 'employee') {
+    const ex = await fbGet(env, 'employees/' + encodeURIComponent(String(s.c.empId)) + '/id');
+    if (ex == null) return json({ ok: false, error: 'gone' }, 401, origin);
+  }
+  return json({ ok: true, ft: await mintFirebaseToken(env, s.u, s.c || {}) }, 200, origin);
 }
 
 function corsHeaders(origin) {
@@ -351,22 +437,26 @@ function json(obj, status, origin) {
 // Firebase Realtime Database (REST)
 // ═══════════════════════════════════════════════════════════
 function fbBase(env) { return String(env.FIREBASE_URL || '').replace(/\/+$/, ''); }
+async function dbHeaders(env, extra) {
+  const t = await getGoogleToken(env, DB_SCOPE);
+  return Object.assign({}, extra || {}, t ? { Authorization: 'Bearer ' + t } : {});
+}
 async function fbGet(env, path, query) {
-  const res = await fetch(`${fbBase(env)}/${path}.json${query ? '?' + query : ''}`);
+  const res = await fetch(`${fbBase(env)}/${path}.json${query ? '?' + query : ''}`, { headers: await dbHeaders(env) });
   return res.ok ? res.json() : null;
 }
 async function fbPatch(env, path, data) {
   return fetch(`${fbBase(env)}/${path}.json`, {
-    method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+    method: 'PATCH', headers: await dbHeaders(env, { 'Content-Type': 'application/json' }), body: JSON.stringify(data)
   });
 }
 async function fbPut(env, path, data) {
   return fetch(`${fbBase(env)}/${path}.json`, {
-    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+    method: 'PUT', headers: await dbHeaders(env, { 'Content-Type': 'application/json' }), body: JSON.stringify(data)
   });
 }
 async function fbDelete(env, path) {
-  return fetch(`${fbBase(env)}/${path}.json`, { method: 'DELETE' });
+  return fetch(`${fbBase(env)}/${path}.json`, { method: 'DELETE', headers: await dbHeaders(env) });
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -721,12 +811,16 @@ function sendCallData(accessToken, fcmToken, data, { ttl }) {
 // ═══════════════════════════════════════════════════════════
 // Access Token عبر Service Account (مع تخزين مؤقت)
 // ═══════════════════════════════════════════════════════════
-let _tokenCache = { value: null, exp: 0 };
+const _tokenCache = {};
+const FCM_SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
+const DB_SCOPE = 'https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email';
+async function getFCMToken(env) { return getGoogleToken(env, FCM_SCOPE); }
 
-async function getFCMToken(env) {
+async function getGoogleToken(env, scope) {
   try {
     const nowMs = Date.now();
-    if (_tokenCache.value && _tokenCache.exp - nowMs > 5 * 60 * 1000) return _tokenCache.value;
+    const cached = _tokenCache[scope];
+    if (cached && cached.value && cached.exp - nowMs > 5 * 60 * 1000) return cached.value;
 
     const privateKey = String(env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n');
     const now = Math.floor(nowMs / 1000);
@@ -734,7 +828,7 @@ async function getFCMToken(env) {
     const header = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
     const payload = b64url(JSON.stringify({
       iss: CLIENT_EMAIL,
-      scope: 'https://www.googleapis.com/auth/firebase.messaging',
+      scope,
       aud: 'https://oauth2.googleapis.com/token',
       exp: now + 3600,
       iat: now
@@ -756,7 +850,7 @@ async function getFCMToken(env) {
     });
     const tokenData = await tokenRes.json();
     if (!tokenData.access_token) { console.error('Token response:', JSON.stringify(tokenData)); return null; }
-    _tokenCache = { value: tokenData.access_token, exp: nowMs + (tokenData.expires_in || 3600) * 1000 };
+    _tokenCache[scope] = { value: tokenData.access_token, exp: nowMs + (tokenData.expires_in || 3600) * 1000 };
     return tokenData.access_token;
   } catch (e) {
     console.error('Token error:', e);
