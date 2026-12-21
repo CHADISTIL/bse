@@ -1424,6 +1424,11 @@ async function mediaPreview(target, host, reqUrl) {
     const pr = await mFetchHtml(target.href, uas, h => /og:title|application\/ld\+json|productTitle/.test(h));
     const fin = pr.url || target.href; let fh = ''; try { fh = new URL(fin).hostname.toLowerCase(); } catch (e) {}
     const st2 = mStoreOf(fh) || store;
+    if (reqUrl && reqUrl.searchParams && reqUrl.searchParams.get('dbg') === '1') {
+      const hh = pr.html || ''; const sn = [];
+      for (const m of hh.matchAll(/(price|Price|amount|Amount|currency)[^a-zA-Z]{1,4}[^,}<]{0,50}/g)) { sn.push(m[0].slice(0, 90)); if (sn.length >= 25) break; }
+      return { dbg: { status: pr.status, final: pr.url, len: hh.length, head: hh.slice(0, 200).replace(/\s+/g, ' '), ld: (hh.match(/application\/ld\+json/g) || []).length, og: (hh.match(/og:image/g) || []).length, sn }, _nocache: true };
+    }
     const o = mProduct(pr.html, mMeta(pr.html), fin, st2);
     if (o) { o.url = fin; return o; }
     return { kind: 'product', store: st2, site: st2, url: fin, _nocache: true };

@@ -16,10 +16,12 @@ jobs:
           W=https://bc-electric-push.jawrab.workers.dev
           for u in $URLS; do
             echo "=== WORKER: $u"
-            curl -s -m 25 "$W/link-preview?v=7&nc=$RANDOM&url=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],safe=""))' "$u")" | cut -c1-700
+            curl -s -m 25 "$W/link-preview?v=7&nc=$RANDOM&url=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],safe=""))' "$u")" | cut -c1-500; echo
+            echo "=== WORKER-DBG"
+            curl -s -m 25 "$W/link-preview?v=7&dbg=1&nc=$RANDOM&url=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],safe=""))' "$u")" | cut -c1-700
             echo
             echo "=== RAW (runner IP): $u"
-            curl -s -L -m 25 -A 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36' -H 'Accept-Language: en-US,en;q=0.8' -o /tmp/r.html -w 'status=%{http_code} size=%{size_download} final=%{url_effective}\n' "$u"
+            curl -s -L --max-redirs 6 -c /tmp/cj -b /tmp/cj -m 25 -A 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36' -H 'Accept-Language: en-US,en;q=0.8' -o /tmp/r.html -w 'status=%{http_code} size=%{size_download} final=%{url_effective}\n' "$u" || true
             python3 - <<'P'
           import re
           t=open('/tmp/r.html',errors='ignore').read()
