@@ -152,6 +152,30 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         .lpv.md .igbar{display:flex;align-items:center;gap:12px;padding:9px 12px 10px;font-size:.74rem;font-weight:700}
         .lpv.md .igbar span i{margin-inline-end:5px;color:#e1306c}
         .lpv.md .igbar u{margin-inline-start:auto;text-decoration:none;padding:6px 12px;border-radius:18px;color:#fff;font-weight:800;font-size:.7rem;background:linear-gradient(45deg,#f09433,#dc2743 50%,#bc1888)}
+        .lpv.md.mv{background:#0f172a;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 6px 18px rgba(2,6,23,.35);position:relative;isolation:isolate}
+        .lpv.md.mv .mvbg{position:absolute;inset:0;z-index:-1;background:linear-gradient(160deg,#1e1b4b,#0f172a 60%);background-size:cover;background-position:center;filter:blur(18px) saturate(1.4);transform:scale(1.4);opacity:.55}
+        .lpv.md.mv::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(15,23,42,.62),rgba(15,23,42,.93))}
+        .lpv.md.mv .mvr{display:flex;gap:12px;padding:12px 12px 8px}
+        .lpv.md.mv .mvp{flex:0 0 84px;width:84px;height:126px;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.1);box-shadow:0 8px 20px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.5);font-size:1.6rem;position:relative}
+        .lpv.md.mv .mvp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+        .lpv.md.mv .mvi{min-width:0;flex:1;display:flex;flex-direction:column}
+        .lpv.md.mv .mvt{font-size:.95rem;font-weight:900;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;unicode-bidi:plaintext}
+        .lpv.md.mv .mvm{font-size:.66rem;opacity:.8;margin-top:4px;line-height:1.4;display:flex;flex-wrap:wrap;gap:2px 9px}
+        .lpv.md.mv .mvm span{white-space:nowrap}
+        .lpv.md.mv .mvm span+span::before{content:"•";margin-inline-end:9px;opacity:.5}
+        .lpv.md.mv .mvg{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+        .lpv.md.mv .mvg span{font-size:.6rem;font-weight:700;padding:2px 8px;border-radius:12px;background:rgba(255,255,255,.14);backdrop-filter:blur(4px)}
+        .lpv.md.mv .mvs{margin-top:auto;display:flex;align-items:center;gap:7px;padding-top:6px}
+        .lpv.md.mv .mvs b{background:#f5c518;color:#111;font-size:.84rem;font-weight:900;padding:3px 8px;border-radius:8px;direction:ltr}
+        .lpv.md.mv .mvs .st{color:#f5c518;font-size:.62rem;letter-spacing:1px;direction:ltr;white-space:nowrap}
+        .lpv.md.mv .mvs em{font-style:normal;font-size:.62rem;opacity:.65}
+        .lpv.md.mv .mvd{padding:2px 12px 0;font-size:.72rem;line-height:1.5;opacity:.85;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;unicode-bidi:plaintext}
+        .lpv.md.mv .mvc{padding:6px 12px 0;font-size:.64rem;opacity:.65;line-height:1.45}
+        .lpv.md.mv .mvf{display:flex;align-items:center;gap:8px;padding:10px 12px 11px}
+        .lpv.md.mv .mvf span{font-size:.64rem;font-weight:800;opacity:.85;display:flex;align-items:center;gap:6px}
+        .lpv.md.mv .mvf u{margin-inline-start:auto;text-decoration:none;font-size:.68rem;font-weight:800;padding:5px 14px;border-radius:16px;background:#f5c518;color:#111}
+        #composePrev .lpv.md.mv .mvd,#composePrev .lpv.md.mv .mvc,#composePrev .lpv.md.mv .mvf,#composePrev .lpv.md.mv .mvg{display:none}
+        #composePrev .lpv.md.mv .mvp{height:84px;width:56px;flex-basis:56px}
         #composePrev .lpv.md .mdm{aspect-ratio:auto;height:96px}
         #composePrev .lpv.md.vert .mdm{height:96px}
         #composePrev .lpv.md .mdcta,#composePrev .lpv.md .igbar,#composePrev .lpv.md .igcap,#composePrev .lpv.md .mdr,#composePrev .lpv.md .mdx,#bcShPrev .lpv.md .mdcta{display:none}
@@ -10878,7 +10902,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261221-1000';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261221-1100';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -11400,7 +11424,7 @@ async function linkPreviewData(u) {
             const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 10000);
             const r = await fetch(base + '/link-preview?v=6&url=' + encodeURIComponent(u), { signal: ctl.signal }); clearTimeout(tm);
             if (!r.ok) throw new Error('HTTP ' + r.status);
-            const j = await r.json(); if (j && (j.title || j.image || (j.kind === 'map' && (j.url || j.lat != null)) || (/^(video|product|ig)$/.test(j.kind || '') && j.site))) { d = j; break; } else console.error('link-preview: empty result');
+            const j = await r.json(); if (j && (j.title || j.image || (j.kind === 'map' && (j.url || j.lat != null)) || (/^(video|product|ig)$/.test(j.kind || '') && j.site) || (j.kind === 'movie' && j.title))) { d = j; break; } else console.error('link-preview: empty result');
         } catch (e) { console.error('link-preview ' + (e && (e.name + ': ' + e.message))); }
     }
     if (!d && mdk && mdk !== 'maybe' && mdk !== 'app') d = mdFallback(u, mdk);
@@ -11418,17 +11442,17 @@ const MD_SITES = {
     ebay: { n: 'eBay', i: 'fab fa-ebay', c: '#0064d2' }
 };
 const MD_TX = {
-    ar: { view: 'عرض المنتج', open: 'فتح', ig: 'فتح في إنستغرام', reel: 'ريلز', post: 'منشور', tv: 'IGTV', short: 'Short', live: 'بث مباشر', round: 'فيديو دائري', video: 'فيديو', rev: 'تقييم', views: 'مشاهدة' },
-    en: { view: 'View product', open: 'Open', ig: 'Open in Instagram', reel: 'Reel', post: 'Post', tv: 'IGTV', short: 'Short', live: 'Live', round: 'Round video', video: 'Video', rev: 'reviews', views: 'views' },
-    fr: { view: 'Voir le produit', open: 'Ouvrir', ig: "Ouvrir dans Instagram", reel: 'Reel', post: 'Publication', tv: 'IGTV', short: 'Short', live: 'Direct', round: 'Vidéo ronde', video: 'Vidéo', rev: 'avis', views: 'vues' }
+    ar: { view: 'عرض المنتج', open: 'فتح', ig: 'فتح في إنستغرام', reel: 'ريلز', post: 'منشور', tv: 'IGTV', short: 'Short', live: 'بث مباشر', round: 'فيديو دائري', video: 'فيديو', rev: 'تقييم', views: 'مشاهدة', dir: 'إخراج', cast: 'بطولة', series: 'مسلسل', film: 'فيلم', min: 'د' },
+    en: { view: 'View product', open: 'Open', ig: 'Open in Instagram', reel: 'Reel', post: 'Post', tv: 'IGTV', short: 'Short', live: 'Live', round: 'Round video', video: 'Video', rev: 'reviews', views: 'views', dir: 'Director', cast: 'Starring', series: 'Series', film: 'Film', min: 'min' },
+    fr: { view: 'Voir le produit', open: 'Ouvrir', ig: "Ouvrir dans Instagram", reel: 'Reel', post: 'Publication', tv: 'IGTV', short: 'Short', live: 'Direct', round: 'Vidéo ronde', video: 'Vidéo', rev: 'avis', views: 'vues', dir: 'Réalisateur', cast: 'Avec', series: 'Série', film: 'Film', min: 'min' }
 };
 const MD_PROD_RE = /^https?:\/\/(?:[a-z0-9-]+\.)*(?:aliexpress\.[a-z.]+|alibaba\.com|temu\.com|amazon\.[a-z.]+|amzn\.(?:to|eu|asia)|a\.co|ebay\.[a-z.]+|ebay\.us)(?:[\/?#]|$)/i;
 // هل الرابط (فيديو/منشور/منتج) يحتاج جلب بيانات من الـ Worker؟
 function mdKind(u) {
     u = String(u || '');
-    if (/^https?:\/\/(?:[a-z0-9-]+\.)?youtube\.com\/(?:watch|shorts\/|live\/|embed\/)|^https?:\/\/youtu\.be\/|^https?:\/\/(?:www\.)?vimeo\.com\/\d/i.test(u)) return 'video';
+    if (/^https?:\/\/(?:[a-z0-9-]+\.)?youtube\.com\/(?:watch\/?\?(?:[^#]*&)?v=[\w-]+|(?:shorts|live|embed)\/[\w-]+)|^https?:\/\/youtu\.be\/[\w-]+|^https?:\/\/(?:www\.)?vimeo\.com\/\d/i.test(u)) return 'video';
     if (/^https?:\/\/(?:www\.|m\.)?tiktok\.com\/(?:@[^\/]+\/(?:video|photo)\/|t\/|v\/)|^https?:\/\/(?:vm|vt)\.tiktok\.com\//i.test(u)) return 'video';
-    if (/^https?:\/\/(?:[a-z0-9-]+\.)?facebook\.com\/(?:watch|reel|reels|share\/[vr]|video\.php|[^\/?#]+\/videos\/)|^https?:\/\/fb\.watch\//i.test(u)) return 'video';
+    if (/^https?:\/\/(?:[a-z0-9-]+\.)?facebook\.com\/(?:watch\/?\?(?:[^#]*&)?v=\d+|reels?\/\d+|video\.php\?(?:[^#]*&)?v=\d+|share\/[vr]\/[\w-]+|(?:[^\/?#]+\/)+videos\/(?:[^\/?#]+\/)?\d+)|^https?:\/\/fb\.watch\/[\w-]+/i.test(u)) return 'video';
     if (/^https?:\/\/(?:www\.)?(?:instagram\.com|instagr\.am)\/(?:[\w.]+\/)?(?:p|reel|reels|tv)\/[\w-]+/i.test(u)) return 'ig';
     if (/^https?:\/\/(?:www\.)?(?:t|telegram)\.me\/[A-Za-z]\w{3,}\/\d+/i.test(u)) return 'maybe';
     if (/^https?:\/\/apps\.apple\.com\/|^https?:\/\/itunes\.apple\.com\/.*\/app\//i.test(u)) return 'app';
@@ -11463,6 +11487,26 @@ function mdBuildCard(u, d) {
     const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer';
     const ph = (cls) => `<span class="mdpf" style="background:${cls}"><i class="${site.i}"></i>${puEsc(site.n)}</span>`;
     const setImg = (el) => { const im = el.querySelector('img.mdi'); if (!im) return; im.referrerPolicy = 'no-referrer'; im.onerror = () => { im.remove(); const f = el.querySelector('.mdf'); if (f) f.style.display = 'flex'; }; im.src = d.image; };
+    if (d.kind === 'movie') {
+        a.className = 'lpv md mv';
+        const best = Number(d.best) || 10, has = d.rating != null && Number(d.rating) > 0;
+        const rv = has ? (best === 100 ? Math.round(d.rating) + '%' : (best === 10 ? Number(d.rating).toFixed(1) : Number(d.rating).toFixed(1) + '/' + best)) : '';
+        const stars = has ? mdStars(Number(d.rating) / best * 5) : '';
+        const rt = d.runtime ? (Math.floor(d.runtime / 3600) ? Math.floor(d.runtime / 3600) + 'h ' + String(Math.round(d.runtime % 3600 / 60)).padStart(2, '0') + 'm' : Math.round(d.runtime / 60) + ' ' + X.min) : '';
+        const meta = [d.isSeries ? X.series : X.film, d.year || '', rt, d.rated || ''].filter(Boolean).join('  ·  ');
+        a.innerHTML = `<div class="mvbg"></div><div class="mvr"><div class="mvp"><img alt="" loading="lazy"><i class="fas fa-film"></i></div>
+            <div class="mvi"><div class="mvt"></div><div class="mvm"></div>${d.genre && d.genre.length ? '<div class="mvg"></div>' : ''}
+            ${has ? `<div class="mvs"><b>${puEsc(rv)}</b><span class="st">${stars}</span>${d.reviews ? `<em>${puEsc(mdNum(d.reviews))}</em>` : ''}</div>` : ''}</div></div>
+            ${d.desc ? '<div class="mvd"></div>' : ''}${d.director || (d.cast && d.cast.length) ? '<div class="mvc"></div>' : ''}
+            <div class="mvf"><span><i class="${site.i}"></i>${puEsc(site.n || d.site || '')}</span><u>${puEsc(X.open)}</u></div>`;
+        a.querySelector('.mvt').textContent = d.title; { const mm = a.querySelector('.mvm'); [d.isSeries ? X.series : X.film, d.year || '', rt, d.rated || ''].filter(Boolean).forEach(x => { const sp = document.createElement('span'); sp.textContent = x; if (/^[\d]/.test(String(x))) sp.style.direction = 'ltr'; mm.appendChild(sp); }); }
+        const g = a.querySelector('.mvg'); if (g) (d.genre || []).slice(0, 3).forEach(x => { const sp = document.createElement('span'); sp.textContent = x; g.appendChild(sp); });
+        const dd = a.querySelector('.mvd'); if (dd) dd.textContent = d.desc;
+        const cc = a.querySelector('.mvc'); if (cc) cc.textContent = [d.director ? X.dir + ': ' + d.director : '', d.cast && d.cast.length ? X.cast + ': ' + d.cast.join('، ') : ''].filter(Boolean).join('  |  ');
+        const pim = a.querySelector('.mvp img'), bg = a.querySelector('.mvbg');
+        if (d.image) { pim.referrerPolicy = 'no-referrer'; pim.onerror = () => { pim.remove(); }; pim.onload = () => { bg.style.backgroundImage = `url("${d.image.replace(/"/g, '%22')}")`; }; pim.src = d.image; } else pim.remove();
+        return a;
+    }
     if (d.kind === 'ig') {
         a.className = 'lpv md ig';
         const handle = d.handle ? '@' + d.handle : (d.author || 'Instagram');
@@ -11504,7 +11548,7 @@ function mdBuildCard(u, d) {
 }
 function lpBuildCard(u, d) {
     if (isMapsUrl(u)) return mapsBuildCard(u, d);
-    if (d && (d.kind === 'video' || d.kind === 'product' || d.kind === 'ig')) { const mc = mdBuildCard(u, d); if (mc) return mc; }
+    if (d && (d.kind === 'video' || d.kind === 'product' || d.kind === 'ig' || d.kind === 'movie')) { const mc = mdBuildCard(u, d); if (mc) return mc; }
     if (bcBrandKind(u)) return brBuildCard(u, d);
     const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer';
     const L = APPTX[currentLang] || APPTX.ar; const host = linkHost(u).replace(/^https?:\/\//, '');

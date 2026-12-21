@@ -37,7 +37,7 @@ export default {
 
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(origin) });
 
-    if (url.pathname === '/health') return new Response('BC Electric Worker Running v7.5', { status: 200, headers: corsHeaders(origin) });
+    if (url.pathname === '/health') return new Response('BC Electric Worker Running v7.6', { status: 200, headers: corsHeaders(origin) });
 
     // صورة الموظف كأيقونة للإشعار (مخزّنة base64 في قاعدة البيانات)
     if (request.method === 'GET' && url.pathname.startsWith('/avatar/')) {
@@ -176,7 +176,8 @@ export default {
         } catch (e) { return new Response(JSON.stringify({ dbg: { err: String(e).slice(0, 120) } }), { status: 200, headers: Object.assign({}, h, { 'Cache-Control': 'no-store' }) }); }
         return bad();
       }
-      if (yt || /(^|\.)vimeo\.com$/.test(host)) {
+      const ytVideo = yt && (target.hostname === 'youtu.be' ? /^\/[\w-]{6,}/.test(target.pathname) : (/^\/(?:shorts|embed|live)\/[\w-]{6,}/.test(target.pathname) || (/^\/watch\/?$/.test(target.pathname) && !!target.searchParams.get('v'))));
+      if (ytVideo || /(^|\.)vimeo\.com$/.test(host) && /^\/\d+/.test(target.pathname)) {
         try {
           const oe = yt ? 'https://www.youtube.com/oembed?format=json&url=' : 'https://vimeo.com/api/oembed.json?url=';
           const jr = await fetch(oe + encodeURIComponent(target.href), { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; BCElectricPreview)' } });
@@ -245,7 +246,7 @@ export default {
           site: ent(meta['og:site_name'] || target.hostname.replace(/^www\./, '')).slice(0, 60),
           url: r.url,
         };
-        try { const gx = mGeneric(html, meta, r.url); if (gx) { for (const k of Object.keys(gx)) if (gx[k] != null && gx[k] !== '' && (out[k] == null || out[k] === '' || k === 'kind')) out[k] = gx[k]; } } catch (e) {}
+        try { const gx = mGeneric(html, meta, r.url, host); if (gx) { const ovr = gx.kind === 'movie'; for (const k of Object.keys(gx)) if (gx[k] != null && gx[k] !== '' && (ovr || out[k] == null || out[k] === '' || k === 'kind')) out[k] = gx[k]; } } catch (e) {}
         return new Response(JSON.stringify(out), { status: 200, headers: h });
       } catch (e) { return bad(); }
     }
@@ -1380,9 +1381,9 @@ async function mediaPreview(target, host, reqUrl) {
   }
   // فيسبوك: فيديو / ريلز
   if (/(^|\.)(facebook\.com|fb\.watch|fb\.com)$/.test(host)) {
-    const isVid = host === 'fb.watch' || /^\/(watch|reel|reels|videos|video\.php|share\/[vr])\b/i.test(path) || /\/(videos|reel)\//i.test(path);
+    const isVid = host === 'fb.watch' || (/^\/watch\/?$/i.test(path) && /^\d+$/.test(target.searchParams.get('v') || '')) || /^\/(?:reel|reels)\/\d+/i.test(path) || /^\/video\.php$/i.test(path) && target.searchParams.get('v') || /^\/share\/[vr]\/[\w-]+/i.test(path) || /\/videos\/(?:[^\/]+\/)?\d+/i.test(path);
     if (!isVid) return null;
-    const vert = /reel|\/share\/r\//i.test(path);
+    const vert = /^\/reels?\/|\/share\/r\//i.test(path);
     const pr = await mFetchHtml(target.href, [M_UA_BOT, M_UA_G], h => /og:(image|title)/.test(h));
     const meta = mMeta(pr.html);
     const out = { kind: 'video', site: 'Facebook', url: pr.url && /facebook\.com/.test(pr.url) ? pr.url : target.href, vert, sub: vert ? 'reel' : 'video' };
@@ -1418,14 +1419,37 @@ async function mediaPreview(target, host, reqUrl) {
   return null;
 }
 // كشف عام لأي صفحة: منتج / فيديو / تطبيق (من JSON-LD و og)
-function mGeneric(html, meta, base) {
+const M_SOCIAL = /(^|\.)(facebook\.com|fb\.com|instagram\.com|tiktok\.com|twitter\.com|x\.com|linkedin\.com|youtube\.com|pinterest\.[a-z.]+|reddit\.com|snapchat\.com|threads\.net|t\.me|telegram\.me|whatsapp\.com|wa\.me)$/;
+function mGeneric(html, meta, base, host) {
+  host = String(host || '').toLowerCase();
+  const ot = String(meta['og:type'] || '').toLowerCase();
+  if (M_SOCIAL.test(host) || /^(profile|business\.|place|books\.author|music\.musician)/.test(ot)) return null;
   const ld = mLD(html);
+  // فيلم / مسلسل
+  const mv = ld.find(o => mIs(o, /^(Movie|TVSeries|TVEpisode|TVSeason|Series)$/i));
+  if (mv || /^video\.(movie|tv_show|episode|other)$/.test(ot) && /^video\.(movie|tv_show|episode)$/.test(ot)) {
+    const o = { kind: 'movie' };
+    const src = mv || {};
+    o.title = mClean(src.name || meta['og:title'], 140).replace(/\s*\((?:\d{4})(?:[^)]*)\)\s*$/, '').replace(/\s*[-|–]\s*(IMDb|Rotten Tomatoes|Letterboxd|TMDB|The Movie Database|Netflix|Prime Video|Wikipedia).*$/i, '');
+    o.image = mAbs(mImg(src.image) || meta['og:image'], base);
+    const yr = String(src.datePublished || src.dateCreated || meta['video:release_date'] || '').match(/(\d{4})/) || String(meta['og:title'] || '').match(/\((\d{4})/); if (yr) o.year = +yr[1];
+    const ar = src.aggregateRating; if (ar && ar.ratingValue != null) { o.rating = Math.round(mNum(ar.ratingValue) * 10) / 10; o.best = mNum(ar.bestRating) || 10; o.reviews = Math.round(mNum(ar.ratingCount || ar.reviewCount)); }
+    const g = src.genre; if (g) o.genre = (Array.isArray(g) ? g : String(g).split(/,\s*/)).map(x => mClean(x, 24)).filter(Boolean).slice(0, 4);
+    const rt = mIso(src.duration || ''); if (rt) o.runtime = rt;
+    const dr = mName(src.director); if (dr) o.director = mClean(dr, 70);
+    const ac = src.actor; if (ac) o.cast = (Array.isArray(ac) ? ac : [ac]).map(x => mClean(mName(x), 40)).filter(Boolean).slice(0, 3);
+    if (src.contentRating) o.rated = mClean(typeof src.contentRating === 'string' ? src.contentRating : (src.contentRating.name || ''), 12);
+    o.desc = mClean(src.description || meta['og:description'], 260);
+    o.isSeries = !!(mv && mIs(mv, /^(TVSeries|TVSeason|Series)$/i)) || /tv_show/.test(ot);
+    return o.title ? o : null;
+  }
   const p = ld.find(o => mIs(o, /^Product$/i));
   if (p || meta['og:type'] === 'product' || meta['og:type'] === 'og:product' || meta['product:price:amount']) {
     const o = mProduct(html, meta, base, ''); if (o && (o.price != null || o.priceText || o.rating || p)) { delete o.store; delete o.site; return o; }
   }
   const v = ld.find(o => mIs(o, /^VideoObject$/i));
-  if (v || /^video/.test(meta['og:type'] || '') || meta['og:video'] || meta['og:video:url'] || meta['twitter:card'] === 'player') {
+  const isArt = ld.some(o => mIs(o, /Article|BlogPosting|WebPage$|CollectionPage|ItemList|Product/i) && !mIs(o, /^VideoObject$/i)) && !/^video\./.test(ot);
+  if ((v && !isArt) || /^video\./.test(ot)) {
     const o = { kind: 'video', sub: 'video' };
     if (v) { o.dur = mIso(v.duration); o.author = mClean(mName(v.author || v.creator || v.publisher), 70); const iv = (Array.isArray(v.interactionStatistic) ? v.interactionStatistic : [v.interactionStatistic]).find(x => x && /Watch/i.test(String(x.interactionType || ''))); if (iv && iv.userInteractionCount) o.views = String(iv.userInteractionCount); if (!o.image) o.image = mAbs(mImg(v.thumbnailUrl), base); }
     const dm = meta['og:video:duration'] || meta['video:duration']; if (!o.dur && dm) o.dur = Math.round(mNum(dm));
