@@ -1,0 +1,30 @@
+name: Link preview test
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 'Space separated URLs'
+        default: 'https://www.aliexpress.com/item/1005005455027401.html https://www.ebay.com/itm/386367707143 https://www.alibaba.com/product-detail/Handheld-Mini-Electric-Drill-Epoxy-Resin_1600645940710.html https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test
+        env:
+          URLS: ${{ inputs.urls }}
+        run: |
+          W=https://bc-electric-push.jawrab.workers.dev
+          for u in $URLS; do
+            echo "=== WORKER: $u"
+            curl -s -m 25 "$W/link-preview?v=7&nc=$RANDOM&url=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],safe=""))' "$u")" | cut -c1-700
+            echo
+            echo "=== RAW (runner IP): $u"
+            curl -s -L -m 25 -A 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36' -H 'Accept-Language: en-US,en;q=0.8' -o /tmp/r.html -w 'status=%{http_code} size=%{size_download} final=%{url_effective}\n' "$u"
+            python3 - <<'P'
+          import re
+          t=open('/tmp/r.html',errors='ignore').read()
+          print('og:image:',re.findall(r'og:image"[^>]*content="([^"]+)',t)[:1])
+          print('ld+json:',[x[:300] for x in re.findall(r'application/ld\+json[^>]*>(.*?)</script>',t,re.S)[:2]])
+          for m in list(re.finditer(r'(?i)(price|minPrice|formatedPrice|salePrice|currentPrice)"?\s*[:=]\s*"?[^,}]{0,60}',t))[:6]: print('price~',m.group(0)[:100])
+          P
+          done

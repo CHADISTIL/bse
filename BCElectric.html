@@ -208,7 +208,8 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         .lpv.br .bph{display:flex;align-items:center;gap:11px;padding:12px;color:#fff;position:relative;overflow:hidden}
         .lpv.br .bph::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 100% 0,rgba(255,255,255,.22),rgba(255,255,255,0) 60%);pointer-events:none}
         .lpv.br .bpw{position:relative;flex:0 0 auto;z-index:1}
-        .lpv.br .bpbd{position:absolute;inset-inline-end:-4px;bottom:-4px;width:23px;height:23px;border-radius:50%;background:#fff;display:none;align-items:center;justify-content:center;font-size:.8rem;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+        .lpv.br .bpbd i{line-height:1;display:block}
+        .lpv.br .bpbd{z-index:2;position:absolute;inset-inline-end:-4px;bottom:-4px;width:23px;height:23px;border-radius:50%;background:#fff;display:none;align-items:center;justify-content:center;font-size:.8rem;box-shadow:0 1px 4px rgba(0,0,0,.35)}
         .lpv.br .bpn small i{margin-inline-end:5px;font-size:.75rem}
         .lpv.br .bpa0{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex:0 0 auto;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.55);position:relative;z-index:1}
         .lpv.br .bpa0 img{width:100%;height:100%;object-fit:cover;display:block}
@@ -10902,7 +10903,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261221-1100';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261222-1200';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -11284,7 +11285,7 @@ function brBuildCard(u, d) {
     if (p.kind === 'group') btn = L.joinG; else if (p.kind === 'channel') btn = L.join; else if (p.kind === 'share') btn = L.open; else if (k === 'mail') btn = L.send; else if (k === 'tel') btn = L.call;
     if (k === 'tg' && p.kind === 'chat' && p.uname) btn = L.chat;
     if (soc) btn = L.open;
-    a.innerHTML = `<div class="bph" style="background:linear-gradient(135deg,${col[0]},${col[1]}${col[2] ? ',' + col[2] : ''})"><div class="bpw"><div class="bpa0"><i class="${BR_ICON[k]}"></i></div><i class="bpbd ${BR_ICON[k]}" style="color:${BR_ICOC[k] || col[1]}"></i></div><div class="bpn"><small></small><b></b><span></span></div></div><div class="bpb"></div>`;
+    a.innerHTML = `<div class="bph" style="background:linear-gradient(135deg,${col[0]},${col[1]}${col[2] ? ',' + col[2] : ''})"><div class="bpw"><div class="bpa0"><i class="${BR_ICON[k]}"></i></div><span class="bpbd"><i class="${BR_ICON[k]}" style="color:${BR_ICOC[k] || col[1]}"></i></span></div><div class="bpn"><small></small><b></b><span></span></div></div><div class="bpb"></div>`;
     a.querySelector('small').textContent = L[k] + (soc && L['k' + p.kind] ? ' · ' + L['k' + p.kind] : '') + (k !== 'mail' && p.kind === 'group' ? ' · ' + L.invite : '');
     { const sm = a.querySelector('small'), ic = document.createElement('i'); ic.className = BR_ICON[k]; sm.insertBefore(ic, sm.firstChild); }
     a.querySelector('b').textContent = title;
@@ -11422,7 +11423,7 @@ async function linkPreviewData(u) {
     for (const base of bases) {
         try {
             const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 10000);
-            const r = await fetch(base + '/link-preview?v=6&url=' + encodeURIComponent(u), { signal: ctl.signal }); clearTimeout(tm);
+            const r = await fetch(base + '/link-preview?v=7&url=' + encodeURIComponent(u), { signal: ctl.signal }); clearTimeout(tm);
             if (!r.ok) throw new Error('HTTP ' + r.status);
             const j = await r.json(); if (j && (j.title || j.image || (j.kind === 'map' && (j.url || j.lat != null)) || (/^(video|product|ig)$/.test(j.kind || '') && j.site) || (j.kind === 'movie' && j.title))) { d = j; break; } else console.error('link-preview: empty result');
         } catch (e) { console.error('link-preview ' + (e && (e.name + ': ' + e.message))); }
@@ -11548,7 +11549,7 @@ function mdBuildCard(u, d) {
 }
 function lpBuildCard(u, d) {
     if (isMapsUrl(u)) return mapsBuildCard(u, d);
-    if (d && (d.kind === 'video' || d.kind === 'product' || d.kind === 'ig' || d.kind === 'movie')) { const mc = mdBuildCard(u, d); if (mc) return mc; }
+    if (d && (d.kind === 'video' || d.kind === 'product' || d.kind === 'ig' || d.kind === 'movie') && (!bcBrandKind(u) || mdKind(u) === d.kind || mdKind(u) === 'maybe')) { const mc = mdBuildCard(u, d); if (mc) return mc; }
     if (bcBrandKind(u)) return brBuildCard(u, d);
     const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer';
     const L = APPTX[currentLang] || APPTX.ar; const host = linkHost(u).replace(/^https?:\/\//, '');
@@ -11636,6 +11637,34 @@ function vidBind(el, m) {
     el.querySelector('.vfs').onclick = ev => { ev.stopPropagation(); const t0 = vd.currentTime; try { vd.pause(); } catch (e) {} openVideoViewer(m.fileData, m.fileName, t0); };
     el.querySelector('.vdl').onclick = ev => { ev.stopPropagation(); bcDownload(m.fileData, m.fileName || 'video.mp4'); };
 }
+// نغمة قصيرة تفصل بين رسالتين صوتيتين متتاليتين
+let _chimeCtx = null;
+function bcChime() {
+    try {
+        if (localStorage.getItem('snd_off') === '1') return 0;
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return 0;
+        _chimeCtx = _chimeCtx || new AC(); if (_chimeCtx.state === 'suspended') _chimeCtx.resume();
+        const t0 = _chimeCtx.currentTime + 0.02;
+        [[880, 0], [1318.5, 0.13]].forEach(([fq, dl]) => {
+            const o = _chimeCtx.createOscillator(), g = _chimeCtx.createGain();
+            o.type = 'sine'; o.frequency.value = fq; o.connect(g); g.connect(_chimeCtx.destination);
+            g.gain.setValueAtTime(0.0001, t0 + dl); g.gain.exponentialRampToValueAtTime(0.28, t0 + dl + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dl + 0.24);
+            o.start(t0 + dl); o.stop(t0 + dl + 0.26);
+        });
+        return 320;
+    } catch (e) { return 0; }
+}
+// بعد انتهاء رسالة صوتية: إن كانت التالية مباشرة صوتية من المرسل نفسه، تُشغَّل بعد نغمة
+function voicePlayNext(el) {
+    try {
+        const cur = el.closest('.chat-message'); if (!cur) return;
+        const nx = cur.nextElementSibling;
+        if (!nx || !nx.classList.contains('chat-message') || !nx.classList.contains('cont')) return;
+        const btn = nx.querySelector('.vmsg .vp'); if (!btn) return;
+        const wait = bcChime();
+        setTimeout(() => { if (_vPlaying) return; try { nx.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} btn.click(); }, wait || 120);
+    } catch (e) {}
+}
 function voiceBind(el) {
     const btn = el.querySelector('.vp'), wv = el.querySelector('.vw'), bars = [...wv.children], tm = el.querySelector('.vt'), sp = el.querySelector('.vs');
     let au = null, rate = 1; const dur = Number(el.dataset.dur) || 0;
@@ -11647,7 +11676,7 @@ function voiceBind(el) {
         if (au) return au;
         au = new Audio(el.dataset.src); au.preload = 'auto'; au.playbackRate = rate;
         au.ontimeupdate = upd;
-        au.onended = () => { ico(false); au.currentTime = 0; paint(0); tm.textContent = voiceFmt(dur); if (_vPlaying === au) _vPlaying = null; };
+        au.onended = () => { ico(false); au.currentTime = 0; paint(0); tm.textContent = voiceFmt(dur); if (_vPlaying === au) _vPlaying = null; voicePlayNext(el); };
         au.onerror = () => { ico(false); showToast(t('voice_fail'), 'warning'); au = null; };
         au._ico = ico; return au;
     };

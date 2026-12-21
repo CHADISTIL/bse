@@ -186,7 +186,19 @@ export default {
             let img = j.thumbnail_url || '';
             const vid = yt && (target.hostname === 'youtu.be' ? target.pathname.slice(1) : (target.searchParams.get('v') || (target.pathname.match(/\/(?:shorts|embed|live)\/([\w-]{6,})/) || [])[1]));
             if (yt && vid) img = 'https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg';
-            return new Response(JSON.stringify({ kind: 'video', title: clean(j.title, 160), desc: j.author_name ? clean(j.author_name, 120) : '', author: j.author_name ? clean(j.author_name, 120) : '', image: img, site: yt ? 'YouTube' : 'Vimeo', url: target.href, vert: /\/shorts\//.test(target.pathname), sub: /\/shorts\//.test(target.pathname) ? 'short' : (/\/live\//.test(target.pathname) ? 'live' : 'video') }), { status: 200, headers: h });
+            let ex = {};
+            if (yt && vid) {
+              try {
+                const ac = new AbortController(); const tmo = setTimeout(() => ac.abort(), 3500);
+                const wr = await fetch('https://www.youtube.com/watch?v=' + vid, { signal: ac.signal, headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36', 'Accept-Language': 'en-US,en;q=0.8', 'Cookie': 'SOCS=CAI; CONSENT=YES+1' } });
+                const wt = (await wr.text()).slice(0, 1500000); clearTimeout(tmo);
+                const av = wt.match(/"videoOwnerRenderer":\{"thumbnail":\{"thumbnails":\[\{"url":"([^"]+)"/) || wt.match(/"channelThumbnailWithLinkRenderer":\{"thumbnail":\{"thumbnails":\[\{"url":"([^"]+)"/) || wt.match(/"avatar":\{"thumbnails":\[\{"url":"(https:[^"]+)"/);
+                if (av) ex.avatar = av[1].replace(/\\u0026/g, '&').replace(/=s\d+-/, '=s96-');
+                const ls = wt.match(/"lengthSeconds":"(\d+)"/); if (ls) ex.dur = Number(ls[1]);
+                const vc = wt.match(/"viewCount":"(\d+)"/); if (vc) ex.views = vc[1];
+              } catch (e) {}
+            }
+            return new Response(JSON.stringify(Object.assign({ kind: 'video', title: clean(j.title, 160), desc: j.author_name ? clean(j.author_name, 120) : '', author: j.author_name ? clean(j.author_name, 120) : '', image: img, site: yt ? 'YouTube' : 'Vimeo', url: target.href, vert: /\/shorts\//.test(target.pathname), sub: /\/shorts\//.test(target.pathname) ? 'short' : (/\/live\//.test(target.pathname) ? 'live' : 'video') }, ex)), { status: 200, headers: h });
           }
         } catch (e) {}
       }
