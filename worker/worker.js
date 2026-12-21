@@ -37,7 +37,7 @@ export default {
 
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(origin) });
 
-    if (url.pathname === '/health') return new Response('BC Electric Worker Running v7.4', { status: 200, headers: corsHeaders(origin) });
+    if (url.pathname === '/health') return new Response('BC Electric Worker Running v7.5', { status: 200, headers: corsHeaders(origin) });
 
     // صورة الموظف كأيقونة للإشعار (مخزّنة base64 في قاعدة البيانات)
     if (request.method === 'GET' && url.pathname.startsWith('/avatar/')) {
@@ -153,6 +153,12 @@ export default {
         return new Response(JSON.stringify({ kind: 'app', title: '', site: 'Google Play', url: target.href }), { status: 200, headers: h });
       }
 
+      // معاينات الوسائط (تيك توك، تلغرام، إنستغرام، فيسبوك، متاجر، App Store)
+      try {
+        const mp = await mediaPreview(target, host, url);
+        if (mp) { const nc = mp._nocache; delete mp._nocache; return new Response(JSON.stringify(mp), { status: 200, headers: nc ? Object.assign({}, h, { 'Cache-Control': 'no-store' }) : h }); }
+      } catch (e) { console.error('[media-preview]', e && e.message); }
+
       // يوتيوب وفيميو: واجهة oEmbed الرسمية
       const yt = /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/.test(host);
       // قنوات يوتيوب: oEmbed لا يدعمها، نقرأ الصفحة (مع موافقة الكوكيز) لاستخراج الصورة والاسم
@@ -179,7 +185,7 @@ export default {
             let img = j.thumbnail_url || '';
             const vid = yt && (target.hostname === 'youtu.be' ? target.pathname.slice(1) : (target.searchParams.get('v') || (target.pathname.match(/\/(?:shorts|embed|live)\/([\w-]{6,})/) || [])[1]));
             if (yt && vid) img = 'https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg';
-            return new Response(JSON.stringify({ kind: 'video', title: clean(j.title, 160), desc: j.author_name ? clean(j.author_name, 120) : '', image: img, site: yt ? 'YouTube' : 'Vimeo', url: target.href }), { status: 200, headers: h });
+            return new Response(JSON.stringify({ kind: 'video', title: clean(j.title, 160), desc: j.author_name ? clean(j.author_name, 120) : '', author: j.author_name ? clean(j.author_name, 120) : '', image: img, site: yt ? 'YouTube' : 'Vimeo', url: target.href, vert: /\/shorts\//.test(target.pathname), sub: /\/shorts\//.test(target.pathname) ? 'short' : (/\/live\//.test(target.pathname) ? 'live' : 'video') }), { status: 200, headers: h });
           }
         } catch (e) {}
       }
@@ -239,6 +245,7 @@ export default {
           site: ent(meta['og:site_name'] || target.hostname.replace(/^www\./, '')).slice(0, 60),
           url: r.url,
         };
+        try { const gx = mGeneric(html, meta, r.url); if (gx) { for (const k of Object.keys(gx)) if (gx[k] != null && gx[k] !== '' && (out[k] == null || out[k] === '' || k === 'kind')) out[k] = gx[k]; } } catch (e) {}
         return new Response(JSON.stringify(out), { status: 200, headers: h });
       } catch (e) { return bad(); }
     }
@@ -1226,4 +1233,206 @@ async function cleanupStaleTokens(env) {
   }
   await fbPut(env, 'workerState/lastCleanup', day);
   return 'cleaned ' + removed;
+}
+
+// ═══════════════════════════════════════════════════════════
+// معاينات الوسائط: فيديو (تيك توك/تلغرام/فيسبوك/يوتيوب) وإنستغرام والمنتجات والتطبيقات
+// ═══════════════════════════════════════════════════════════
+const _NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', hellip: '…', ndash: '–', mdash: '—', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”' };
+function mEnt(t) {
+  return String(t == null ? '' : t)
+    .replace(/&#x([0-9a-f]+);/gi, (m, x) => { try { return String.fromCodePoint(parseInt(x, 16)); } catch (e) { return ''; } })
+    .replace(/&#(\d+);/g, (m, d) => { try { return String.fromCodePoint(parseInt(d, 10)); } catch (e) { return ''; } })
+    .replace(/&([a-z]+);/gi, (m, n) => (n.toLowerCase() in _NAMED ? _NAMED[n.toLowerCase()] : m))
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\uFEFF]/g, '')
+    .replace(/\s+/g, ' ').trim();
+}
+function mClean(t, n) { t = mEnt(String(t == null ? '' : t).replace(/<[^>]*>/g, ' ')); return t.slice(0, n); }
+const M_UA_BOT = 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)';
+const M_UA_G = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
+const M_UA_DESK = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
+const M_UA_MOB = 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36';
+async function mFetchHtml(href, uas, ok) {
+  let last = { html: '', url: href, status: 0 };
+  for (const ua of uas) {
+    try {
+      const r = await fetch(href, { redirect: 'follow', headers: { 'User-Agent': ua, 'Accept': 'text/html,application/xhtml+xml', 'Accept-Language': 'en-US,en;q=0.9,ar;q=0.8' }, cf: { cacheTtl: 1800, cacheEverything: true } });
+      const html = (await r.text()).slice(0, 800000);
+      last = { html, url: r.url || href, status: r.status };
+      if (r.ok && (!ok || ok(html))) return last;
+    } catch (e) {}
+  }
+  return last;
+}
+function mMeta(html) {
+  const meta = {};
+  for (const m of html.matchAll(/<meta\b[^>]*>/gi)) {
+    const tag = m[0];
+    const k = (tag.match(/(?:property|name|itemprop)\s*=\s*["']([^"']+)["']/i) || [])[1];
+    const v = (tag.match(/content\s*=\s*"([^"]*)"/i) || tag.match(/content\s*=\s*'([^']*)'/i) || [])[1];
+    if (k && v != null && !(k.toLowerCase() in meta)) meta[k.toLowerCase()] = mEnt(v);
+  }
+  return meta;
+}
+function mLD(html) {
+  const out = [];
+  const walk = o => { if (!o) return; if (Array.isArray(o)) { o.forEach(walk); return; } if (typeof o !== 'object') return; out.push(o); if (o['@graph']) walk(o['@graph']); };
+  for (const m of html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) { try { walk(JSON.parse(m[1].trim())); } catch (e) {} }
+  return out;
+}
+const mIs = (o, re) => { const t = o && o['@type']; return (Array.isArray(t) ? t : [t]).some(x => typeof x === 'string' && re.test(x)); };
+const mImg = i => { if (!i) return ''; if (typeof i === 'string') return i; if (Array.isArray(i)) return mImg(i[0]); return i.url || i.contentUrl || ''; };
+const mName = a => !a ? '' : (typeof a === 'string' ? a : Array.isArray(a) ? mName(a[0]) : (a.name || ''));
+function mIso(d) { const m = String(d || '').match(/^P(?:\d+D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?$/); if (!m) return 0; return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + Math.round(+m[3] || 0); }
+const mAbs = (u, base) => { try { return u ? new URL(mEnt(u), base).href : ''; } catch (e) { return ''; } };
+const mNum = s => { const v = parseFloat(String(s || '').replace(/[^\d.]/g, '')); return isFinite(v) ? v : 0; };
+
+// ── منتج: JSON-LD ثم og ثم أنماط خاصة بالمتاجر
+function mProduct(html, meta, base, store) {
+  const ld = mLD(html), p = ld.find(o => mIs(o, /^Product$/i));
+  const o = { kind: 'product', store, site: store };
+  let offer = null;
+  if (p) {
+    o.title = mClean(p.name, 160); o.image = mAbs(mImg(p.image), base); o.brand = mClean(mName(p.brand), 60);
+    offer = Array.isArray(p.offers) ? p.offers[0] : p.offers;
+    if (offer) { const pr = offer.price != null ? offer.price : (offer.lowPrice != null ? offer.lowPrice : ''); if (pr !== '') o.price = mNum(pr); o.cur = String(offer.priceCurrency || '').toUpperCase().slice(0, 3); if (offer.highPrice && offer.lowPrice) o.priceMax = mNum(offer.highPrice); }
+    const ar = p.aggregateRating; if (ar) { o.rating = Math.round(mNum(ar.ratingValue) * 10) / 10; o.reviews = Math.round(mNum(ar.reviewCount || ar.ratingCount)); }
+    o.desc = mClean(p.description, 200);
+  }
+  o.title = o.title || mClean(meta['og:title'] || meta['twitter:title'] || meta['title'], 160);
+  o.image = o.image || mAbs(meta['og:image'] || meta['twitter:image'] || meta['og:image:url'], base);
+  o.desc = o.desc || mClean(meta['og:description'] || meta['description'], 200);
+  if (o.price == null) { const pa = meta['product:price:amount'] || meta['og:price:amount']; if (pa) { o.price = mNum(pa); o.cur = String(meta['product:price:currency'] || meta['og:price:currency'] || '').toUpperCase().slice(0, 3); } }
+  // أنماط المتاجر
+  if (store === 'Amazon') {
+    const t = html.match(/id="productTitle"[^>]*>\s*([^<]+)/i); if (t) o.title = mClean(t[1], 160);
+    const im = html.match(/"hiRes":"(https:[^"]+)"/) || html.match(/data-old-hires="([^"]+)"/) || html.match(/id="landingImage"[^>]+src="([^"]+)"/i); if (im) o.image = mAbs(im[1], base);
+    const pt = html.match(/class="a-offscreen">\s*([^<]{1,24})</i); if (pt && o.price == null) o.priceText = mEnt(pt[1]);
+    const rt = html.match(/([\d.,]+)\s*out of 5 stars/i); if (rt && !o.rating) o.rating = mNum(rt[1].replace(',', '.'));
+    const rc = html.match(/id="acrCustomerReviewText"[^>]*>\s*([\d.,KM]+)/i); if (rc && !o.reviews) o.reviews = Math.round(mNum(rc[1]));
+    if (/^Amazon\.com:/i.test(o.title)) o.title = o.title.replace(/^Amazon\.com:\s*/i, '');
+  }
+  if (store === 'AliExpress' || store === 'Alibaba' || store === 'Temu') {
+    if (o.price == null && !o.priceText) { const pm = html.match(/"(?:formatedActivityPrice|formatedPrice|formattedPrice|salePriceString)"\s*:\s*"([^"]{1,24})"/); if (pm) o.priceText = mEnt(pm[1].replace(/\\u0026nbsp;|\\u00a0/g, ' ')); }
+    if (!o.rating) { const rm = html.match(/"(?:averageStar|ratingValue|starRating)"\s*:\s*"?([\d.]+)"?/); if (rm) o.rating = Math.round(mNum(rm[1]) * 10) / 10; }
+    if (!o.reviews) { const cm = html.match(/"(?:reviewCount|totalValidNum|reviews)"\s*:\s*"?(\d+)"?/); if (cm) o.reviews = +cm[1]; }
+    o.title = o.title.replace(/\s*[-|]\s*(AliExpress|Alibaba\.com|Temu).*$/i, '').replace(/^(Buy|Shop)\s+/i, '');
+  }
+  if (store === 'eBay') { o.title = o.title.replace(/\s*\|\s*eBay.*$/i, ''); if (o.price == null && !o.priceText) { const pm = html.match(/itemprop="price"[^>]*content="([\d.,]+)"/i); if (pm) o.price = mNum(pm[1]); } }
+  if (!o.title && !o.image) return null;
+  return o;
+}
+const M_STORES = [[/(^|\.)aliexpress\.[a-z.]+$|^s\.click\.aliexpress\.com$/, 'AliExpress'], [/(^|\.)alibaba\.com$/, 'Alibaba'], [/(^|\.)temu\.com$/, 'Temu'], [/(^|\.)amazon\.[a-z.]+$|^amzn\.(to|eu|asia)$|^a\.co$/, 'Amazon'], [/(^|\.)ebay\.[a-z.]+$|^ebay\.us$/, 'eBay']];
+const mStoreOf = h => { for (const [re, n] of M_STORES) if (re.test(h)) return n; return ''; };
+
+async function mediaPreview(target, host, reqUrl) {
+  const hl = reqUrl.searchParams.get('hl') || 'ar';
+  const path = target.pathname;
+  // تيك توك: oEmbed
+  if (/(^|\.)tiktok\.com$/.test(host)) {
+    let href = target.href;
+    if (/^(vm|vt)\./.test(host) || /^\/t\//.test(path)) { try { const r = await fetch(href, { redirect: 'manual', headers: { 'User-Agent': M_UA_MOB } }); const loc = r.headers.get('location'); if (loc) href = new URL(loc, href).href.split('?')[0]; } catch (e) {} }
+    if (!/\/(video|photo)\/\d+|\/v\/\d+/.test(href) && !/^(vm|vt)\./.test(host) && !/^\/t\//.test(path)) return null;
+    const r = await fetch('https://www.tiktok.com/oembed?url=' + encodeURIComponent(href), { headers: { 'User-Agent': M_UA_DESK } });
+    if (!r.ok) return { kind: 'video', site: 'TikTok', url: href, vert: true, sub: 'video', _nocache: true };
+    const j = await r.json();
+    const handle = (String(j.author_url || '').match(/@([\w.]+)/) || [])[1] || '';
+    return { kind: 'video', site: 'TikTok', url: href, title: mClean(j.title, 200), author: mClean(j.author_name, 80), handle, image: j.thumbnail_url || '', vert: !(j.thumbnail_width && j.thumbnail_height && j.thumbnail_width > j.thumbnail_height), sub: 'video' };
+  }
+  // تلغرام: رسالة منشورة
+  if (/^(www\.)?(t|telegram)\.me$/.test(host)) {
+    const seg = path.split('/').filter(Boolean);
+    if (seg.length < 2 || /^(c|s|joinchat|addstickers|share|proxy|socks)$/i.test(seg[0]) || seg[0][0] === '+' || !/^\d+$/.test(seg[1])) return null;
+    const emb = await mFetchHtml('https://t.me/' + seg[0] + '/' + seg[1] + '?embed=1&mode=tme', [M_UA_DESK], h => /tgme_widget_message/.test(h));
+    const h = emb.html; if (!/tgme_widget_message/.test(h)) return null;
+    const bg = cls => { const m = h.match(new RegExp(cls + '[^>]*style="[^"]*background-image:url\\(\'([^\']+)\'\\)')); return m ? mEnt(m[1]) : ''; };
+    const author = mClean((h.match(/tgme_widget_message_owner_name[\s\S]*?<span[^>]*>([\s\S]*?)<\/span>/) || [])[1], 80);
+    const textM = h.match(/tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/);
+    const text = textM ? mClean(textM[1].replace(/<br\s*\/?>/gi, ' '), 220) : '';
+    const vthumb = bg('tgme_widget_message_video_thumb') || bg('tgme_widget_message_roundvideo_thumb');
+    const hasVid = /tgme_widget_message_video_player|tgme_widget_message_roundvideo|<video/.test(h);
+    const photo = bg('tgme_widget_message_photo_wrap');
+    const dur = mClean((h.match(/tgme_widget_message_video_duration[^>]*>([^<]+)</) || [])[1], 10);
+    const views = mClean((h.match(/tgme_widget_message_views[^>]*>([^<]+)</) || [])[1], 12);
+    const ava = (h.match(/tgme_widget_message_user_photo[\s\S]*?<img[^>]+src="([^"]+)"/) || [])[1] || '';
+    const handle = seg[0];
+    if (hasVid) return { kind: 'video', site: 'Telegram', url: target.href.split('?')[0], title: text, author: author || handle, handle, image: vthumb || photo, avatar: mEnt(ava), durText: dur, views, vert: false, sub: /roundvideo/.test(h) ? 'round' : 'video' };
+    if (photo || text) return { site: 'Telegram', url: target.href.split('?')[0], title: author || handle, desc: text, image: photo, kind: 'tgpost', avatar: mEnt(ava), views };
+    return null;
+  }
+  // إنستغرام: منشور/ريلز/IGTV
+  if (/(^|\.)instagram\.com$/.test(host) || host === 'instagr.am') {
+    const mm = path.match(/^\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]+)/i); if (!mm) return null;
+    const type = /^reel/i.test(mm[1]) ? 'reel' : (mm[1].toLowerCase() === 'tv' ? 'tv' : 'post');
+    const pr = await mFetchHtml('https://www.instagram.com/' + (type === 'reel' ? 'reel' : 'p') + '/' + mm[2] + '/', [M_UA_BOT, M_UA_G], h => /og:image/.test(h));
+    const meta = mMeta(pr.html);
+    const out = { kind: 'ig', site: 'Instagram', url: target.href.split('?')[0], igType: type, image: mAbs(meta['og:image'], pr.url) };
+    const desc = meta['og:description'] || '', title = meta['og:title'] || '';
+    const lk = desc.match(/([\d.,]+[KMkم]?)\s+(?:likes?|إعجاب|j’aime|mentions j'aime)/i); if (lk) out.likes = lk[1];
+    const cm = desc.match(/([\d.,]+[KMkم]?)\s+(?:comments?|تعليق|commentaires?)/i); if (cm) out.comments = cm[1];
+    const hd = desc.match(/-\s*([\w.]{2,30})\s+(?:on|في|sur)\s/i) || title.match(/^([\w.]{2,30})\s+on Instagram/i) || title.match(/\(@([\w.]+)\)/);
+    if (hd) out.handle = hd[1];
+    const cap = (desc.match(/:\s*[“"](.+)[”"]\.?\s*$/s) || title.match(/:\s*[“"](.+)[”"]\s*$/s) || [])[1];
+    out.caption = mClean(cap || '', 240);
+    const nm = title.match(/^(.+?)\s+on Instagram/i); if (nm) out.author = mClean(nm[1], 60);
+    if (!out.image && !out.caption && !out.handle) out._nocache = true;
+    return out;
+  }
+  // فيسبوك: فيديو / ريلز
+  if (/(^|\.)(facebook\.com|fb\.watch|fb\.com)$/.test(host)) {
+    const isVid = host === 'fb.watch' || /^\/(watch|reel|reels|videos|video\.php|share\/[vr])\b/i.test(path) || /\/(videos|reel)\//i.test(path);
+    if (!isVid) return null;
+    const vert = /reel|\/share\/r\//i.test(path);
+    const pr = await mFetchHtml(target.href, [M_UA_BOT, M_UA_G], h => /og:(image|title)/.test(h));
+    const meta = mMeta(pr.html);
+    const out = { kind: 'video', site: 'Facebook', url: pr.url && /facebook\.com/.test(pr.url) ? pr.url : target.href, vert, sub: vert ? 'reel' : 'video' };
+    out.image = mAbs(meta['og:image'], pr.url);
+    let title = mClean(meta['og:title'], 200); if (/^(facebook|log in|تسجيل الدخول|watch)\b/i.test(title)) title = '';
+    out.title = title; const d = mClean(meta['og:description'], 240);
+    const vw = d.match(/([\d.,]+[KMkم]?)\s*(?:views|مشاهدة|vues|مرة مشاهدة)/i); if (vw) out.views = vw[1];
+    const au = d.match(/\|\s*([^|]{2,60})$/); if (au) out.author = mClean(au[1], 60);
+    if (!out.title && d && !/^(log in|see posts|connect)/i.test(d)) out.title = d.slice(0, 160);
+    const dur = meta['og:video:duration'] || meta['video:duration']; if (dur) out.dur = Math.round(mNum(dur));
+    if (!out.image && !out.title) out._nocache = true;
+    return out;
+  }
+  // App Store
+  if (host === 'apps.apple.com' || host === 'itunes.apple.com') {
+    const id = (path.match(/id(\d{5,})/) || [])[1]; if (!id) return null;
+    const cc = (path.match(/^\/([a-z]{2})\//) || [])[1] || 'us';
+    const r = await fetch('https://itunes.apple.com/lookup?id=' + id + '&country=' + cc);
+    if (!r.ok) return null; const j = await r.json(); const a = j.results && j.results[0]; if (!a) return null;
+    return { kind: 'app', store: 'appstore', site: 'App Store', url: target.href, title: mClean(a.trackName, 100), dev: mClean(a.sellerName, 80), icon: a.artworkUrl512 || a.artworkUrl100 || '', rating: a.averageUserRating ? Math.round(a.averageUserRating * 10) / 10 : 0, reviews: a.userRatingCount || 0, cat: mClean(a.primaryGenreName, 40), priceText: a.formattedPrice && a.formattedPrice !== 'Free' ? a.formattedPrice : '' };
+  }
+  // متاجر
+  const store = mStoreOf(host);
+  if (store) {
+    const uas = store === 'Amazon' ? [M_UA_DESK, M_UA_G] : [M_UA_G, M_UA_BOT, M_UA_MOB];
+    const pr = await mFetchHtml(target.href, uas, h => /og:title|application\/ld\+json|productTitle/.test(h));
+    const fin = pr.url || target.href; let fh = ''; try { fh = new URL(fin).hostname.toLowerCase(); } catch (e) {}
+    const st2 = mStoreOf(fh) || store;
+    const o = mProduct(pr.html, mMeta(pr.html), fin, st2);
+    if (o) { o.url = fin; return o; }
+    return { kind: 'product', store: st2, site: st2, url: fin, _nocache: true };
+  }
+  return null;
+}
+// كشف عام لأي صفحة: منتج / فيديو / تطبيق (من JSON-LD و og)
+function mGeneric(html, meta, base) {
+  const ld = mLD(html);
+  const p = ld.find(o => mIs(o, /^Product$/i));
+  if (p || meta['og:type'] === 'product' || meta['og:type'] === 'og:product' || meta['product:price:amount']) {
+    const o = mProduct(html, meta, base, ''); if (o && (o.price != null || o.priceText || o.rating || p)) { delete o.store; delete o.site; return o; }
+  }
+  const v = ld.find(o => mIs(o, /^VideoObject$/i));
+  if (v || /^video/.test(meta['og:type'] || '') || meta['og:video'] || meta['og:video:url'] || meta['twitter:card'] === 'player') {
+    const o = { kind: 'video', sub: 'video' };
+    if (v) { o.dur = mIso(v.duration); o.author = mClean(mName(v.author || v.creator || v.publisher), 70); const iv = (Array.isArray(v.interactionStatistic) ? v.interactionStatistic : [v.interactionStatistic]).find(x => x && /Watch/i.test(String(x.interactionType || ''))); if (iv && iv.userInteractionCount) o.views = String(iv.userInteractionCount); if (!o.image) o.image = mAbs(mImg(v.thumbnailUrl), base); }
+    const dm = meta['og:video:duration'] || meta['video:duration']; if (!o.dur && dm) o.dur = Math.round(mNum(dm));
+    const w = mNum(meta['og:video:width']), hh = mNum(meta['og:video:height']); if (w && hh && hh > w) o.vert = true;
+    return o;
+  }
+  const a = ld.find(o => mIs(o, /^(MobileApplication|SoftwareApplication)$/i));
+  if (a) { const ar = a.aggregateRating; return { kind: 'app', dev: mClean(mName(a.author), 80), cat: mClean(a.applicationCategory, 40), icon: mAbs(mImg(a.image), base), rating: ar ? Math.round(mNum(ar.ratingValue) * 10) / 10 : 0 }; }
+  return null;
 }

@@ -112,6 +112,50 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         .lpv .lps img{width:13px;height:13px;border-radius:3px;object-fit:contain}
         .lpv .lph{font-size:.82rem;font-weight:800;margin-top:3px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;direction:auto;unicode-bidi:plaintext;text-align:start}
         .lpv .lpd{font-size:.7rem;opacity:.75;margin-top:3px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;unicode-bidi:plaintext;text-align:start}
+        .lpv.md{background:var(--card2,#f8faff);color:var(--text,#0d1b3e);box-shadow:0 0 0 1px rgba(100,116,139,.22);text-decoration:none}
+        .lpv.md .mdm{position:relative;overflow:hidden;aspect-ratio:16/9;background:#111}
+        .lpv.md.vert .mdm{aspect-ratio:1/1.12}
+        .lpv.md .mdm>img.mdi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+        .lpv.md .mdm::after{content:"";position:absolute;inset:auto 0 0 0;height:48%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.6));pointer-events:none;z-index:1}
+        .lpv.md .mdf{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.9);font-size:2.6rem}
+        .lpv.md .mdpf{position:absolute;top:8px;inset-inline-start:8px;z-index:3;display:flex;align-items:center;gap:5px;padding:4px 10px 4px 9px;border-radius:20px;color:#fff;font-size:.66rem;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.32);letter-spacing:.2px}
+        .lpv.md .mdtg{position:absolute;top:8px;inset-inline-end:8px;z-index:3;padding:3px 9px;border-radius:20px;background:rgba(0,0,0,.55);color:#fff;font-size:.62rem;font-weight:800;backdrop-filter:blur(4px)}
+        .lpv.md .mdpl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.42);border:2px solid rgba(255,255,255,.9);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.05rem;backdrop-filter:blur(5px)}
+        .lpv.md .mdpl i{margin-left:3px}
+        .lpv.md .mddur{position:absolute;bottom:8px;inset-inline-end:8px;z-index:3;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.75);color:#fff;font-size:.66rem;font-weight:700;font-variant-numeric:tabular-nums}
+        .lpv.md .mdb{padding:10px 12px 12px}
+        .lpv.md .mdt{font-size:.84rem;font-weight:800;line-height:1.38;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;unicode-bidi:plaintext}
+        .lpv.md .mda{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:.7rem;min-width:0}
+        .lpv.md .mdav{flex:0 0 22px;width:22px;height:22px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.66rem;font-weight:800}
+        .lpv.md .mdav img{width:100%;height:100%;object-fit:cover}
+        .lpv.md .mda b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+        .lpv.md .mda em{margin-inline-start:auto;font-style:normal;opacity:.7;white-space:nowrap;flex:0 0 auto}
+        .lpv.md .mda em i{margin-inline-end:4px;font-size:.85em}
+        .lpv.md.pd .mdm{aspect-ratio:4/3;background:#fff}
+        .lpv.md.pd .mdm::after{display:none}
+        .lpv.md.pd .mdm>img.mdi{object-fit:contain;padding:6px;box-sizing:border-box}
+        .lpv.md.pd .mdf{color:rgba(100,116,139,.55)}
+        .lpv.md .mdpr{position:absolute;bottom:8px;inset-inline-start:8px;z-index:3;padding:5px 11px;border-radius:10px;color:#fff;font-size:.92rem;font-weight:900;box-shadow:0 3px 10px rgba(0,0,0,.28);direction:ltr}
+        .lpv.md .mdr{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:.7rem}
+        .lpv.md .mdr .st{color:#f59e0b;font-size:.72rem;letter-spacing:1px;direction:ltr;white-space:nowrap}
+        .lpv.md .mdr span{opacity:.7}
+        .lpv.md .mdx{font-size:.68rem;opacity:.65;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .lpv.md .mdcta{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:20px;padding:8px 10px;color:#fff;font-size:.74rem;font-weight:800}
+        .lpv.md.ig .mdm{aspect-ratio:1/1;background:linear-gradient(45deg,#f09433,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888)}
+        .lpv.md.ig .mdm::after{height:55%}
+        .lpv.md .igtop{position:absolute;top:8px;inset-inline:8px;z-index:3;display:flex;align-items:center;gap:7px;color:#fff;font-size:.72rem;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+        .lpv.md .igav{width:28px;height:28px;border-radius:50%;padding:2px;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);display:flex;flex:0 0 28px}
+        .lpv.md .igav i{flex:1;border-radius:50%;background:#fff;color:#c13584;display:flex;align-items:center;justify-content:center;font-size:.8rem;text-shadow:none}
+        .lpv.md .igtop b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}
+        .lpv.md .igtop .igty{margin-inline-start:auto;background:rgba(0,0,0,.45);border-radius:20px;padding:3px 9px;font-size:.62rem;backdrop-filter:blur(4px);white-space:nowrap;text-shadow:none}
+        .lpv.md .igcap{position:absolute;bottom:0;inset-inline:0;z-index:3;padding:10px 12px;color:#fff;font-size:.76rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;unicode-bidi:plaintext;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+        .lpv.md .igbar{display:flex;align-items:center;gap:12px;padding:9px 12px 10px;font-size:.74rem;font-weight:700}
+        .lpv.md .igbar span i{margin-inline-end:5px;color:#e1306c}
+        .lpv.md .igbar u{margin-inline-start:auto;text-decoration:none;padding:6px 12px;border-radius:18px;color:#fff;font-weight:800;font-size:.7rem;background:linear-gradient(45deg,#f09433,#dc2743 50%,#bc1888)}
+        #composePrev .lpv.md .mdm{aspect-ratio:auto;height:96px}
+        #composePrev .lpv.md.vert .mdm{height:96px}
+        #composePrev .lpv.md .mdcta,#composePrev .lpv.md .igbar,#composePrev .lpv.md .igcap,#composePrev .lpv.md .mdr,#composePrev .lpv.md .mdx,#bcShPrev .lpv.md .mdcta{display:none}
+        #composePrev .lpv.md .mdb{padding:7px 40px 8px 12px}
         .lpv.map{background:var(--card2,#f8faff);color:var(--text,#0d1b3e);box-shadow:0 0 0 1px rgba(100,116,139,.22)}
         .lpv.map .mpm{position:relative;height:128px;overflow:hidden;background:#dfe7ee}
         .lpv.map .mpg{position:absolute;left:50%;top:50%;width:768px;height:768px;pointer-events:none}
@@ -1300,7 +1344,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         .chat-send:active { transform:scale(0.93); }
 
         /* ═══ FAB ═══ */
-        .fab {
+        .fab:not(i) {
             position:fixed; bottom:20px; right:16px;
             width:60px; height:60px;
             background:linear-gradient(135deg,var(--primary-mid),var(--primary-light));
@@ -1310,8 +1354,8 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
             cursor:pointer; z-index:100; transition:var(--transition);
             border:2px solid rgba(255,255,255,0.2);
         }
-        .fab:active { transform:scale(0.93); }
-        body[lang="en"] .fab, body[lang="fr"] .fab { right:auto; left:16px; }
+        .fab:not(i):active { transform:scale(0.93); }
+        body[lang="en"] .fab:not(i), body[lang="fr"] .fab:not(i) { right:auto; left:16px; }
 
         /* ═══ TABLES ═══ */
         .score-table { width:100%; border-collapse:collapse; font-size:0.75rem; }
@@ -10834,7 +10878,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261220-2330';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261221-1000';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -11346,24 +11390,121 @@ function mapsBuildCard(u, d) {
 const _lpCache = new Map();
 async function linkPreviewData(u) {
     if (isMapsUrl(u) && mapsParse(u).lat != null) return { kind: 'map' };
-    { const bk = bcBrandKind(u); if (bk && !brParse(u, bk).fetch) return { kind: 'brand' }; }
+    const mdk = mdKind(u);
+    { const bk = bcBrandKind(u); if (!mdk && bk && !brParse(u, bk).fetch) return { kind: 'brand' }; }
     const c = _lpCache.get(u); if (c && (c.d || Date.now() - c.t < 60000)) return c.d;
     let d = null;
     const bases = [...new Set([_workerUrl, 'https://bc-electric-push.jawrab.workers.dev'].filter(Boolean))];
     for (const base of bases) {
         try {
             const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 10000);
-            const r = await fetch(base + '/link-preview?v=5&url=' + encodeURIComponent(u), { signal: ctl.signal }); clearTimeout(tm);
+            const r = await fetch(base + '/link-preview?v=6&url=' + encodeURIComponent(u), { signal: ctl.signal }); clearTimeout(tm);
             if (!r.ok) throw new Error('HTTP ' + r.status);
-            const j = await r.json(); if (j && (j.title || j.image || (j.kind === 'map' && (j.url || j.lat != null)))) { d = j; break; } else console.error('link-preview: empty result');
+            const j = await r.json(); if (j && (j.title || j.image || (j.kind === 'map' && (j.url || j.lat != null)) || (/^(video|product|ig)$/.test(j.kind || '') && j.site))) { d = j; break; } else console.error('link-preview: empty result');
         } catch (e) { console.error('link-preview ' + (e && (e.name + ': ' + e.message))); }
     }
+    if (!d && mdk && mdk !== 'maybe' && mdk !== 'app') d = mdFallback(u, mdk);
     if (!d && isMapsUrl(u)) d = { kind: 'map' };
     if (!d && bcBrandKind(u)) d = { kind: 'brand' };
     _lpCache.set(u, { d, t: Date.now() }); return d;
 }
+// ═══ بطاقات موحّدة: فيديو / منتج / إنستغرام / تطبيق ═══
+const MD_SITES = {
+    youtube: { n: 'YouTube', i: 'fab fa-youtube', c: '#e60023' }, tiktok: { n: 'TikTok', i: 'fab fa-tiktok', c: '#111827' },
+    facebook: { n: 'Facebook', i: 'fab fa-facebook-f', c: '#1877f2' }, telegram: { n: 'Telegram', i: 'fab fa-telegram', c: '#229ed9' },
+    vimeo: { n: 'Vimeo', i: 'fab fa-vimeo-v', c: '#1ab7ea' }, instagram: { n: 'Instagram', i: 'fab fa-instagram', c: '#c13584' },
+    aliexpress: { n: 'AliExpress', i: 'fas fa-bag-shopping', c: '#e62e04' }, alibaba: { n: 'Alibaba', i: 'fas fa-store', c: '#ff6a00' },
+    temu: { n: 'Temu', i: 'fas fa-bag-shopping', c: '#fb7701' }, amazon: { n: 'Amazon', i: 'fab fa-amazon', c: '#e47911' },
+    ebay: { n: 'eBay', i: 'fab fa-ebay', c: '#0064d2' }
+};
+const MD_TX = {
+    ar: { view: 'عرض المنتج', open: 'فتح', ig: 'فتح في إنستغرام', reel: 'ريلز', post: 'منشور', tv: 'IGTV', short: 'Short', live: 'بث مباشر', round: 'فيديو دائري', video: 'فيديو', rev: 'تقييم', views: 'مشاهدة' },
+    en: { view: 'View product', open: 'Open', ig: 'Open in Instagram', reel: 'Reel', post: 'Post', tv: 'IGTV', short: 'Short', live: 'Live', round: 'Round video', video: 'Video', rev: 'reviews', views: 'views' },
+    fr: { view: 'Voir le produit', open: 'Ouvrir', ig: "Ouvrir dans Instagram", reel: 'Reel', post: 'Publication', tv: 'IGTV', short: 'Short', live: 'Direct', round: 'Vidéo ronde', video: 'Vidéo', rev: 'avis', views: 'vues' }
+};
+const MD_PROD_RE = /^https?:\/\/(?:[a-z0-9-]+\.)*(?:aliexpress\.[a-z.]+|alibaba\.com|temu\.com|amazon\.[a-z.]+|amzn\.(?:to|eu|asia)|a\.co|ebay\.[a-z.]+|ebay\.us)(?:[\/?#]|$)/i;
+// هل الرابط (فيديو/منشور/منتج) يحتاج جلب بيانات من الـ Worker؟
+function mdKind(u) {
+    u = String(u || '');
+    if (/^https?:\/\/(?:[a-z0-9-]+\.)?youtube\.com\/(?:watch|shorts\/|live\/|embed\/)|^https?:\/\/youtu\.be\/|^https?:\/\/(?:www\.)?vimeo\.com\/\d/i.test(u)) return 'video';
+    if (/^https?:\/\/(?:www\.|m\.)?tiktok\.com\/(?:@[^\/]+\/(?:video|photo)\/|t\/|v\/)|^https?:\/\/(?:vm|vt)\.tiktok\.com\//i.test(u)) return 'video';
+    if (/^https?:\/\/(?:[a-z0-9-]+\.)?facebook\.com\/(?:watch|reel|reels|share\/[vr]|video\.php|[^\/?#]+\/videos\/)|^https?:\/\/fb\.watch\//i.test(u)) return 'video';
+    if (/^https?:\/\/(?:www\.)?(?:instagram\.com|instagr\.am)\/(?:[\w.]+\/)?(?:p|reel|reels|tv)\/[\w-]+/i.test(u)) return 'ig';
+    if (/^https?:\/\/(?:www\.)?(?:t|telegram)\.me\/[A-Za-z]\w{3,}\/\d+/i.test(u)) return 'maybe';
+    if (/^https?:\/\/apps\.apple\.com\/|^https?:\/\/itunes\.apple\.com\/.*\/app\//i.test(u)) return 'app';
+    if (MD_PROD_RE.test(u)) return 'product';
+    return '';
+}
+function mdSite(d, u) {
+    const k = String((d && (d.site || d.store)) || '').toLowerCase().replace(/[^a-z]/g, '');
+    if (MD_SITES[k]) return MD_SITES[k];
+    try { const h = new URL(u).hostname.toLowerCase(); for (const x of Object.keys(MD_SITES)) if (h.includes(x)) return MD_SITES[x]; } catch (e) {}
+    return { n: (d && d.site) || '', i: 'fas fa-link', c: '#475569' };
+}
+function mdFallback(u, md) {
+    const h = (() => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } })();
+    if (md === 'ig') return { kind: 'ig', site: 'Instagram', igType: /\/(?:reel|reels)\//i.test(u) ? 'reel' : (/\/tv\//i.test(u) ? 'tv' : 'post'), handle: (u.match(/instagram\.com\/([\w.]+)\/(?:p|reel|reels|tv)\//i) || [])[1] || '' };
+    if (md === 'video') { const m = mdSite({}, u); return { kind: 'video', site: m.n, vert: /\/shorts\/|\/reel|tiktok|\/share\/r\//i.test(u), sub: /\/shorts\//i.test(u) ? 'short' : (/\/reel/i.test(u) ? 'reel' : 'video') }; }
+    if (md === 'product') { const m = mdSite({}, u); return { kind: 'product', site: m.n, store: m.n }; }
+    return null;
+}
+function mdDur(sec) { sec = Math.round(Number(sec) || 0); if (!sec) return ''; const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); }
+function mdPrice(d) {
+    if (d.price != null && d.price !== '' && isFinite(d.price)) {
+        try { if (d.cur) return new Intl.NumberFormat('en-US', { style: 'currency', currency: d.cur, maximumFractionDigits: d.price % 1 ? 2 : 0 }).format(d.price); } catch (e) {}
+        return String(d.price) + (d.cur ? ' ' + d.cur : '');
+    }
+    return d.priceText || '';
+}
+function mdStars(r) { r = Number(r) || 0; let o = ''; for (let i = 1; i <= 5; i++) o += r >= i - 0.25 ? '<i class="fas fa-star"></i>' : (r >= i - 0.75 ? '<i class="fas fa-star-half-stroke"></i>' : '<i class="far fa-star"></i>'); return o; }
+function mdNum(n) { n = Number(n); if (!isFinite(n) || !n) return ''; return n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : n.toLocaleString('en-US'); }
+function mdBuildCard(u, d) {
+    const X = MD_TX[currentLang] || MD_TX.ar; const site = mdSite(d, u);
+    const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    const ph = (cls) => `<span class="mdpf" style="background:${cls}"><i class="${site.i}"></i>${puEsc(site.n)}</span>`;
+    const setImg = (el) => { const im = el.querySelector('img.mdi'); if (!im) return; im.referrerPolicy = 'no-referrer'; im.onerror = () => { im.remove(); const f = el.querySelector('.mdf'); if (f) f.style.display = 'flex'; }; im.src = d.image; };
+    if (d.kind === 'ig') {
+        a.className = 'lpv md ig';
+        const handle = d.handle ? '@' + d.handle : (d.author || 'Instagram');
+        const ty = X[d.igType] || X.post;
+        a.innerHTML = `<div class="mdm">${d.image ? '<img class="mdi" alt="" loading="lazy">' : ''}<span class="mdf" style="${d.image ? 'display:none' : ''}"><i class="fab fa-instagram"></i></span>
+            <div class="igtop"><span class="igav"><i class="fab fa-instagram"></i></span><b></b><span class="igty"><i class="fas ${d.igType === 'reel' || d.igType === 'tv' ? 'fa-clapperboard' : 'fa-camera'}"></i> ${puEsc(ty)}</span></div>
+            ${d.igType === 'reel' || d.igType === 'tv' ? '<span class="mdpl"><i class="fas fa-play"></i></span>' : ''}
+            ${d.caption ? '<div class="igcap"></div>' : ''}</div>
+            <div class="igbar">${d.likes ? '<span><i class="fas fa-heart"></i><s></s></span>' : ''}${d.comments ? '<span><i class="fas fa-comment"></i><s></s></span>' : ''}<u>${puEsc(X.ig)}</u></div>`;
+        a.querySelector('.igtop b').textContent = handle;
+        if (d.caption) a.querySelector('.igcap').textContent = d.caption;
+        const ss = a.querySelectorAll('.igbar s'); let k = 0; if (d.likes) ss[k++].textContent = d.likes; if (d.comments) ss[k++].textContent = d.comments;
+        a.querySelectorAll('.igbar s').forEach(x => { x.style.textDecoration = 'none'; });
+        setImg(a.querySelector('.mdm')); return a;
+    }
+    if (d.kind === 'product') {
+        a.className = 'lpv md pd';
+        const pr = mdPrice(d);
+        a.innerHTML = `<div class="mdm">${d.image ? '<img class="mdi" alt="" loading="lazy">' : ''}<span class="mdf" style="${d.image ? 'display:none' : ''}"><i class="fas fa-bag-shopping"></i></span>${ph(site.c)}${pr ? `<span class="mdpr" style="background:${site.c}"></span>` : ''}</div>
+            <div class="mdb"><div class="mdt"></div>${d.rating ? `<div class="mdr"><span class="st" style="opacity:1">${mdStars(d.rating)}</span><b>${Number(d.rating).toFixed(1)}</b>${d.reviews ? `<span>(${mdNum(d.reviews)})</span>` : ''}</div>` : ''}${d.brand ? '<div class="mdx"></div>' : ''}
+            <div class="mdcta" style="background:${site.c}"><i class="fas fa-arrow-up-right-from-square"></i>${puEsc(X.view)}</div></div>`;
+        const t = a.querySelector('.mdt'); if (d.title) t.textContent = d.title; else t.remove();
+        if (pr) a.querySelector('.mdpr').textContent = pr; if (d.brand) a.querySelector('.mdx').textContent = d.brand;
+        setImg(a.querySelector('.mdm')); return a;
+    }
+    if (d.kind === 'video') {
+        a.className = 'lpv md vd' + (d.vert ? ' vert' : '');
+        const dur = d.durText || mdDur(d.dur); const sub = d.sub && d.sub !== 'video' ? (X[d.sub] || '') : '';
+        const au = d.author || d.desc || ''; const ini = String(au || site.n).trim().charAt(0).toUpperCase();
+        const vw = d.views ? String(d.views).replace(/^(\d{5,})$/, (m) => mdNum(m)) : '';
+        a.innerHTML = `<div class="mdm">${d.image ? '<img class="mdi" alt="" loading="lazy">' : ''}<span class="mdf" style="${d.image ? 'display:none' : 'background:linear-gradient(135deg,' + site.c + ',#0f172a)'}"><i class="${site.i}"></i></span>${ph(site.c)}${sub ? `<span class="mdtg">${puEsc(sub)}</span>` : ''}<span class="mdpl"><i class="fas fa-play"></i></span>${dur ? `<span class="mddur">${puEsc(dur)}</span>` : ''}</div>
+            <div class="mdb"><div class="mdt"></div>${au || vw ? `<div class="mda">${au ? `<span class="mdav" style="background:${site.c}">${d.avatar ? '<img alt="" referrerpolicy="no-referrer">' : puEsc(ini)}</span><b></b>` : ''}${vw ? `<em><i class="fas fa-eye"></i>${puEsc(vw)}</em>` : ''}</div>` : ''}</div>`;
+        const t = a.querySelector('.mdt'); if (d.title) t.textContent = d.title; else { t.textContent = d.handle ? '@' + d.handle : (X.video + ' ' + site.n); t.style.opacity = '.7'; }
+        const b = a.querySelector('.mda b'); if (b) b.textContent = au + (d.handle && d.site === 'TikTok' ? '' : '');
+        const av = a.querySelector('.mdav img'); if (av) { av.onerror = () => { av.parentNode.textContent = ini; }; av.src = d.avatar; }
+        setImg(a.querySelector('.mdm')); return a;
+    }
+    return null;
+}
 function lpBuildCard(u, d) {
     if (isMapsUrl(u)) return mapsBuildCard(u, d);
+    if (d && (d.kind === 'video' || d.kind === 'product' || d.kind === 'ig')) { const mc = mdBuildCard(u, d); if (mc) return mc; }
     if (bcBrandKind(u)) return brBuildCard(u, d);
     const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer';
     const L = APPTX[currentLang] || APPTX.ar; const host = linkHost(u).replace(/^https?:\/\//, '');
@@ -11371,13 +11512,13 @@ function lpBuildCard(u, d) {
         if (!d.title) return null;
         a.className = 'lpv app';
         a.innerHTML = `<div class="apr"><img class="apic" alt=""><div class="apn"><b></b><span class="apd"></span><span class="apc"></span></div></div>
-            <div class="apb"><em></em><u><i class="fab fa-google-play"></i><span></span></u></div>`;
+            <div class="apb"><em></em><u><i class="${d.store === 'appstore' ? 'fab fa-apple' : 'fab fa-google-play'}"></i><span></span></u></div>`;
         a.querySelector('b').textContent = d.title;
         a.querySelector('.apd').textContent = d.dev || '';
         a.querySelector('.apc').textContent = [d.cat, ''].filter(Boolean).join(' ');
         if (!d.dev) a.querySelector('.apd').remove(); if (!d.cat) a.querySelector('.apc').remove();
         const im = a.querySelector('img'); if (d.icon) { im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = d.icon; } else im.style.visibility = 'hidden';
-        a.querySelector('em').innerHTML = d.rating ? d.rating.toFixed(1) + ' <i class="fas fa-star" style="font-size:.8em"></i>' : 'Google Play';
+        a.querySelector('em').innerHTML = d.rating ? d.rating.toFixed(1) + ' <i class="fas fa-star" style="font-size:.8em"></i>' : (d.store === 'appstore' ? 'App Store' : 'Google Play');
         a.querySelector('u span').textContent = L.install;
     } else if (!d.image && d.icon) {
         a.className = 'lpv pw';
