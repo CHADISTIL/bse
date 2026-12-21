@@ -103,6 +103,10 @@
         ".read": "auth != null && auth.token.role == 'director'",
         ".write": "auth != null && auth.token.role == 'director'"
       }
+    },
+    "typing": {
+      ".read": "auth != null",
+      ".write": "auth != null"
     }
   }
 }
