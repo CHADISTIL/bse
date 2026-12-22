@@ -1429,8 +1429,32 @@ async function mediaPreview(target, host, reqUrl) {
       for (const m of hh.matchAll(/(price|Price|amount|Amount|currency)[^a-zA-Z]{1,4}[^,}<]{0,50}/g)) { sn.push(m[0].slice(0, 90)); if (sn.length >= 25) break; }
       return { dbg: { status: pr.status, final: pr.url, len: hh.length, head: hh.slice(0, 200).replace(/\s+/g, ' '), ld: (hh.match(/application\/ld\+json/g) || []).length, og: (hh.match(/og:image/g) || []).length, sn }, _nocache: true };
     }
-    const o = mProduct(pr.html, mMeta(pr.html), fin, st2);
-    if (o) { o.url = fin; return o; }
+    // تلميحات من الرابط نفسه (روابط المشاركة تحمل صورة/سعر المنتج) حين تحجب المتاجر الطلب أو تحمّل البيانات لاحقًا
+    const hint = {};
+    try {
+      const q = target.searchParams;
+      if (st2 === 'Temu') {
+        let th = q.get('thumb_url'); if (th && /^https?:\/\/[^/]*kwcdn\.com\//i.test(th)) hint.image = th.replace(/\/format\/avif\//, '/format/webp/');
+      } else if (st2 === 'AliExpress') {
+        const np = q.get('pdp_npi'); if (np) { const f = np.split('!'); const sale = parseFloat(f[3] || f[2]); if (f[1] && /^[A-Z]{3}$/.test(f[1]) && sale > 0) { hint.price = sale; hint.cur = f[1]; const org = parseFloat(f[2]); if (org > sale) hint.old = org; } }
+      } else if (st2 === 'eBay') {
+        const hs = q.get('hash'); const gm = hs && hs.match(/:g:([A-Za-z0-9~_-]{6,30})/); if (gm) hint.image = 'https://i.ebayimg.com/images/g/' + gm[1] + '/s-l500.jpg';
+      }
+    } catch (e) {}
+    let o = mProduct(pr.html, mMeta(pr.html), fin, st2);
+    if (!o && (hint.image || hint.price)) {
+      const idm = target.href.match(/(\d{9,})/);
+      o = { kind: 'product', store: st2, site: st2, url: fin, title: st2 + (idm ? ' · ' + idm[1] : '') };
+    }
+    if (o) {
+      if (!o.image) {
+        let im = hint.image;
+        if (!im && pr.html) { const km = pr.html.match(/https:\\?\/\\?\/img\.kwcdn\.com\\?\/product\\?\/[^"'\\\s<>]+?\.(?:jpg|jpeg|png|webp)/i); if (km) im = km[0].replace(/\\\//g, '/'); }
+        if (im) o.image = im;
+      }
+      if (!(o.price > 0) && hint.price) { o.price = hint.price; o.cur = hint.cur; if (hint.old) o.old = hint.old; }
+      o.url = fin; return o;
+    }
     return { kind: 'product', store: st2, site: st2, url: fin, _nocache: true };
   }
   return null;
