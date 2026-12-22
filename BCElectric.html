@@ -72,6 +72,8 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         .ppl-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--border-light,#e2e8f0)}
         .ppl-row b{flex:1;font-size:.9rem}
         .ppl-r{font-size:1.1rem}
+        .ppl-row.mine{cursor:pointer;background:rgba(239,68,68,.08);border-radius:10px}
+        .ppl-hint{display:block;font-style:normal;font-size:.62rem;font-weight:600;color:#ef4444}
         .rx-chip{display:inline-flex;align-items:center;gap:3px;border:1.5px solid var(--border-light,#e2e8f0);background:var(--card,#fff);color:var(--text,#0f172a);border-radius:99px;padding:1px 7px;font-size:.82rem;line-height:1.5;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.12)}
         .rx-chip b{font-size:.68rem;font-weight:800}
         .rx-chip.mine{border-color:var(--accent,#3b82f6);background:var(--accent-glow,#dbeafe)}
@@ -1865,6 +1867,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
             <div class="profile-action-item" onclick="openImageModal()"><i class="fas fa-user-edit"></i><span data-i18n="my_file">ملفي</span></div>
             <div class="profile-action-item" onclick="openRequestModal()"><i class="fas fa-paper-plane"></i><span data-i18n="new_request">طلب جديد</span></div>
             <div class="profile-action-item" id="empChatTile" onclick="openChatTile()"><i class="fas fa-comment-dots"></i><span data-i18n="chat">المحادثة</span><b class="msg-badge" id="empChatBadge" style="display:none"></b></div>
+            <div class="profile-action-item nat-only" style="display:none;" onclick="bcPinChat()"><i class="fas fa-thumbtack"></i><span>أيقونة BCchat</span></div>
             <div class="profile-action-item" onclick="showRewardsModal()"><i class="fas fa-trophy"></i><span data-i18n="my_points">نقاطي</span></div>
             <div class="profile-action-item" id="payslipActionBtn" onclick="openPayslipModal()"><i class="fas fa-file-pdf"></i><span data-i18n="payslip_btn">كشف PDF</span></div>
         </div>
@@ -2527,6 +2530,10 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
                     </div>
                     <span class="as-t" data-i18n="supervisors">المشرفون</span>
                 </div>
+                <i class="fas fa-chevron-left as-ch"></i>
+            </div>
+            <div class="as-row nat-only" style="display:none;" onclick="closeAdminSettings();bcPinChat()">
+                <div class="as-l"><div class="as-ic"><i class="fas fa-comment-dots"></i></div><span class="as-t">تثبيت أيقونة BCchat في الشاشة الرئيسية</span></div>
                 <i class="fas fa-chevron-left as-ch"></i>
             </div>
             <div id="adminSettingsPinBtn" class="as-row" style="display:none;" onclick="closeAdminSettings();openChangeDirectorPin()">
@@ -6800,7 +6807,7 @@ tr.tot td{background:#eef3fb;font-weight:800;color:#0b1736;border-top:2px solid 
   <div class="brand"><img src="${PAYSLIP_LOGO}" alt=""><div><h1>BC Electric</h1><p>Travaux d'Électricité</p></div></div>
   <div class="ct">
     <div>${ico.ph}<b>${L.phone}:</b><span>0550739522</span></div>
-    <div>${ico.ml}<b>${L.email}:</b><span>bc.electric@gmail.com</span></div>
+    <div>${ico.ml}<b>${L.email}:</b><span>bcelectric.dz@gmail.com</span></div>
     <div>${ico.pn}<b>${L.addr}:</b><span>Jijel, Algeria 18010</span></div>
   </div>
 </div>
@@ -6847,7 +6854,7 @@ ${payHtml}
 </div></div>
 <div class="note">${L.note}</div>
 </div>
-<div class="ft"><span>BC Electric · Travaux d'Électricité</span><span>0550739522 · bc.electric@gmail.com · Jijel, Algeria 18010</span></div>
+<div class="ft"><span>BC Electric · Travaux d'Électricité</span><span>0550739522 · bcelectric.dz@gmail.com · Jijel, Algeria 18010</span></div>
 </div></body></html>`;
 }
 
@@ -9894,21 +9901,23 @@ function bcMiniAv(p, px) {
     if (p.img) return `<span class="mav" style="${st}"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${puEsc(p.img)}"></span>`;
     return `<span class="mav" style="${st};background:${gColor(p.name).replace('84%)', '45%)')}">${puEsc(String(p.name).trim().charAt(0).toUpperCase())}</span>`;
 }
-function bcPeopleSheet(title, rows) {
+function bcPeopleSheet(title, rows, mineKey, onMine) {
     document.getElementById('bcPplSheet')?.remove();
     const o = document.createElement('div');
     o.id = 'bcPplSheet'; o.className = 'modal'; o.style.cssText = 'display:flex;align-items:flex-end;z-index:5300;';
     o.innerHTML = `<div class="modal-sheet" style="padding:16px 16px 22px;max-height:70vh;overflow:auto;">
         <div style="font-weight:800;text-align:center;margin-bottom:10px;">${puEsc(title)}</div>
-        ${rows.map(r => { const p = bcPerson(r.k); return `<div class="ppl-row">${bcMiniAv(p, 38)}<b>${puEsc(p.name)}</b>${r.r ? `<span class="ppl-r">${r.r}</span>` : ''}</div>`; }).join('') || '<div style="text-align:center;opacity:.6;padding:12px;">—</div>'}
+        ${rows.map(r => { const p = bcPerson(r.k); const mine = mineKey && String(r.k) === String(mineKey); return `<div class="ppl-row${mine ? ' mine' : ''}" ${mine ? 'data-mine="1"' : ''}>${bcMiniAv(p, 38)}<b>${puEsc(p.name)}${mine ? ' <em class="ppl-hint">' + ((({ ar: 'اضغط لإلغاء تفاعلك', en: 'Tap to remove', fr: 'Appuyez pour retirer' })[currentLang]) || 'اضغط لإلغاء تفاعلك') + '</em>' : ''}</b>${r.r ? `<span class="ppl-r">${r.r}</span>` : ''}</div>`; }).join('') || '<div style="text-align:center;opacity:.6;padding:12px;">—</div>'}
     </div>`;
     o.onclick = e => { if (e.target === o) o.remove(); };
     document.body.appendChild(o);
+    if (onMine) o.querySelectorAll('[data-mine]').forEach(el => { el.onclick = () => { o.remove(); onMine(); }; });
 }
 function showReactors(m, only) {
     const r = m.reactions || {};
     const rows = Object.keys(r).filter(k => r[k] && (!only || r[k] === only)).map(k => ({ k, r: r[k] }));
-    bcPeopleSheet(only ? only + ' · ' + rows.length : '👍 ' + rows.length, rows);
+    const me = rxKey();
+    bcPeopleSheet(only ? only + ' · ' + rows.length : '👍 ' + rows.length, rows, me, () => { const mine = m.reactions && m.reactions[me]; if (mine) toggleReaction(m, mine); });
 }
 function showReaders(m) {
     const sk = m.sender === 'admin' ? 'admin' : String(m.senderId);
@@ -9960,7 +9969,7 @@ function showMessageMenu(m) {
     if (canEditMsg(m)) items.push(`<button class="btn btn-outline btn-block" style="margin-bottom:8px;" id="msgMenuEdit"><i class="fas fa-pen"></i> ${t('msg_edit')}</button>`);
     if (isAdmin) items.push(`<button class="btn btn-danger btn-block" style="margin-bottom:8px;" id="msgMenuDel"><i class="fas fa-trash"></i> ${t('delete') || 'حذف'}</button>`);
     const _me = rxKey(), _mine = m.reactions && m.reactions[_me];
-    const rxRow = `<div style="display:flex;justify-content:space-around;gap:4px;padding:8px 6px;margin-bottom:12px;background:var(--bg2);border-radius:99px;">${RX_EMOJIS.map(e => `<button type="button" data-rx="${e}" style="font-size:1.6rem;line-height:1;width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;background:${_mine === e ? 'var(--accent-glow,#dbeafe)' : 'transparent'};${_mine === e ? 'box-shadow:0 0 0 2.5px var(--accent,#3b82f6),0 0 16px 4px rgba(59,130,246,.55);transform:scale(1.12);' : ''}transition:transform .12s;">${e}</button>`).join('')}</div>`;
+    const rxRow = `<div style="display:flex;justify-content:space-around;gap:4px;padding:8px 6px;margin-bottom:12px;background:var(--bg2);border-radius:99px;">${RX_EMOJIS.map(e => `<button type="button" data-rx="${e}" style="font-size:1.6rem;line-height:1;width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;background:${_mine === e ? 'var(--accent-glow,#dbeafe)' : 'transparent'};${_mine === e ? 'box-shadow:0 6px 14px rgba(15,23,42,.38),0 2px 4px rgba(15,23,42,.25);transform:translateY(-3px) scale(1.1);' : ''}transition:transform .12s;">${e}</button>`).join('')}</div>`;
     const o = document.createElement('div');
     o.id = 'msgMenu'; o.className = 'modal'; o.style.cssText = 'display:flex;align-items:flex-end;z-index:5100;';
     o.innerHTML = `<div class="modal-sheet" style="padding:18px 18px 22px;">
@@ -10775,6 +10784,13 @@ function bcPushWidgetData() {
 setInterval(bcPushWidgetData, 90000);
 setTimeout(bcPushWidgetData, 12000);
 // ═══ نشر الأشخاص والمجموعات كوجهات «مشاركة مباشرة» في أندرويد ═══
+function bcPinChat() {
+    try {
+        if (window.BCNative && BCNative.pinChatShortcut) { BCNative.pinChatShortcut(); return; }
+    } catch (e) {}
+    try { showToast(currentLang === 'en' ? 'Available in the Android app only' : (currentLang === 'fr' ? "Disponible dans l'app Android" : 'متاح في تطبيق أندرويد فقط')); } catch (e) {}
+}
+try { if (window.BCNative) document.querySelectorAll('.nat-only').forEach(e => { e.style.display = ''; }); } catch (e) {}
 function bcPublishShareTargets() {
     try {
         if (!(window.BCNative && BCNative.setShareTargets) || !(isAdmin || currentEmpId)) return;
@@ -11121,7 +11137,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261222-1030';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261222-1330';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -12321,7 +12337,7 @@ window.bcOpenPeople = function(tries) {
     try { openChatHub(); } catch (e) {}
 };
 if (_qp.get('people')) bcOpenPeople(0);
-if (_qp.get('chat')) bcDeepChat(_qp.get('chat'), _qp.get('as'), 0, _qp.get('dial'));
+if (_qp.get('chat') && !_qp.get('people')) bcDeepChat(_qp.get('chat'), _qp.get('as'), 0, _qp.get('dial'));
 // اختصارات أيقونة التطبيق: ?go=chat | ?go=notif
 window.bcGo = function(go, tries) {
     if (go === 'home') return;
