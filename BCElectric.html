@@ -7436,6 +7436,7 @@ function renderDirectHistory() {
             <i class="fas fa-lock"></i> ${t('view_closed_accounts', { count: Object.keys(emp.closedAccounts).length })}
         </button>` : '';
 
+    try { window._acctSnap = { days: +totalDays.toFixed(1), ot: totalOt, sp: spCount, paid: Math.round(totalPaid), exp: Math.round(totalEx), net: Math.round(debt.remaining) }; if (!isAdmin) setTimeout(bcPushWidgetData, 300); } catch (e) {}
     container.innerHTML = `
         <div class="summary-grid glass">
             <div class="sg-title"><i class="fas fa-chart-pie"></i> ${BCX('acct')}</div>
@@ -8112,6 +8113,7 @@ function updateStats() {
     document.getElementById('statHidden').innerText = employees.filter(e => e.hidden).length;
     if (typeof updateSuspBadge === 'function') updateSuspBadge();
     try { renderOnlineCard(); } catch (e) {}
+    try { setTimeout(bcPushWidgetData, 500); } catch (e) {}
     document.getElementById('statAnalytics').innerText = totalRem > 999 ? (totalRem/1000).toFixed(1)+'K' : totalRem.toFixed(0);
 }
 
@@ -10748,6 +10750,40 @@ function bcShareStart(info) {
     }
     openChatHub();
 }
+// ═══ إرسال بيانات عناصر الشاشة الرئيسية (Widgets) إلى أندرويد ═══
+function bcPushWidgetData() {
+    try {
+        if (!(window.BCNative && BCNative.setWidgetData) || !(isAdmin || currentEmpId)) return;
+        const o = { role: isAdmin ? 'admin' : 'emp', lang: currentLang, ts: Date.now() };
+        if (isAdmin) {
+            const act = (employees || []).filter(e => !e.hidden);
+            const on = act.filter(e => Object.values((typeof _onlData !== 'undefined' ? _onlData : {})[e.id] || {}).some(d => d && d.online === true));
+            let present = 0, reqs = 0;
+            act.forEach(e => {
+                if (e.attendance?.[today]?.s && e.attendance[today].s !== '0' && e.attendance[today].s !== 'h') present++;
+                if (e.requests) reqs += Object.values(e.requests).filter(r => !r.status || r.status === 'pending').length;
+            });
+            Object.assign(o, { total: act.length, present, reqs, onN: on.length, online: on.slice(0, 6).map(e => ({ n: String(e.name).split(' ')[0], i: (typeof e.img === 'string' && /^https?:/.test(e.img)) ? e.img : '' })) });
+        } else if (currentEmpData) {
+            const list = employees.filter(e => !e.hidden).map(e => ({ id: e.id, p: calcMonthPoints(e, currentMonthKey) })).sort((a, b) => b.p - a.p);
+            const idx = list.findIndex(x => String(x.id) === String(currentEmpData.id));
+            const pts = idx >= 0 ? Math.round(list[idx].p * 10) / 10 : 0;
+            let msg;
+            if (pts < 0) msg = BCX('m5');
+            else if (idx === 0 && list.length > 1) msg = BCX('m1');
+            else if (idx > 0 && idx < 3) msg = BCX('m2', { n: Math.max(0.5, Math.round((list[idx - 1].p - pts) * 10) / 10), r: idx });
+            else if (pts < 50) msg = BCX('m3', { n: Math.round((50 - pts) * 10) / 10 });
+            else msg = BCX('m4');
+            Object.assign(o, { name: currentEmpData.name || '', pts, avg: Number(calculateEmployeeAvgRating(currentEmpData)) || 0, rank: idx + 1, n: list.length, msg }, window._acctSnap || {});
+        } else return;
+        const j = JSON.stringify(o);
+        if (j.replace(/"ts":\d+/, '') === window._wdLast) return;
+        window._wdLast = j.replace(/"ts":\d+/, '');
+        BCNative.setWidgetData(j);
+    } catch (e) {}
+}
+setInterval(bcPushWidgetData, 90000);
+setTimeout(bcPushWidgetData, 12000);
 // ═══ نشر الأشخاص والمجموعات كوجهات «مشاركة مباشرة» في أندرويد ═══
 function bcPublishShareTargets() {
     try {
@@ -11095,7 +11131,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261222-0900';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261222-0930';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -12298,6 +12334,7 @@ if (_qp.get('people')) bcOpenPeople(0);
 if (_qp.get('chat')) bcDeepChat(_qp.get('chat'), _qp.get('as'), 0, _qp.get('dial'));
 // اختصارات أيقونة التطبيق: ?go=chat | ?go=notif
 window.bcGo = function(go, tries) {
+    if (go === 'home') return;
     tries = tries || 0;
     const ready = isAdmin ? (typeof employees !== 'undefined' && employees.length > 0) : !!currentEmpData;
     if (!ready) { if (tries < 40) setTimeout(() => bcGo(go, tries + 1), 500); return; }
