@@ -76,9 +76,12 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         .ppl-r{font-size:1.1rem}
         .ppl-row.mine{cursor:pointer;background:rgba(239,68,68,.08);border-radius:10px}
         .ppl-hint{display:block;font-style:normal;font-size:.62rem;font-weight:600;color:#ef4444}
-        .rx-chip{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--bg,#fff);background:var(--card,#fff);color:var(--text,#0f172a);border-radius:99px;padding:2px 9px 2px 8px;font-size:.84rem;line-height:1.4;cursor:pointer;box-shadow:0 3px 10px rgba(15,23,42,.18);letter-spacing:1px}
-        .rx-chip .rx-em{letter-spacing:0;display:inline-flex}
-        .rx-chip b{font-size:.7rem;font-weight:800;letter-spacing:0;opacity:.8}
+        .rx-chip{display:inline-flex;flex-direction:column;align-items:center;gap:1px;border:2px solid var(--bg,#fff);background:var(--card,#fff);color:var(--text,#0f172a);border-radius:99px;padding:6px 4px 5px;min-width:28px;font-size:.9rem;line-height:1.15;cursor:pointer;box-shadow:0 3px 10px rgba(15,23,42,.2)}
+        .chat-message.has-rx.emp{padding-inline-end:30px !important}
+        .chat-message.has-rx.admin{padding-inline-start:30px !important}
+        .rx-chip .rx-em{display:flex;flex-direction:column;align-items:center}
+        .rx-chip .rx-em i{font-style:normal;line-height:1.2}
+        .rx-chip b{font-size:.68rem;font-weight:800;opacity:.85;margin-top:1px}
         .rx-chip.mine{background:var(--accent-glow,#dbeafe)}
         .rx-chip.mine b{color:var(--accent,#3b82f6);opacity:1}
         @keyframes updUp { from{transform:translateY(30px);opacity:0} to{transform:none;opacity:1} }
@@ -9929,8 +9932,8 @@ function reactionChips(m) {
     Object.keys(r).forEach(k => { if (r[k]) cnt[r[k]] = (cnt[r[k]] || 0) + 1; });
     const keys = Object.keys(cnt); if (!keys.length) return '';
     const tot = keys.reduce((a, e) => a + cnt[e], 0);
-    const top = keys.sort((a, b) => cnt[b] - cnt[a]).slice(0, 3);
-    return `<div class="rx-row"><button type="button" class="rx-chip${r[me] ? ' mine' : ''}"><span class="rx-em">${top.join('')}</span>${(tot > 1 || _chatCtx) ? `<b class="rxn">${tot}</b>` : ''}</button></div>`;
+    const top = keys.sort((a, b) => cnt[b] - cnt[a]).slice(0, 2);
+    return `<div class="rx-row"><button type="button" class="rx-chip${r[me] ? ' mine' : ''}"><span class="rx-em">${top.map(e => `<i>${e}</i>`).join('')}</span>${(tot > 1 || _chatCtx) ? `<b class="rxn">${tot}</b>` : ''}</button></div>`;
 }
 // ═══ تعديل الرسالة: الإدارة في أي وقت، والموظف خلال ساعة من الإرسال، ولرسائله النصية فقط ═══
 const MSG_EDIT_MS = 60 * 60 * 1000;
@@ -11138,7 +11141,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261222-1500';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261222-1530';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
