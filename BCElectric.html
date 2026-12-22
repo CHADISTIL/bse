@@ -59,8 +59,8 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
 .emp-ph img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--bg2);border:2px solid var(--border-light)}
 </style>
 <style>
-        .chat-message.has-rx{margin-bottom:14px}
-        .rx-row{position:absolute;bottom:-14px;inset-inline-end:10px;display:flex;gap:4px;z-index:2}
+        .chat-message.has-rx{margin-bottom:20px}
+        .rx-row{position:absolute;bottom:-15px;inset-inline-start:12px;display:flex;z-index:2}
         .mav{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;color:#fff;font-weight:800;flex:0 0 auto;background:#64748b;vertical-align:middle}
         .mav img{width:100%;height:100%;object-fit:cover;display:block}
         .mav.adm{background:linear-gradient(135deg,#7c3aed,#a855f7)}
@@ -68,15 +68,17 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         .rdavs .mav{border:1.5px solid rgba(255,255,255,.85);margin-inline-start:-5px}
         .rdavs .mav:first-child{margin-inline-start:0}
         .rdavs em{font-style:normal;font-size:.6rem;margin-inline-start:3px;opacity:.85}
-        .rx-chip .rxn{padding:0 2px;border-radius:6px;text-decoration:underline dotted;text-underline-offset:2px}
+        
         .ppl-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--border-light,#e2e8f0)}
         .ppl-row b{flex:1;font-size:.9rem}
         .ppl-r{font-size:1.1rem}
         .ppl-row.mine{cursor:pointer;background:rgba(239,68,68,.08);border-radius:10px}
         .ppl-hint{display:block;font-style:normal;font-size:.62rem;font-weight:600;color:#ef4444}
-        .rx-chip{display:inline-flex;align-items:center;gap:3px;border:1.5px solid var(--border-light,#e2e8f0);background:var(--card,#fff);color:var(--text,#0f172a);border-radius:99px;padding:1px 7px;font-size:.82rem;line-height:1.5;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.12)}
-        .rx-chip b{font-size:.68rem;font-weight:800}
-        .rx-chip.mine{border-color:var(--accent,#3b82f6);background:var(--accent-glow,#dbeafe)}
+        .rx-chip{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--bg,#fff);background:var(--card,#fff);color:var(--text,#0f172a);border-radius:99px;padding:2px 9px 2px 8px;font-size:.84rem;line-height:1.4;cursor:pointer;box-shadow:0 3px 10px rgba(15,23,42,.18);letter-spacing:1px}
+        .rx-chip .rx-em{letter-spacing:0;display:inline-flex}
+        .rx-chip b{font-size:.7rem;font-weight:800;letter-spacing:0;opacity:.8}
+        .rx-chip.mine{background:var(--accent-glow,#dbeafe)}
+        .rx-chip.mine b{color:var(--accent,#3b82f6);opacity:1}
         @keyframes updUp { from{transform:translateY(30px);opacity:0} to{transform:none;opacity:1} }
         .msg-badge{position:absolute;top:-6px;inset-inline-end:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--danger,#dc2626);color:#fff;font-size:.68rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--card,#fff);animation:msgPop .4s ease}
         .profile-action-item{position:relative}
@@ -1867,7 +1869,6 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
             <div class="profile-action-item" onclick="openImageModal()"><i class="fas fa-user-edit"></i><span data-i18n="my_file">ملفي</span></div>
             <div class="profile-action-item" onclick="openRequestModal()"><i class="fas fa-paper-plane"></i><span data-i18n="new_request">طلب جديد</span></div>
             <div class="profile-action-item" id="empChatTile" onclick="openChatTile()"><i class="fas fa-comment-dots"></i><span data-i18n="chat">المحادثة</span><b class="msg-badge" id="empChatBadge" style="display:none"></b></div>
-            <div class="profile-action-item nat-only" style="display:none;" onclick="bcPinChat()"><i class="fas fa-thumbtack"></i><span>أيقونة BCchat</span></div>
             <div class="profile-action-item" onclick="showRewardsModal()"><i class="fas fa-trophy"></i><span data-i18n="my_points">نقاطي</span></div>
             <div class="profile-action-item" id="payslipActionBtn" onclick="openPayslipModal()"><i class="fas fa-file-pdf"></i><span data-i18n="payslip_btn">كشف PDF</span></div>
         </div>
@@ -2530,10 +2531,6 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
                     </div>
                     <span class="as-t" data-i18n="supervisors">المشرفون</span>
                 </div>
-                <i class="fas fa-chevron-left as-ch"></i>
-            </div>
-            <div class="as-row nat-only" style="display:none;" onclick="closeAdminSettings();bcPinChat()">
-                <div class="as-l"><div class="as-ic"><i class="fas fa-comment-dots"></i></div><span class="as-t">تثبيت أيقونة BCchat في الشاشة الرئيسية</span></div>
                 <i class="fas fa-chevron-left as-ch"></i>
             </div>
             <div id="adminSettingsPinBtn" class="as-row" style="display:none;" onclick="closeAdminSettings();openChangeDirectorPin()">
@@ -9929,7 +9926,9 @@ function reactionChips(m) {
     const me = rxKey(), cnt = {};
     Object.keys(r).forEach(k => { if (r[k]) cnt[r[k]] = (cnt[r[k]] || 0) + 1; });
     const keys = Object.keys(cnt); if (!keys.length) return '';
-    return `<div class="rx-row">${keys.map(e => `<button type="button" class="rx-chip${r[me] === e ? ' mine' : ''}" data-rx="${e}">${e}${(cnt[e] > 1 || _chatCtx) ? `<b class="rxn" data-rxn="${e}">${cnt[e]}</b>` : ''}</button>`).join('')}</div>`;
+    const tot = keys.reduce((a, e) => a + cnt[e], 0);
+    const top = keys.sort((a, b) => cnt[b] - cnt[a]).slice(0, 3);
+    return `<div class="rx-row"><button type="button" class="rx-chip${r[me] ? ' mine' : ''}"><span class="rx-em">${top.join('')}</span>${(tot > 1 || _chatCtx) ? `<b class="rxn">${tot}</b>` : ''}</button></div>`;
 }
 // ═══ تعديل الرسالة: الإدارة في أي وقت، والموظف خلال ساعة من الإرسال، ولرسائله النصية فقط ═══
 const MSG_EDIT_MS = 60 * 60 * 1000;
@@ -11137,7 +11136,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261222-1330';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261222-1430';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
