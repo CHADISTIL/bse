@@ -6514,11 +6514,11 @@ const BCX_T = {
     perf: { ar: 'أدائي هذا الشهر', en: 'My performance this month', fr: 'Ma performance ce mois' },
     pts: { ar: 'نقطة', en: 'pts', fr: 'pts' }, rating: { ar: 'التقييم', en: 'Rating', fr: 'Note' }, rank: { ar: 'الترتيب', en: 'Rank', fr: 'Rang' },
     of: { ar: 'من', en: 'of', fr: 'sur' },
-    m1: { ar: 'أنت في الصدارة! حافظ على هذا المستوى 👑', en: "You're in the lead! Keep it up 👑", fr: 'Vous êtes en tête ! Continuez 👑' },
-    m2: { ar: 'قريب جدًا من القمة — {n} نقطة فقط تفصلك عن المركز {r} 🔥', en: 'So close — only {n} pts to reach #{r} 🔥', fr: 'Très proche — {n} pts pour la place {r} 🔥' },
-    m3: { ar: 'تبقى {n} نقطة لتتأهل لطلب زيادة الأجر 💪', en: '{n} pts left to qualify for a raise 💪', fr: 'Encore {n} pts pour une augmentation 💪' },
-    m4: { ar: 'مؤهل لطلب زيادة الأجر — واصل التألق ⭐', en: 'Eligible for a raise — keep shining ⭐', fr: 'Éligible à une augmentation ⭐' },
-    m5: { ar: 'يوم جديد وفرصة جديدة: حضور وتقييم جيد يرفعان رصيدك 🌱', en: 'A new day, a new chance: attendance and good ratings lift your score 🌱', fr: 'Nouveau jour, nouvelle chance 🌱' }
+    m1: { ar: 'أنت في الصدارة! حافظ على هذا المستوى', en: "You're in the lead! Keep it up 👑", fr: 'Vous êtes en tête ! Continuez' },
+    m2: { ar: 'قريب جدًا من القمة — {n} نقطة فقط تفصلك عن المركز {r}', en: 'So close — only {n} pts to reach #{r}', fr: 'Très proche — {n} pts pour la place {r}' },
+    m3: { ar: 'تبقى {n} نقطة لتتأهل لطلب زيادة الأجر', en: '{n} pts left to qualify for a raise', fr: 'Encore {n} pts pour une augmentation' },
+    m4: { ar: 'مؤهل لطلب زيادة الأجر — واصل التألق', en: 'Eligible for a raise — keep shining', fr: 'Éligible à une augmentation' },
+    m5: { ar: 'يوم جديد وفرصة جديدة: حضور وتقييم جيد يرفعان رصيدك', en: 'A new day, a new chance: attendance and good ratings lift your score', fr: 'Nouveau jour, nouvelle chance' }
 };
 function BCX(k, p) { const o = BCX_T[k] || {}; let v = o[currentLang] || o.ar || k; if (p) Object.keys(p).forEach(x => { v = v.replace('{' + x + '}', p[x]); }); return v; }
 function renderEmpPerfCard() {
@@ -9960,7 +9960,7 @@ function showMessageMenu(m) {
     if (canEditMsg(m)) items.push(`<button class="btn btn-outline btn-block" style="margin-bottom:8px;" id="msgMenuEdit"><i class="fas fa-pen"></i> ${t('msg_edit')}</button>`);
     if (isAdmin) items.push(`<button class="btn btn-danger btn-block" style="margin-bottom:8px;" id="msgMenuDel"><i class="fas fa-trash"></i> ${t('delete') || 'حذف'}</button>`);
     const _me = rxKey(), _mine = m.reactions && m.reactions[_me];
-    const rxRow = `<div style="display:flex;justify-content:space-around;gap:4px;padding:8px 6px;margin-bottom:12px;background:var(--bg2);border-radius:99px;">${RX_EMOJIS.map(e => `<button type="button" data-rx="${e}" style="font-size:1.6rem;line-height:1;width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;background:${_mine === e ? 'var(--accent-glow,#dbeafe)' : 'transparent'};${_mine === e ? 'box-shadow:0 0 0 2px var(--accent,#3b82f6);' : ''}transition:transform .12s;">${e}</button>`).join('')}</div>`;
+    const rxRow = `<div style="display:flex;justify-content:space-around;gap:4px;padding:8px 6px;margin-bottom:12px;background:var(--bg2);border-radius:99px;">${RX_EMOJIS.map(e => `<button type="button" data-rx="${e}" style="font-size:1.6rem;line-height:1;width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;background:${_mine === e ? 'var(--accent-glow,#dbeafe)' : 'transparent'};${_mine === e ? 'box-shadow:0 0 0 2.5px var(--accent,#3b82f6),0 0 16px 4px rgba(59,130,246,.55);transform:scale(1.12);' : ''}transition:transform .12s;">${e}</button>`).join('')}</div>`;
     const o = document.createElement('div');
     o.id = 'msgMenu'; o.className = 'modal'; o.style.cssText = 'display:flex;align-items:flex-end;z-index:5100;';
     o.innerHTML = `<div class="modal-sheet" style="padding:18px 18px 22px;">
@@ -10340,7 +10340,7 @@ function chatBubble(m, cont, last) {
     }
     const rqEl = div.querySelector('.rq'); if (rqEl) { rqEl.onclick = ev => { ev.stopPropagation(); chatScrollToMsg(rqEl.dataset.rid); }; rqEl.addEventListener('touchstart', ev => ev.stopPropagation(), { passive: true }); }
     const rxh = reactionChips(m);
-    if (rxh) { div.insertAdjacentHTML('beforeend', rxh); div.classList.add('has-rx'); div.querySelectorAll('.rx-chip').forEach(c => { c.onclick = ev => { ev.stopPropagation(); if (ev.target.closest && ev.target.closest('.rxn')) { showReactors(m, c.dataset.rx); return; } toggleReaction(m, c.dataset.rx); }; c.addEventListener('touchstart', ev => ev.stopPropagation(), { passive: true }); }); }
+    if (rxh) { div.insertAdjacentHTML('beforeend', rxh); div.classList.add('has-rx'); div.querySelectorAll('.rx-chip').forEach(c => { c.onclick = ev => { ev.stopPropagation(); showReactors(m, c.dataset.rx); }; c.addEventListener('touchstart', ev => ev.stopPropagation(), { passive: true }); }); }
     const vm = div.querySelector('.vmsg'); if (vm) voiceBind(vm);
     const im = div.querySelector('.chat-img');
     if (im) { im.src = m.fileData; im.onclick = () => { if (div._lp) return; openImageViewer(m.fileData, m.fileName); }; }
@@ -10750,7 +10750,9 @@ function bcPushWidgetData() {
                 if (e.attendance?.[today]?.s && e.attendance[today].s !== '0' && e.attendance[today].s !== 'h') present++;
                 if (e.requests) reqs += Object.values(e.requests).filter(r => !r.status || r.status === 'pending').length;
             });
-            Object.assign(o, { total: act.length, present, reqs, onN: on.length, online: on.slice(0, 6).map(e => ({ n: String(e.name).split(' ')[0], i: (typeof e.img === 'string' && /^https?:/.test(e.img)) ? e.img : '' })) });
+            const pd = (typeof _onlData !== 'undefined' ? _onlData : {});
+            const rec = act.filter(e => !on.includes(e)).map(e => ({ n: String(e.name).split(' ')[0], t: Object.values(pd[e.id] || {}).reduce((mx, d) => Math.max(mx, Number(d && d.lastSeen) || 0), 0) })).filter(x => x.t).sort((a, b) => b.t - a.t).slice(0, 3);
+            Object.assign(o, { recent: rec, total: act.length, present, reqs, onN: on.length, online: on.slice(0, 6).map(e => ({ n: String(e.name).split(' ')[0], i: (typeof e.img === 'string' && /^https?:/.test(e.img)) ? e.img : '' })) });
         } else if (currentEmpData) {
             const list = employees.filter(e => !e.hidden).map(e => ({ id: e.id, p: calcMonthPoints(e, currentMonthKey) })).sort((a, b) => b.p - a.p);
             const idx = list.findIndex(x => String(x.id) === String(currentEmpData.id));
@@ -10763,6 +10765,7 @@ function bcPushWidgetData() {
             else msg = BCX('m4');
             Object.assign(o, { name: currentEmpData.name || '', pts, avg: Number(calculateEmployeeAvgRating(currentEmpData)) || 0, rank: idx + 1, n: list.length, msg }, window._acctSnap || {});
         } else return;
+        if (isAdmin) { const f0 = (employees || []).find(e => !e.hidden); o.bemp = f0 ? String(f0.id) : ''; o.brole = 'admin'; } else { o.bemp = String(currentEmpId || ''); o.brole = 'employee'; }
         const j = JSON.stringify(o);
         if (j.replace(/"ts":\d+/, '') === window._wdLast) return;
         window._wdLast = j.replace(/"ts":\d+/, '');
@@ -11118,7 +11121,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261222-0945';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261222-1030';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
