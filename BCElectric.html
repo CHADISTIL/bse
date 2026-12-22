@@ -942,8 +942,6 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         .onl-av img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid #22c55e;display:block}
         .onl-av i{position:absolute;inset-inline-end:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2px solid var(--card,#fff)}
         .onl-empty{font-size:.75rem;opacity:.6;text-align:center;padding:4px}
-        .stats-row .stat-item{background:rgba(255,255,255,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(30,43,90,.08)}
-        body.dark-mode .stats-row .stat-item{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
         /* ═══ بطاقات زجاجية ═══ */
         .glass{background:linear-gradient(135deg,rgba(99,102,241,.14),rgba(14,165,233,.09) 60%,rgba(236,72,153,.07));backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border:1px solid rgba(255,255,255,.45);border-radius:22px;box-shadow:0 8px 28px rgba(30,43,90,.12),inset 0 1px 0 rgba(255,255,255,.5);padding:14px;margin:14px 0}
         body.dark-mode .glass{border-color:rgba(255,255,255,.12);box-shadow:0 8px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
@@ -1863,7 +1861,6 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
             </div>
             <div class="rate-value"><strong id="dailyRateValue">0</strong> <span style="font-size:0.9rem;">دج</span></div>
         </div>
-        <div id="empPerfCard"></div>
         <div class="profile-actions">
             <div class="profile-action-item" onclick="openImageModal()"><i class="fas fa-user-edit"></i><span data-i18n="my_file">ملفي</span></div>
             <div class="profile-action-item" onclick="openRequestModal()"><i class="fas fa-paper-plane"></i><span data-i18n="new_request">طلب جديد</span></div>
@@ -1924,7 +1921,6 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
                     <strong id="statAnalytics">0</strong>
                 </div>
             </div>
-            <div id="adminOnlineCard" class="glass onl" style="display:none;"></div>
             <div class="search-bar" style="margin-top:12px;">
                 <i class="fas fa-search"></i>
                 <input type="text" id="searchInput" data-ph="search_placeholder" placeholder="ابحث باسم موظف..." onkeyup="renderUI()">
@@ -7438,19 +7434,13 @@ function renderDirectHistory() {
 
     try { window._acctSnap = { days: +totalDays.toFixed(1), ot: totalOt, sp: spCount, paid: Math.round(totalPaid), exp: Math.round(totalEx), net: Math.round(debt.remaining) }; if (!isAdmin) setTimeout(bcPushWidgetData, 300); } catch (e) {}
     container.innerHTML = `
-        <div class="summary-grid glass">
-            <div class="sg-title"><i class="fas fa-chart-pie"></i> ${BCX('acct')}</div>
-            <div class="sg-row">
-                <div class="summary-box c-days" onclick="showAttendanceHistory()"><i class="fas fa-calendar-check"></i><span>${t('work_days')}</span><strong>${totalDays.toFixed(1)}</strong></div>
-                <div class="summary-box c-ot" onclick="showOvertimeHistory()"><i class="fas fa-clock"></i><span>${t('overtime_hours')}</span><strong>${totalOt}</strong></div>
-                <div class="summary-box c-sp" onclick="showAttendanceHistory()"><i class="fas fa-bolt"></i><span>${t('special_work')}</span><strong>${spCount}</strong></div>
-            </div>
-            <div class="sg-row">
-                <div class="summary-box c-pay" onclick="showPaymentsHistory()"><i class="fas fa-hand-holding-dollar"></i><span>${t('payments')}</span><strong>${totalPaid.toFixed(0)}</strong></div>
-                <div class="summary-box c-exp" onclick="showExpensesHistory()"><i class="fas fa-receipt"></i><span>${t('expenses')}</span><strong>${totalEx.toFixed(0)}</strong></div>
-                <div class="summary-box c-req" onclick="showRequestsHistoryModal()"><i class="fas fa-clipboard-list"></i><span>${t('requests')}</span><strong>${emp.requests ? Object.keys(emp.requests).length : 0}</strong></div>
-            </div>
-            <div class="summary-box net-box" onclick="showNetDetailsModal()"><div><i class="fas fa-calculator"></i><span>${t('net')}</span></div><strong>${debt.remaining.toFixed(0)} <small>${t('amount')}</small></strong></div>
+        <div class="summary-grid">
+            <div class="summary-box" onclick="showAttendanceHistory()"><i class="fas fa-calendar-check"></i><span>${t('work_days')}</span><strong>${totalDays.toFixed(1)}</strong></div>
+            <div class="summary-box" onclick="showOvertimeHistory()"><i class="fas fa-clock"></i><span>${t('overtime_hours')}</span><strong>${totalOt}</strong></div>
+            <div class="summary-box" onclick="showPaymentsHistory()"><i class="fas fa-credit-card"></i><span>${t('payments')}</span><strong>${totalPaid.toFixed(0)}</strong></div>
+            <div class="summary-box" onclick="showExpensesHistory()"><i class="fas fa-shopping-cart"></i><span>${t('expenses')}</span><strong>${totalEx.toFixed(0)}</strong></div>
+            <div class="summary-box" onclick="showRequestsHistoryModal()"><i class="fas fa-clipboard-list"></i><span>${t('requests')}</span><strong>${emp.requests ? Object.keys(emp.requests).length : 0}</strong></div>
+            <div class="summary-box net-box" onclick="showNetDetailsModal()"><i class="fas fa-calculator"></i><span>${t('net')}</span><strong>${debt.remaining.toFixed(0)}</strong></div>
         </div>
         ${closedBtn}
     `;
@@ -7469,7 +7459,6 @@ function renderDirectHistory() {
         if (isAdmin || !currentEmpData) return;
         const sec = document.getElementById('employeeTopPerformersSection');
         if (!sec) return;
-        try { renderEmpPerfCard(); } catch (e) { console.warn('perf', e); }
         // حساب نقاط الشهر الحالي فقط لكل موظف
         function getCurrentMonthPoints(emp) {
             return calcMonthPoints(emp, currentMonthKey);
@@ -8112,7 +8101,6 @@ function updateStats() {
     document.getElementById('statRequests').innerText = reqs;
     document.getElementById('statHidden').innerText = employees.filter(e => e.hidden).length;
     if (typeof updateSuspBadge === 'function') updateSuspBadge();
-    try { renderOnlineCard(); } catch (e) {}
     try { setTimeout(bcPushWidgetData, 500); } catch (e) {}
     document.getElementById('statAnalytics').innerText = totalRem > 999 ? (totalRem/1000).toFixed(1)+'K' : totalRem.toFixed(0);
 }
@@ -9318,8 +9306,7 @@ let _onlLiveRef = null, _onlData = {}, _onlTimer = null;
 function startOnlineCard() {
     if (!isAdmin || _onlLiveRef) return;
     _onlLiveRef = database.ref('presence');
-    _onlLiveRef.on('value', s => { _onlData = s.val() || {}; renderOnlineCard(); }, () => {});
-    _onlTimer = setInterval(renderOnlineCard, 60000);
+    _onlLiveRef.on('value', s => { _onlData = s.val() || {}; setTimeout(bcPushWidgetData, 300); }, () => {});
 }
 function stopOnlineCard() {
     try { if (_onlLiveRef) _onlLiveRef.off(); } catch (e) {}
@@ -11131,7 +11118,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261222-0930';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261222-0945';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
