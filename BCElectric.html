@@ -10738,8 +10738,32 @@ function bcShareStart(info) {
         if (!p.files.length && !p.text && _sharePending === p) { _sharePending = null; _shareBusy = false; $id('chatHubModal')?.remove(); }
     })();
     _sharePending = p;
+    const tg = String(info.target || '');
+    if (tg) {
+        let nm = '';
+        if (tg === 'dm') nm = 'الإدارة';
+        else if (tg.startsWith('g:')) nm = (myGroups().find(g => String(g.id) === tg.slice(2)) || {}).name || '';
+        else if (tg.startsWith('e:')) nm = ((employees || []).find(e => String(e.id) === tg.slice(2)) || {}).name || '';
+        if (nm) { bcShareConfirm(tg, nm); return; }
+    }
     openChatHub();
 }
+// ═══ نشر الأشخاص والمجموعات كوجهات «مشاركة مباشرة» في أندرويد ═══
+function bcPublishShareTargets() {
+    try {
+        if (!(window.BCNative && BCNative.setShareTargets) || !(isAdmin || currentEmpId)) return;
+        const out = [];
+        if (!isAdmin) out.push({ k: 'dm', n: 'الإدارة', i: '', g: 0 });
+        myGroups().slice(0, 4).forEach(g => out.push({ k: 'g:' + g.id, n: g.name || '', i: '', g: 1 }));
+        if (isAdmin) {
+            (employees || []).filter(e => !e.hidden).map(e => ({ e, t: (lastMsgOf(e) || {}).timestamp || 0 })).sort((a, b) => b.t - a.t).slice(0, 8)
+                .forEach(x => out.push({ k: 'e:' + x.e.id, n: x.e.name || '', i: (typeof x.e.img === 'string' && /^https?:/.test(x.e.img)) ? x.e.img : '', g: 0 }));
+        }
+        BCNative.setShareTargets(JSON.stringify(out.slice(0, 10)));
+    } catch (e) {}
+}
+setTimeout(bcPublishShareTargets, 8000);
+setInterval(bcPublishShareTargets, 120000);
 function bcShareCancel() { _sharePending = null; _shareBusy = false; }
 function bcShareBanner() {
     if (!_sharePending) return;
@@ -11071,7 +11095,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261222-1500';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261222-0900';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
