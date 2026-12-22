@@ -61,6 +61,17 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
 <style>
         .chat-message.has-rx{margin-bottom:14px}
         .rx-row{position:absolute;bottom:-14px;inset-inline-end:10px;display:flex;gap:4px;z-index:2}
+        .mav{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;color:#fff;font-weight:800;flex:0 0 auto;background:#64748b;vertical-align:middle}
+        .mav img{width:100%;height:100%;object-fit:cover;display:block}
+        .mav.adm{background:linear-gradient(135deg,#7c3aed,#a855f7)}
+        .rdavs{display:inline-flex;align-items:center;margin-inline-start:5px;vertical-align:middle;cursor:pointer}
+        .rdavs .mav{border:1.5px solid rgba(255,255,255,.85);margin-inline-start:-5px}
+        .rdavs .mav:first-child{margin-inline-start:0}
+        .rdavs em{font-style:normal;font-size:.6rem;margin-inline-start:3px;opacity:.85}
+        .rx-chip .rxn{padding:0 2px;border-radius:6px;text-decoration:underline dotted;text-underline-offset:2px}
+        .ppl-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--border-light,#e2e8f0)}
+        .ppl-row b{flex:1;font-size:.9rem}
+        .ppl-r{font-size:1.1rem}
         .rx-chip{display:inline-flex;align-items:center;gap:3px;border:1.5px solid var(--border-light,#e2e8f0);background:var(--card,#fff);color:var(--text,#0f172a);border-radius:99px;padding:1px 7px;font-size:.82rem;line-height:1.5;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.12)}
         .rx-chip b{font-size:.68rem;font-weight:800}
         .rx-chip.mine{border-color:var(--accent,#3b82f6);background:var(--accent-glow,#dbeafe)}
@@ -917,6 +928,51 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         body.dark-mode .att-status-btn.att-active-absent  { background: rgba(220,38,38,0.2) !important; border-color: var(--danger) !important; color: #fca5a5 !important; }
         body.dark-mode .att-status-btn.att-active-special { background: rgba(124,58,237,0.2) !important; border-color: var(--purple) !important; color: #c4b5fd !important; }
 
+        .glass.onl{margin:10px 0 0;padding:10px 12px}
+        .onl .sg-title{margin-bottom:8px}.onl .sg-title em{font-style:normal;opacity:.6;font-weight:600;font-size:.72rem}
+        .onl .onl-go{margin-inline-start:auto;opacity:.5;font-size:.7rem}
+        .onl-n{background:#22c55e;color:#fff;border-radius:99px;padding:1px 8px;font-size:.72rem}
+        .onl-dot{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:onlp 1.8s infinite}
+        @keyframes onlp{70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+        .onl-strip{display:flex;gap:12px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+        .onl-strip::-webkit-scrollbar{display:none}
+        .onl-p{flex:0 0 auto;text-align:center;width:52px;cursor:pointer}
+        .onl-p span{display:block;font-size:.62rem;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .onl-av{position:relative;width:46px;height:46px;margin:0 auto}
+        .onl-av img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid #22c55e;display:block}
+        .onl-av i{position:absolute;inset-inline-end:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2px solid var(--card,#fff)}
+        .onl-empty{font-size:.75rem;opacity:.6;text-align:center;padding:4px}
+        .stats-row .stat-item{background:rgba(255,255,255,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(30,43,90,.08)}
+        body.dark-mode .stats-row .stat-item{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+        /* ═══ بطاقات زجاجية ═══ */
+        .glass{background:linear-gradient(135deg,rgba(99,102,241,.14),rgba(14,165,233,.09) 60%,rgba(236,72,153,.07));backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border:1px solid rgba(255,255,255,.45);border-radius:22px;box-shadow:0 8px 28px rgba(30,43,90,.12),inset 0 1px 0 rgba(255,255,255,.5);padding:14px;margin:14px 0}
+        body.dark-mode .glass{border-color:rgba(255,255,255,.12);box-shadow:0 8px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
+        .glass .sg-title{font-size:.8rem;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:7px;opacity:.9}
+        .glass .sg-title i{color:var(--gold,#f59e0b)}
+        .summary-grid.glass{display:block}
+        .glass .sg-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+        .glass .summary-box{background:rgba(255,255,255,.35);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.5);padding:12px 6px;border-radius:16px}
+        body.dark-mode .glass .summary-box{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+        .glass .summary-box i{font-size:1.15rem;margin-bottom:5px}
+        .glass .summary-box strong{font-size:1.1rem}
+        .glass .summary-box span{font-size:.58rem}
+        .summary-box.c-days i{color:#16a34a}.summary-box.c-ot i{color:#0ea5e9}.summary-box.c-sp i{color:#a855f7}.summary-box.c-pay i{color:#059669}.summary-box.c-exp i{color:#ef4444}.summary-box.c-req i{color:#f59e0b}
+        .glass .summary-box.net-box{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;text-align:start;margin-top:2px}
+        .glass .summary-box.net-box i{display:inline-block;margin:0 0 0 8px;font-size:1rem}
+        .glass .summary-box.net-box span{display:inline;font-size:.8rem}
+        .glass .summary-box.net-box strong{font-size:1.3rem;margin:0;color:#fff}
+        .glass .summary-box.net-box strong small{font-size:.7rem;opacity:.85}
+        .perf-row{display:flex;align-items:center;gap:16px}
+        .perf-ring{--p:0;width:96px;height:96px;border-radius:50%;background:conic-gradient(#10b981 calc(var(--p)*1%),rgba(148,163,184,.25) 0);display:flex;align-items:center;justify-content:center;flex:0 0 auto;position:relative}
+        .perf-ring::before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--card,#fff);opacity:.85}
+        .perf-ring div{position:relative;text-align:center;line-height:1.1}
+        .perf-ring strong{display:block;font-size:1.5rem;font-weight:900}
+        .perf-ring small{font-size:.62rem;opacity:.7}
+        .perf-side{flex:1;display:flex;flex-direction:column;gap:8px}
+        .perf-chip{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.35);border:1px solid rgba(255,255,255,.5);border-radius:14px;padding:9px 12px;font-size:.8rem}
+        body.dark-mode .perf-chip{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+        .perf-chip b{font-weight:900}.perf-chip b i{color:#f59e0b;font-size:.8em}.perf-chip em{font-style:normal;font-weight:600;opacity:.65;font-size:.75em}
+        .perf-msg{margin-top:12px;text-align:center;font-size:.8rem;font-weight:700;padding:9px 12px;border-radius:14px;background:linear-gradient(90deg,rgba(245,158,11,.18),rgba(236,72,153,.14))}
         /* ═══ SUMMARY GRID ═══ */
         .summary-grid {
             display:grid; grid-template-columns:repeat(3,1fr);
@@ -1807,6 +1863,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
             </div>
             <div class="rate-value"><strong id="dailyRateValue">0</strong> <span style="font-size:0.9rem;">دج</span></div>
         </div>
+        <div id="empPerfCard"></div>
         <div class="profile-actions">
             <div class="profile-action-item" onclick="openImageModal()"><i class="fas fa-user-edit"></i><span data-i18n="my_file">ملفي</span></div>
             <div class="profile-action-item" onclick="openRequestModal()"><i class="fas fa-paper-plane"></i><span data-i18n="new_request">طلب جديد</span></div>
@@ -1867,6 +1924,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
                     <strong id="statAnalytics">0</strong>
                 </div>
             </div>
+            <div id="adminOnlineCard" class="glass onl" style="display:none;"></div>
             <div class="search-bar" style="margin-top:12px;">
                 <i class="fas fa-search"></i>
                 <input type="text" id="searchInput" data-ph="search_placeholder" placeholder="ابحث باسم موظف..." onkeyup="renderUI()">
@@ -6455,6 +6513,45 @@ function calculateRemainingDebt(emp) {
     return { earned, paid, expenses: exp, remaining: earned - paid - exp };
 }
 
+const BCX_T = {
+    acct: { ar: 'حسابي ونشاطي', en: 'My account & activity', fr: 'Mon compte et activité' },
+    perf: { ar: 'أدائي هذا الشهر', en: 'My performance this month', fr: 'Ma performance ce mois' },
+    pts: { ar: 'نقطة', en: 'pts', fr: 'pts' }, rating: { ar: 'التقييم', en: 'Rating', fr: 'Note' }, rank: { ar: 'الترتيب', en: 'Rank', fr: 'Rang' },
+    of: { ar: 'من', en: 'of', fr: 'sur' },
+    m1: { ar: 'أنت في الصدارة! حافظ على هذا المستوى 👑', en: "You're in the lead! Keep it up 👑", fr: 'Vous êtes en tête ! Continuez 👑' },
+    m2: { ar: 'قريب جدًا من القمة — {n} نقطة فقط تفصلك عن المركز {r} 🔥', en: 'So close — only {n} pts to reach #{r} 🔥', fr: 'Très proche — {n} pts pour la place {r} 🔥' },
+    m3: { ar: 'تبقى {n} نقطة لتتأهل لطلب زيادة الأجر 💪', en: '{n} pts left to qualify for a raise 💪', fr: 'Encore {n} pts pour une augmentation 💪' },
+    m4: { ar: 'مؤهل لطلب زيادة الأجر — واصل التألق ⭐', en: 'Eligible for a raise — keep shining ⭐', fr: 'Éligible à une augmentation ⭐' },
+    m5: { ar: 'يوم جديد وفرصة جديدة: حضور وتقييم جيد يرفعان رصيدك 🌱', en: 'A new day, a new chance: attendance and good ratings lift your score 🌱', fr: 'Nouveau jour, nouvelle chance 🌱' }
+};
+function BCX(k, p) { const o = BCX_T[k] || {}; let v = o[currentLang] || o.ar || k; if (p) Object.keys(p).forEach(x => { v = v.replace('{' + x + '}', p[x]); }); return v; }
+function renderEmpPerfCard() {
+    const box = document.getElementById('empPerfCard'); if (!box || isAdmin || !currentEmpData) return;
+    const list = employees.filter(e => !e.hidden).map(e => ({ id: e.id, p: calcMonthPoints(e, currentMonthKey) })).sort((a, b) => b.p - a.p);
+    const idx = list.findIndex(x => String(x.id) === String(currentEmpData.id));
+    const me = list[idx]; if (!me) { box.innerHTML = ''; return; }
+    const rank = idx + 1, N = list.length, pts = Math.round(me.p * 10) / 10;
+    const avg = calculateEmployeeAvgRating(currentEmpData), av = Number(avg) || 0;
+    let msg;
+    if (pts < 0) msg = BCX('m5');
+    else if (rank === 1 && N > 1) msg = BCX('m1');
+    else if (rank <= 3 && idx > 0) msg = BCX('m2', { n: Math.max(0.5, Math.round((list[idx - 1].p - me.p) * 10) / 10), r: rank - 1 });
+    else if (pts < 50) msg = BCX('m3', { n: Math.round((50 - pts) * 10) / 10 });
+    else msg = BCX('m4');
+    const pct = Math.max(0, Math.min(100, pts / 50 * 100));
+    const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '🏅';
+    box.innerHTML = `<div class="glass perf">
+        <div class="sg-title"><i class="fas fa-trophy"></i> ${BCX('perf')}</div>
+        <div class="perf-row">
+            <div class="perf-ring" style="--p:${pct}"><div><strong>${pts}</strong><small>${BCX('pts')}</small></div></div>
+            <div class="perf-side">
+                <div class="perf-chip"><span>${BCX('rating')}</span><b>${av.toFixed(1)} <i class="fas fa-star"></i></b></div>
+                <div class="perf-chip"><span>${BCX('rank')}</span><b>${medal} ${rank} <em>${BCX('of')} ${N}</em></b></div>
+            </div>
+        </div>
+        <div class="perf-msg">${msg}</div>
+    </div>`;
+}
 function calculateEmployeeAvgRating(emp) {
     const att = emp.attendance || {};
     let total = 0, c = 0;
@@ -7072,7 +7169,7 @@ function showAdminUI() {
     document.getElementById('addBtn').style.display = 'flex';
     const supBtn = document.getElementById('adminSettingsSupervisorBtn');
     if (supBtn) supBtn.style.display = isDirector ? 'flex' : 'none';
-    renderUI(); updateNotificationBadge(); updateStats();
+    renderUI(); updateNotificationBadge(); updateStats(); try { startOnlineCard(); } catch (e) {}
     if (savedAdminScrollY > 0) {
         requestAnimationFrame(() => { window.scrollTo({ top: savedAdminScrollY, behavior: 'instant' }); savedAdminScrollY = 0; });
     }
@@ -7199,7 +7296,7 @@ function renderDirectHistory() {
     const container = document.getElementById('directHistoryContainer');
     if (!container) return;
 
-    let totalDays = 0, totalOt = 0, totalEx = 0, totalPaid = 0;
+    let totalDays = 0, totalOt = 0, totalEx = 0, totalPaid = 0, spCount = 0;
     let attHtml = '', otHtml = '', payHtml = '', expHtml = '';
     const att = emp.attendance || {};
     const debt = calculateRemainingDebt(emp);
@@ -7214,6 +7311,7 @@ function renderDirectHistory() {
             const isSpecial = r.s === 'special' || r.isSpecialWork;
             let statusClass = '', statusText = '';
 
+            if (isSpecial) spCount++;
             if (r.s === '1' || isSpecial) {
                 totalDays += 1; statusClass = isSpecial ? 'special' : 'full';
                 statusText = isSpecial ? t('special_work') : t('status_full');
@@ -7339,13 +7437,19 @@ function renderDirectHistory() {
         </button>` : '';
 
     container.innerHTML = `
-        <div class="summary-grid">
-            <div class="summary-box" onclick="showAttendanceHistory()"><i class="fas fa-calendar-check"></i><span>${t('work_days')}</span><strong>${totalDays.toFixed(1)}</strong></div>
-            <div class="summary-box" onclick="showOvertimeHistory()"><i class="fas fa-clock"></i><span>${t('overtime_hours')}</span><strong>${totalOt}</strong></div>
-            <div class="summary-box" onclick="showPaymentsHistory()"><i class="fas fa-credit-card"></i><span>${t('payments')}</span><strong>${totalPaid.toFixed(0)}</strong></div>
-            <div class="summary-box" onclick="showExpensesHistory()"><i class="fas fa-shopping-cart"></i><span>${t('expenses')}</span><strong>${totalEx.toFixed(0)}</strong></div>
-            <div class="summary-box" onclick="showRequestsHistoryModal()"><i class="fas fa-clipboard-list"></i><span>${t('requests')}</span><strong>${emp.requests ? Object.keys(emp.requests).length : 0}</strong></div>
-            <div class="summary-box net-box" onclick="showNetDetailsModal()"><i class="fas fa-calculator"></i><span>${t('net')}</span><strong>${debt.remaining.toFixed(0)}</strong></div>
+        <div class="summary-grid glass">
+            <div class="sg-title"><i class="fas fa-chart-pie"></i> ${BCX('acct')}</div>
+            <div class="sg-row">
+                <div class="summary-box c-days" onclick="showAttendanceHistory()"><i class="fas fa-calendar-check"></i><span>${t('work_days')}</span><strong>${totalDays.toFixed(1)}</strong></div>
+                <div class="summary-box c-ot" onclick="showOvertimeHistory()"><i class="fas fa-clock"></i><span>${t('overtime_hours')}</span><strong>${totalOt}</strong></div>
+                <div class="summary-box c-sp" onclick="showAttendanceHistory()"><i class="fas fa-bolt"></i><span>${t('special_work')}</span><strong>${spCount}</strong></div>
+            </div>
+            <div class="sg-row">
+                <div class="summary-box c-pay" onclick="showPaymentsHistory()"><i class="fas fa-hand-holding-dollar"></i><span>${t('payments')}</span><strong>${totalPaid.toFixed(0)}</strong></div>
+                <div class="summary-box c-exp" onclick="showExpensesHistory()"><i class="fas fa-receipt"></i><span>${t('expenses')}</span><strong>${totalEx.toFixed(0)}</strong></div>
+                <div class="summary-box c-req" onclick="showRequestsHistoryModal()"><i class="fas fa-clipboard-list"></i><span>${t('requests')}</span><strong>${emp.requests ? Object.keys(emp.requests).length : 0}</strong></div>
+            </div>
+            <div class="summary-box net-box" onclick="showNetDetailsModal()"><div><i class="fas fa-calculator"></i><span>${t('net')}</span></div><strong>${debt.remaining.toFixed(0)} <small>${t('amount')}</small></strong></div>
         </div>
         ${closedBtn}
     `;
@@ -7364,6 +7468,7 @@ function renderDirectHistory() {
         if (isAdmin || !currentEmpData) return;
         const sec = document.getElementById('employeeTopPerformersSection');
         if (!sec) return;
+        try { renderEmpPerfCard(); } catch (e) { console.warn('perf', e); }
         // حساب نقاط الشهر الحالي فقط لكل موظف
         function getCurrentMonthPoints(emp) {
             return calcMonthPoints(emp, currentMonthKey);
@@ -8006,6 +8111,7 @@ function updateStats() {
     document.getElementById('statRequests').innerText = reqs;
     document.getElementById('statHidden').innerText = employees.filter(e => e.hidden).length;
     if (typeof updateSuspBadge === 'function') updateSuspBadge();
+    try { renderOnlineCard(); } catch (e) {}
     document.getElementById('statAnalytics').innerText = totalRem > 999 ? (totalRem/1000).toFixed(1)+'K' : totalRem.toFixed(0);
 }
 
@@ -8962,7 +9068,7 @@ function removeDeviceToken() {
         window._fcmToken = null;
     } catch (e) {}
 }
-function logout() { try { removeDeviceToken(); } catch (e) {} try { stopPresence(); } catch (e) {} try { localStorage.removeItem('emp_cache_v1'); } catch (e) {} try { database.ref('calls').off(); } catch (e) {} try { stopEmpPopupListener(); } catch (e) {} window._topThreeShown = false; window._callListenerOn = false; isAdmin = false; isDirector = false; isSupervisor = false; localStorage.removeItem('isAdmin'); localStorage.removeItem('adminRole'); localStorage.removeItem('supId'); localStorage.removeItem('supName'); localStorage.removeItem('employeeId'); localStorage.removeItem('authSt'); try { localStorage.removeItem('adminToken'); } catch (e) {} try { if (typeof firebase.auth === 'function') firebase.auth().signOut(); } catch (e) {} currentEmpId = null; currentEmpData = null; showWelcomeUI(); }
+function logout() { try { stopOnlineCard(); } catch (e) {} try { removeDeviceToken(); } catch (e) {} try { stopPresence(); } catch (e) {} try { localStorage.removeItem('emp_cache_v1'); } catch (e) {} try { database.ref('calls').off(); } catch (e) {} try { stopEmpPopupListener(); } catch (e) {} window._topThreeShown = false; window._callListenerOn = false; isAdmin = false; isDirector = false; isSupervisor = false; localStorage.removeItem('isAdmin'); localStorage.removeItem('adminRole'); localStorage.removeItem('supId'); localStorage.removeItem('supName'); localStorage.removeItem('employeeId'); localStorage.removeItem('authSt'); try { localStorage.removeItem('adminToken'); } catch (e) {} try { if (typeof firebase.auth === 'function') firebase.auth().signOut(); } catch (e) {} currentEmpId = null; currentEmpData = null; showWelcomeUI(); }
 function showPinModal(cb) { pendingAuthCallback = cb; document.getElementById('pinModal').style.display = 'flex'; }
 function closePinModal() { document.getElementById('pinModal').style.display = 'none'; }
 document.getElementById('pinConfirmBtn').onclick = () => { if (pendingAuthCallback) pendingAuthCallback(document.getElementById('pinInput').value); closePinModal(); };
@@ -9204,6 +9310,27 @@ function renderPresenceList() {
         ? (on.length ? `<div class="pres-sec">${pr('sec_on')} · ${on.length}</div>` + on.map(row).join('') : '')
           + (off.length ? `<div class="pres-sec">${pr('sec_off')} · ${off.length}</div>` + off.map(row).join('') : '')
         : `<p style="text-align:center;padding:20px;color:var(--text-secondary);">${pr('empty')}</p>`;
+}
+// ── بطاقة «المتصلون الآن» في الواجهة الرئيسية للمدير ──
+let _onlLiveRef = null, _onlData = {}, _onlTimer = null;
+function startOnlineCard() {
+    if (!isAdmin || _onlLiveRef) return;
+    _onlLiveRef = database.ref('presence');
+    _onlLiveRef.on('value', s => { _onlData = s.val() || {}; renderOnlineCard(); }, () => {});
+    _onlTimer = setInterval(renderOnlineCard, 60000);
+}
+function stopOnlineCard() {
+    try { if (_onlLiveRef) _onlLiveRef.off(); } catch (e) {}
+    _onlLiveRef = null; clearInterval(_onlTimer); _onlTimer = null;
+}
+function renderOnlineCard() {
+    const box = document.getElementById('adminOnlineCard'); if (!box || !isAdmin) return;
+    const act = employees.filter(e => !e.hidden);
+    const on = act.filter(e => Object.values(_onlData[e.id] || {}).some(d => d && d.online === true));
+    box.style.display = '';
+    const L = { ar: ['المتصلون الآن', 'لا أحد متصل حاليًا', 'من'], en: ['Online now', 'Nobody is online', 'of'], fr: ['En ligne', 'Personne en ligne', 'sur'] }[currentLang] || ['المتصلون الآن', 'لا أحد متصل حاليًا', 'من'];
+    box.innerHTML = `<div class="sg-title" onclick="openPresenceModal()" style="cursor:pointer;"><span class="onl-dot"></span> ${L[0]} <b class="onl-n">${on.length}</b><em>${L[2]} ${act.length}</em><i class="fas fa-chevron-left onl-go"></i></div>
+        ${on.length ? `<div class="onl-strip">${on.map(e => `<div class="onl-p" onclick="presOpen(${e.id})"><div class="onl-av"><img alt="" referrerpolicy="no-referrer" src="${puEsc(e.img || 'https://ui-avatars.com/api/?background=1e2b5a&color=fff&name=' + encodeURIComponent(e.name))}"><i></i></div><span>${puEsc(String(e.name).split(' ')[0])}</span></div>`).join('')}</div>` : `<div class="onl-empty">${L[1]}</div>`}`;
 }
 function presOpen(id) { closePresenceModal(); openEmployeeDetails(id); }
 function presChat(id) { closePresenceModal(); openChatAsAdmin(id); }
@@ -9761,12 +9888,50 @@ function toggleReaction(m, emoji) {
     if (m.reactions && m.reactions[me] === emoji) ref.remove(); else { ref.set(emoji); playSnd('react'); }
     try { navigator.vibrate && navigator.vibrate(15); } catch (e) {}
 }
+// ═══ أشخاص التفاعل/القراءة: اسم وصورة من المفتاح ═══
+function bcPerson(k) {
+    k = String(k);
+    if (k === 'admin') return { name: t('chat_admin_name') && t('chat_admin_name') !== 'chat_admin_name' ? t('chat_admin_name') : 'الإدارة', adm: true };
+    let e = null;
+    if (k === 'employee') e = _chatCtx ? null : (currentEmpData || null);
+    else e = (typeof employees !== 'undefined' ? employees : []).find(x => String(x.id) === k) || (currentEmpData && String(currentEmpData.id) === k ? currentEmpData : null);
+    const img = e && typeof e.img === 'string' && /^(?:https?:|data:image)/i.test(e.img) ? e.img : '';
+    return { name: (e && e.name) || '?', img };
+}
+function bcMiniAv(p, px) {
+    px = px || 18;
+    const st = `width:${px}px;height:${px}px;font-size:${Math.round(px * .5)}px`;
+    if (p.adm) return `<span class="mav adm" style="${st}"><i class="fas fa-headset"></i></span>`;
+    if (p.img) return `<span class="mav" style="${st}"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${puEsc(p.img)}"></span>`;
+    return `<span class="mav" style="${st};background:${gColor(p.name).replace('84%)', '45%)')}">${puEsc(String(p.name).trim().charAt(0).toUpperCase())}</span>`;
+}
+function bcPeopleSheet(title, rows) {
+    document.getElementById('bcPplSheet')?.remove();
+    const o = document.createElement('div');
+    o.id = 'bcPplSheet'; o.className = 'modal'; o.style.cssText = 'display:flex;align-items:flex-end;z-index:5300;';
+    o.innerHTML = `<div class="modal-sheet" style="padding:16px 16px 22px;max-height:70vh;overflow:auto;">
+        <div style="font-weight:800;text-align:center;margin-bottom:10px;">${puEsc(title)}</div>
+        ${rows.map(r => { const p = bcPerson(r.k); return `<div class="ppl-row">${bcMiniAv(p, 38)}<b>${puEsc(p.name)}</b>${r.r ? `<span class="ppl-r">${r.r}</span>` : ''}</div>`; }).join('') || '<div style="text-align:center;opacity:.6;padding:12px;">—</div>'}
+    </div>`;
+    o.onclick = e => { if (e.target === o) o.remove(); };
+    document.body.appendChild(o);
+}
+function showReactors(m, only) {
+    const r = m.reactions || {};
+    const rows = Object.keys(r).filter(k => r[k] && (!only || r[k] === only)).map(k => ({ k, r: r[k] }));
+    bcPeopleSheet(only ? only + ' · ' + rows.length : '👍 ' + rows.length, rows);
+}
+function showReaders(m) {
+    const sk = m.sender === 'admin' ? 'admin' : String(m.senderId);
+    const rows = Object.keys(m.readBy || {}).filter(k => m.readBy[k] && k !== sk).map(k => ({ k, r: '<i class="fas fa-check-double" style="color:#0ea5e9"></i>' }));
+    bcPeopleSheet('قرأها ' + rows.length, rows);
+}
 function reactionChips(m) {
     const r = m.reactions; if (!r) return '';
     const me = rxKey(), cnt = {};
     Object.keys(r).forEach(k => { if (r[k]) cnt[r[k]] = (cnt[r[k]] || 0) + 1; });
     const keys = Object.keys(cnt); if (!keys.length) return '';
-    return `<div class="rx-row">${keys.map(e => `<button type="button" class="rx-chip${r[me] === e ? ' mine' : ''}" data-rx="${e}">${e}${cnt[e] > 1 ? `<b>${cnt[e]}</b>` : ''}</button>`).join('')}</div>`;
+    return `<div class="rx-row">${keys.map(e => `<button type="button" class="rx-chip${r[me] === e ? ' mine' : ''}" data-rx="${e}">${e}${(cnt[e] > 1 || _chatCtx) ? `<b class="rxn" data-rxn="${e}">${cnt[e]}</b>` : ''}</button>`).join('')}</div>`;
 }
 // ═══ تعديل الرسالة: الإدارة في أي وقت، والموظف خلال ساعة من الإرسال، ولرسائله النصية فقط ═══
 const MSG_EDIT_MS = 60 * 60 * 1000;
@@ -10173,17 +10338,20 @@ function chatBubble(m, cont, last) {
     // ✓ رمادية = أُرسلت · ✓ زرقاء = وصلت إلى هاتف المستقبِل (متصل) · ✓✓ زرقاء = قُرئت (في المجموعة: قرأها الجميع)
     const st = _chatCtx ? (groupReadAll(m) ? 'read' : 'sent') : (m.read ? 'read' : (m.delivered ? 'dv' : 'sent'));
     const tick = mine ? `<span class="rd${st !== 'sent' ? ' on' : ''}" title="${t(st === 'read' ? 'msg_read' : st === 'dv' ? 'msg_delivered' : 'msg_sent')}"><i class="fas ${st === 'read' ? 'fa-check-double' : 'fa-check'}"></i></span>` : '';
+    let rav = '';
+    if (mine && _chatCtx) { const rk = Object.keys(m.readBy || {}).filter(k => m.readBy[k] && k !== myKey()); if (rk.length) rav = `<span class="rdavs" data-rdav="1">${rk.slice(0, 4).map(k => bcMiniAv(bcPerson(k), 15)).join('')}${rk.length > 4 ? `<em>+${rk.length - 4}</em>` : ''}</span>`; }
     const edt = m.edited ? `<span class="edtd">· ${t('msg_edited')}</span>` : '';
     const gsn = (_chatCtx && m.sender === 'employee' && !mine && !cont) ? `<div class="gsn" style="color:${gColor(m.senderName)}">${puEsc(m.senderName || '')}</div>` : '';
     const rq = m.replyTo ? `<div class="rq" data-rid="${puEsc(m.replyTo.id || '')}"><b>${puEsc(m.replyTo.name || '')}</b><span>${puEsc(m.replyTo.text || '')}</span></div>` : '';
-    div.innerHTML = `${gsn}${rq}${inner}<small>${fmtMsgTime(m)}${edt}${tick}</small><i class="fas fa-reply swp-ico"></i>`;
+    div.innerHTML = `${gsn}${rq}${inner}<small>${fmtMsgTime(m)}${edt}${tick}${rav}</small><i class="fas fa-reply swp-ico"></i>`;
+    { const _rv = div.querySelector('.rdavs'); if (_rv) _rv.onclick = ev => { ev.stopPropagation(); showReaders(m); }; }
     if (!mine) {
         div.classList.add('oth');
         if (last) { try { const av = chatSenderAvatar(m); if (av) div.insertAdjacentHTML('beforeend', av); } catch (e) {} }
     }
     const rqEl = div.querySelector('.rq'); if (rqEl) { rqEl.onclick = ev => { ev.stopPropagation(); chatScrollToMsg(rqEl.dataset.rid); }; rqEl.addEventListener('touchstart', ev => ev.stopPropagation(), { passive: true }); }
     const rxh = reactionChips(m);
-    if (rxh) { div.insertAdjacentHTML('beforeend', rxh); div.classList.add('has-rx'); div.querySelectorAll('.rx-chip').forEach(c => { c.onclick = ev => { ev.stopPropagation(); toggleReaction(m, c.dataset.rx); }; c.addEventListener('touchstart', ev => ev.stopPropagation(), { passive: true }); }); }
+    if (rxh) { div.insertAdjacentHTML('beforeend', rxh); div.classList.add('has-rx'); div.querySelectorAll('.rx-chip').forEach(c => { c.onclick = ev => { ev.stopPropagation(); if (ev.target.closest && ev.target.closest('.rxn')) { showReactors(m, c.dataset.rx); return; } toggleReaction(m, c.dataset.rx); }; c.addEventListener('touchstart', ev => ev.stopPropagation(), { passive: true }); }); }
     const vm = div.querySelector('.vmsg'); if (vm) voiceBind(vm);
     const im = div.querySelector('.chat-img');
     if (im) { im.src = m.fileData; im.onclick = () => { if (div._lp) return; openImageViewer(m.fileData, m.fileName); }; }
@@ -10903,7 +11071,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261222-1200';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261222-1500';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;

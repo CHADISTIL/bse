@@ -1,8 +1,7 @@
 name: BC Electric — FCM Notifications
 
 on:
-  schedule:
-    - cron: '*/5 * * * *' # تم تعديلها إلى كل 5 دقائق لأن جيتهاب سيتجاهل الدقيقة الواحدة ويؤخرها تلقائياً
+  # الجدولة موقوفة: الـ Worker (Cloudflare) يرسل الإشعارات كل دقيقة؛ تشغيل هذا المسار أيضا كان يسبب تكرار الإشعار.
   workflow_dispatch:
 
 jobs:
