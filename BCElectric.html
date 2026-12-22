@@ -11141,7 +11141,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261222-1530';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261222-2000';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -11661,7 +11661,7 @@ async function linkPreviewData(u) {
     for (const base of bases) {
         try {
             const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 10000);
-            const r = await fetch(base + '/link-preview?v=7&url=' + encodeURIComponent(u), { signal: ctl.signal }); clearTimeout(tm);
+            const r = await fetch(base + '/link-preview?v=8&url=' + encodeURIComponent(u), { signal: ctl.signal }); clearTimeout(tm);
             if (!r.ok) throw new Error('HTTP ' + r.status);
             const j = await r.json(); if (j && (j.title || j.image || (j.kind === 'map' && (j.url || j.lat != null)) || (/^(video|product|ig)$/.test(j.kind || '') && j.site) || (j.kind === 'movie' && j.title))) { d = j; break; } else console.error('link-preview: empty result');
         } catch (e) { console.error('link-preview ' + (e && (e.name + ': ' + e.message))); }
