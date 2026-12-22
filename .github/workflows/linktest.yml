@@ -27,6 +27,8 @@ jobs:
           t=open('/tmp/r.html',errors='ignore').read()
           print('og:image:',re.findall(r'og:image"[^>]*content="([^"]+)',t)[:1])
           print('ld+json:',[x[:300] for x in re.findall(r'application/ld\+json[^>]*>(.*?)</script>',t,re.S)[:2]])
+          for k in ['"likeCount":"[^"]+"','[\\d.,KM]+ likes','"publishDate":"[^"]+"','"subscriberCountText":\\{[^}]{0,200}','"viewCount":"\\d+"','"lengthSeconds":"\\d+"','videoOwnerRenderer":\\{"thumbnail":\\{"thumbnails":\\[\\{"url":"[^"]{0,90}','"author":"[^"]+"']:
+              mm=re.findall(k,t); print('YT',k[:28],mm[:2])
           for m in list(re.finditer(r'(?i)(price|minPrice|formatedPrice|salePrice|currentPrice)"?\s*[:=]\s*"?[^,}]{0,60}',t))[:6]: print('price~',m.group(0)[:100])
           P
           done
