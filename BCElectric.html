@@ -9902,7 +9902,7 @@ window.openImageViewer = function(url, name) {
 const RX_EMOJIS = ['👍', '❤️', '😄', '😢', '😡', '⚡'];
 function toggleReaction(m, emoji) {
     if (!m || !m.id) return;
-    const me = rxKey();
+    const me = rxKey(); window._rxKeep = Date.now();
     const ref = database.ref(`${chatPath()}/${m.id}/reactions/${me}`);
     if (m.reactions && m.reactions[me] === emoji) ref.remove(); else { ref.set(emoji); playSnd('react'); }
     try { navigator.vibrate && navigator.vibrate(15); } catch (e) {}
@@ -10397,7 +10397,9 @@ function chatRender() {
         if (_chatHitI < 0 || _chatHitI >= _chatHits.length) _chatHitI = _chatHits.length - 1;
     }
     // نعرض آخر الرسائل فقط (تحميل أسرع)؛ الأقدم تُضاف تدريجيًا عند صعود المستخدم
-    const nearBottom = !d.childElementCount || (d.scrollHeight - d.scrollTop - d.clientHeight < 170);
+    const rxKeep = Date.now() - (window._rxKeep || 0) < 2000 && d.childElementCount > 0;
+    const fromBottom = d.scrollHeight - d.scrollTop;
+    const nearBottom = !rxKeep && (!d.childElementCount || (d.scrollHeight - d.scrollTop - d.clientHeight < 170));
     const shown = _chatQ ? ms : ms.slice(-_chatShown);
     const hasMore = shown.length < ms.length;
     d.innerHTML = ms.length ? '' : `<p style="text-align:center; padding:30px; color:var(--text-secondary);">${t('no_messages')}</p>`;
@@ -10420,6 +10422,7 @@ function chatRender() {
         d.scrollTop = d.scrollHeight;
         try { chatStickBottom(_chatForceBottom ? 1800 : 1200); } catch (e) {}   // الصور المتأخرة لا ترفع الصفحة
     }
+    else if (!_chatQ && !_chatForceBottom && d.childElementCount) { d.scrollTop = d.scrollHeight - fromBottom; }   // إعادة الرسم (تفاعل/قراءة) لا تُحرّك موضع القراءة
     _chatForceBottom = false;
     chatScrollWatch();
 }
@@ -11176,7 +11179,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261223-0300';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261223-0400';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -13977,6 +13980,7 @@ window.addEventListener('appinstalled', () => {
 
 // ─── استقبال نقر الإشعار من SW ───
 navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e => {
+    if (e.data?.type === 'SHELL_UPDATED') { try { if (!/[?&](bubble|preload|wsync)=1/.test(location.search)) showUpdateBanner(); } catch (x) {} return; }
     if (e.data?.type === 'NOTIF_CLICK') {
         const url = e.data.url || '';
         const nd = e.data.data || {};

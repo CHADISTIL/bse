@@ -1,4 +1,4 @@
-// BC Electric Service Worker v5.2 (iOS Web Push fallback)
+// BC Electric Service Worker v5.3 (iOS Web Push fallback)
 importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js');
 importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js');
 
@@ -298,17 +298,43 @@ self.addEventListener('install',  () => self.skipWaiting());
 // ─── وضع بدون إنترنت: نحفظ آخر نسخة من الصفحة، وإن انقطع الاتصال نفتحها بدل الصفحة البيضاء ───
 const SHELL_CACHE = 'bc-shell-v1';
 const OFFLINE_HTML = '<!doctype html><html dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#1A3178,#2348AA);color:#fff;font-family:sans-serif;text-align:center;padding:24px}h1{font-size:22px;margin:0 0 10px}p{opacity:.85;line-height:1.8;margin:0 0 24px}button{background:#fff;color:#1A3178;border:0;border-radius:14px;padding:14px 36px;font-size:16px;font-weight:700}</style></head><body><h1>لا يوجد اتصال بالإنترنت</h1><p>تحقق من الشبكة ثم أعد المحاولة.<br>No internet connection.</p><button onclick="location.reload()">إعادة المحاولة / Retry</button></body></html>';
+const STATIC_CACHE = 'bc-static-v1';
+const STATIC_HOSTS = ['www.gstatic.com', 'cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+// الصفحة: نعرض النسخة المحفوظة فورًا (حتى بلا إنترنت) ونحدّثها في الخلفية؛ إن تغيّرت نُبلغ الصفحة لتعرض شريط التحديث
+async function shellRevalidate(r, cached) {
+    try {
+        const res = await fetch(r);
+        if (res && res.ok) {
+            const c = res.clone();
+            let changed = false;
+            try { changed = !cached || (await cached.clone().text()) !== (await res.clone().text()); } catch (e) { changed = true; }
+            const ca = await caches.open(SHELL_CACHE); await ca.put(r, c);
+            if (changed && cached) { const cl = await self.clients.matchAll({ type: 'window' }); cl.forEach(w => w.postMessage({ type: 'SHELL_UPDATED' })); }
+        }
+        return res;
+    } catch (e) { return null; }
+}
 self.addEventListener('fetch', e => {
     const r = e.request;
-    if (r.mode !== 'navigate') return;
-    e.respondWith(
-        fetch(r).then(res => {
-            if (res && res.ok) { const c = res.clone(); caches.open(SHELL_CACHE).then(ca => ca.put(r, c)).catch(() => {}); }
-            return res;
-        }).catch(async () => {
-            const m = await caches.match(r, { ignoreSearch: true });
-            return m || new Response(OFFLINE_HTML, { status: 200, headers: { 'Content-Type': 'text/html;charset=utf-8' } });
-        })
-    );
+    if (r.method !== 'GET') return;
+    if (r.mode === 'navigate') {
+        e.respondWith((async () => {
+            const cached = await caches.match(r, { ignoreSearch: true });
+            if (cached) { e.waitUntil(shellRevalidate(r, cached)); return cached; }
+            const res = await shellRevalidate(r, null);
+            return res || new Response(OFFLINE_HTML, { status: 200, headers: { 'Content-Type': 'text/html;charset=utf-8' } });
+        })());
+        return;
+    }
+    let u; try { u = new URL(r.url); } catch (x) { return; }
+    if (STATIC_HOSTS.includes(u.hostname) || (u.origin === self.location.origin && /\.(png|jpe?g|webp|svg|ico|woff2?)$/i.test(u.pathname))) {
+        e.respondWith((async () => {
+            const ca = await caches.open(STATIC_CACHE);
+            const hit = await ca.match(r);
+            const net = fetch(r).then(res => { if (res && (res.ok || res.type === 'opaque')) ca.put(r, res.clone()).catch(() => {}); return res; }).catch(() => null);
+            if (hit) { e.waitUntil(net); return hit; }
+            return (await net) || Response.error();
+        })());
+    }
 });
 self.addEventListener('activate', e => e.waitUntil(clients.claim()));
