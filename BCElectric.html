@@ -5809,6 +5809,17 @@ function exportEmployeeCSV(empId) {
 }
 
 // ─── ضغط الصور قبل حفظها في قاعدة البيانات ───
+// ضغط الصورة قبل الإرسال مع الحفاظ على أبعادها قدر الإمكان: نخفّض الجودة تدريجيًا حتى يصبح الحجم أقل من 4.5MB (ثم نصغّر الأبعاد إن لزم)
+async function compressUnder(file, limit) {
+    limit = limit || 4.5 * 1024 * 1024;
+    const sz = d => Math.round((d.length - d.indexOf(',') - 1) * 0.75);
+    let best = null;
+    for (const [dim, q] of [[4096, .86], [4096, .76], [3200, .72], [2560, .68], [2048, .62], [1600, .55]]) {
+        best = await compressImage(file, dim, q);
+        if (sz(best) <= limit) return best;
+    }
+    return best;
+}
 function compressImage(file, maxDim, quality) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -9829,7 +9840,7 @@ window.openImageViewer = function(url, name) {
     const v = document.createElement('div');
     v.id = 'imgViewer';
     v.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:5300;display:flex;flex-direction:column;';
-    v.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;color:white;gap:10px;position:relative;z-index:2;">
+    v.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;padding:calc(12px + max(env(safe-area-inset-top,0px), var(--bc-sat,0px))) 14px 12px;color:white;gap:10px;position:relative;z-index:2;">
             <button type="button" id="ivX" style="background:rgba(255,255,255,0.15);border:none;color:white;width:40px;height:40px;border-radius:50%;font-size:1.1rem;cursor:pointer;flex-shrink:0;"><i class="fas fa-times"></i></button>
             <div id="ivN" style="flex:1;min-width:0;font-size:0.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;"></div>
             <button type="button" id="ivD" style="background:rgba(255,255,255,0.15);border:none;color:white;width:40px;height:40px;border-radius:50%;font-size:1.05rem;cursor:pointer;flex-shrink:0;"><i class="fas fa-download"></i></button>
@@ -10530,18 +10541,18 @@ async function sendFile(input, caption) {
     input.value = '';
     for (const file of files) {
         const MAX = 5 * 1024 * 1024; // 5MB
-        if (file.size > MAX) { showToast(t('file_too_big'), 'danger'); continue; }
         const isImage = file.type.startsWith('image/');
+        if (file.size > MAX && !isImage) { showToast(t('file_too_big'), 'danger'); continue; }
         let data; const ctl = {}, ph = uplPlaceholder(file, isImage, ctl);
         try {
             if (cloudReady()) {
                 // الاستضافة الخارجية: نرفع الملف ونخزّن الرابط فقط في قاعدة البيانات
                 let blob = file;
-                if (isImage) { try { blob = await (await fetch(await compressImage(file, 1280, 0.8))).blob(); } catch (err) {} }
+                if (isImage) { try { blob = await (await fetch(await compressUnder(file))).blob(); } catch (err) {} }
                 data = await cloudUpload(blob, file.name, null, p => { if (ph) ph.set(p); }, ctl);
             } else {
                 data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
-                if (isImage) { try { data = await compressImage(file, 1280, 0.8); } catch (err) {} }
+                if (isImage) { try { data = await compressUnder(file, 700 * 1024); } catch (err) {} }
             }
         } catch (err) { if (ph) ph.done(); if (!(err && err.cancelled)) showToast(t('upload_failed') + ': ' + ((err && err.message) || ''), 'warning'); continue; }
         const now = Date.now();
@@ -10771,7 +10782,7 @@ function bcShareStart(info) {
         try {
             for (let i = 0; i < (info.files || []).length; i++) {
                 const f = info.files[i];
-                if (f.size > 5 * 1024 * 1024) { showToast(t('file_too_big'), 'danger'); continue; }
+                if (f.size > 5 * 1024 * 1024 && !/^image\//i.test(f.mime || '')) { showToast(t('file_too_big'), 'danger'); continue; }
                 await new Promise(r => setTimeout(r, 0));
                 const b64 = BCNative.shareData(i);
                 if (!b64) continue;
@@ -11194,7 +11205,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261223-0700';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261223-0900';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -11326,7 +11337,7 @@ async function voiceFinish(v) {
     const vmsg = Object.assign(chatMsgBase(_vn), { type: 'audio', fileData: data, mime: v.mime, duration: Math.round(v.dur) });
     playSnd('send');
     await database.ref(`${chatPath()}/${vmsg.id}`).set(vmsg);
-    chatNotify('' + voiceFmt(v.dur), 'audio', _vn);
+    chatNotify(t('voice_msg') + ' · ' + voiceFmt(v.dur), 'audio', _vn);
 }
 let _vPlaying = null;
 function voiceBars(seed) {
