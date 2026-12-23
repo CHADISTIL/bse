@@ -10830,6 +10830,7 @@ function bcPushWidgetData() {
             ch.sort((a, b) => b.at - a.at); o.chats = ch.slice(0, 3).map(x => Object.assign(x, { r: rl })); o.chatsU = ch.reduce((s, x) => s + x.u, 0);
         } catch (e) {}
         if (isAdmin) { const f0 = (employees || []).find(e => !e.hidden); o.bemp = f0 ? String(f0.id) : ''; o.brole = 'admin'; } else { o.bemp = String(currentEmpId || ''); o.brole = 'employee'; }
+        try { o.bpeople = !!(isAdmin || (myGroups() || []).length); } catch (e) { o.bpeople = !!isAdmin; }
         const j = JSON.stringify(o);
         if (j.replace(/"ts":\d+/, '') === window._wdLast) return;
         window._wdLast = j.replace(/"ts":\d+/, '');
@@ -11193,7 +11194,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261223-0430';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261223-0700';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
