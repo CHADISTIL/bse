@@ -1591,6 +1591,11 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
         .au-dotsrow { position:relative; display:flex; justify-content:center; margin:20px 0 8px; min-height:26px; }
         .au-dots { display:flex; gap:16px; align-items:center; direction:ltr; }
         .au-dots i { width:18px; height:18px; border-radius:50%; border:2px solid #b8c3de; transition:.12s; }
+        .au-dots b.ph { width:34px; height:4px; border-radius:4px; background:#c9d3ea; opacity:.8; animation:auBlink 1.2s ease-in-out infinite; }
+        @keyframes auBlink { 50% { opacity:.25; } }
+        body.dark-mode .au-dots b.ph { background:#4a5a86; }
+        .au-dots i.on { animation:auPop .14s ease-out; }
+        @keyframes auPop { from { transform:scale(.4); } to { transform:scale(1); } }
         .au-dots i.on { background:var(--primary-light); border-color:var(--primary-light); }
         .au-dots span { font-size:1.4rem; font-weight:900; color:var(--primary-light); width:18px; text-align:center; line-height:18px; }
         .au-dots.er i.on { background:var(--danger); border-color:var(--danger); }
@@ -11205,7 +11210,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261223-0900';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261223-0930';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -12166,10 +12171,9 @@ function authPhoneInput() {
 }
 function authRenderDots() {
     const box = document.getElementById('auDots'); let h = '';
-    for (let i = 0; i < AU.max; i++) {
-        if (i < AU.pin.length) h += AU.eye ? '<span>' + AU.pin[i] + '</span>' : '<i class="on"></i>';
-        else h += '<i></i>';
-    }
+    // لا دوائر فارغة: الرمز قد يكون 4 أو 6 أرقام، فتظهر النقاط بقدر ما أُدخل فقط (وخط خافت عند الفراغ)
+    for (let i = 0; i < AU.pin.length; i++) h += AU.eye ? '<span>' + AU.pin[i] + '</span>' : '<i class="on"></i>';
+    if (!AU.pin.length) h = '<b class="ph"></b>';
     box.innerHTML = h; box.classList.remove('er');
     document.querySelector('#auEye i').className = AU.eye ? 'fas fa-eye-slash' : 'fas fa-eye';
 }
