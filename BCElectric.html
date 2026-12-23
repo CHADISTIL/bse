@@ -1570,33 +1570,53 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
         body.dark-mode .wl2-feats span { background:rgba(59,130,246,.18); color:#93c5fd; }
 
         /* ═══ AUTH SCREEN ═══ */
-        #authScreen { position:fixed; inset:0; z-index:3000; background:var(--bg); overflow-y:auto; }
-        .au-wrap { max-width:480px; margin:0 auto; min-height:100%; display:flex; flex-direction:column; }
-        .au-hd { position:relative; text-align:center; color:#fff; padding:46px 16px 54px; background:linear-gradient(145deg,var(--primary),var(--primary-light),var(--accent)); }
+        #authScreen { position:fixed; inset:0; z-index:3000; background:var(--bg); overflow:hidden; }
+        .au-wrap { max-width:480px; margin:0 auto; height:100%; display:flex; flex-direction:column; }
+        .au-hd { position:relative; text-align:center; color:#fff; padding:clamp(22px,5.5dvh,46px) 16px clamp(38px,6.5dvh,54px); background:linear-gradient(145deg,var(--primary),var(--primary-light),var(--accent)); }
         .au-bk { position:absolute; top:16px; inset-inline-start:16px; width:38px; height:38px; border:none; border-radius:13px; background:rgba(255,255,255,.14); color:#fff; font-size:.95rem; cursor:pointer; }
         [dir="ltr"] .au-bk i { transform:scaleX(-1); }
-        .au-logo { width:76px; height:76px; border-radius:22px; object-fit:cover; display:block; margin:0 auto 8px; box-shadow:0 10px 28px rgba(0,0,0,.4); }
+        .au-logo { width:clamp(52px,9dvh,76px); height:clamp(52px,9dvh,76px); border-radius:22px; object-fit:cover; display:block; margin:0 auto 8px; box-shadow:0 10px 28px rgba(0,0,0,.4); }
         .au-hd h2 { font-size:1.1rem; font-weight:900; }
-        .au-sheet { flex:1; margin-top:-28px; background:var(--bg); border-radius:30px 30px 0 0; padding:18px 16px 24px; position:relative; }
+        .au-sheet { flex:1; min-height:0; margin-top:-28px; background:var(--bg); border-radius:30px 30px 0 0; padding:clamp(10px,2.2dvh,18px) 16px clamp(10px,2.4dvh,22px); position:relative; display:flex; flex-direction:column; justify-content:space-evenly; overflow:hidden; }
         .au-seg { display:grid; grid-template-columns:1fr 1fr; background:var(--bg2); border-radius:16px; padding:4px; margin-bottom:12px; }
         .au-seg div { display:flex; align-items:center; justify-content:center; gap:7px; padding:10px; border-radius:12px; font-size:.82rem; font-weight:800; color:var(--text-secondary); cursor:pointer; }
         .au-seg div.on { background:var(--card); color:var(--primary-light); box-shadow:0 4px 12px rgba(15,31,78,.12); }
-        .au-desc { font-size:.74rem; color:var(--text-secondary); text-align:center; margin-bottom:14px; }
-        .au-fld { display:flex; align-items:center; gap:10px; background:var(--card); border:1.5px solid var(--border); border-radius:16px; padding:0 14px; height:56px; margin-bottom:6px; }
+        .au-desc { font-size:.74rem; color:var(--text-secondary); text-align:center; margin-bottom:clamp(4px,1.4dvh,14px); }
+        .au-fld { display:flex; align-items:center; gap:10px; background:var(--card); border:1.5px solid var(--border); border-radius:16px; padding:0 14px; height:clamp(46px,7dvh,56px); margin-bottom:4px; }
         .au-fld:focus-within { border-color:var(--accent); box-shadow:0 0 0 4px rgba(59,130,246,.15); }
         .au-fld > i { color:var(--primary-light); }
         .au-fld input { flex:1; min-width:0; border:none; outline:none; background:transparent; font-family:inherit; font-size:1.05rem; font-weight:800; color:var(--text); letter-spacing:.5px; direction:ltr; text-align:start; user-select:text; -webkit-user-select:text; }
         [dir="rtl"] .au-fld input { text-align:right; }
         .au-fld small { font-size:.64rem; color:var(--success); font-weight:800; display:none; align-items:center; gap:4px; }
-        .au-forgot { display:none; margin:10px auto 0; background:none; border:none; color:var(--primary-light); font-weight:800; font-size:.85rem; cursor:pointer; padding:8px 14px; text-decoration:underline; text-underline-offset:4px; }
-        #recModal .rq { text-align:start; margin:0 0 14px; padding:12px; border-radius:14px; background:var(--bg2); border:1.5px solid var(--border-light); }
-        #recModal .rq h4 { font-size:.84rem; font-weight:800; margin:0 0 9px; line-height:1.7; }
-        #recModal .ro { display:flex; align-items:center; gap:9px; padding:9px 11px; margin-bottom:6px; border-radius:11px; border:1.5px solid var(--border-light); font-size:.82rem; cursor:pointer; background:var(--card,#fff); line-height:1.6; }
-        #recModal .ro input { flex:0 0 auto; width:18px; height:18px; accent-color:var(--primary-light); }
-        #recModal .ro.on { border-color:var(--primary-light); background:color-mix(in srgb, var(--primary-light) 9%, transparent); }
-        #recModal .ryn { display:flex; gap:8px; } #recModal .ryn .ro { flex:1; justify-content:center; font-weight:800; margin:0; }
-        #recModal .rpin { font-family:monospace; font-size:2rem; letter-spacing:10px; font-weight:900; color:var(--primary-light); margin:8px 0 14px; direction:ltr; }
-        .au-dotsrow { position:relative; display:flex; justify-content:center; margin:20px 0 8px; min-height:26px; }
+        .au-forgot { display:none; align-items:center; justify-content:center; gap:9px; width:calc(100% - 16px); margin:10px 8px 0; height:clamp(40px,6dvh,46px); border-radius:14px; border:1.5px solid color-mix(in srgb, var(--primary-light) 28%, transparent); background:linear-gradient(135deg, color-mix(in srgb, var(--primary-light) 9%, transparent), color-mix(in srgb, var(--accent) 6%, transparent)); color:var(--primary-light); font-family:inherit; font-weight:800; font-size:.84rem; cursor:pointer; transition:.15s; }
+        .au-forgot i { width:26px; height:26px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:.72rem; color:#fff; background:linear-gradient(135deg,var(--primary-mid),var(--primary-light)); }
+        .au-forgot:active { transform:scale(.98); background:color-mix(in srgb, var(--primary-light) 14%, transparent); }
+        #recModal .modal-dialog { padding:0 !important; max-width:410px; width:calc(100% - 24px); border-radius:26px; overflow:hidden; display:flex; flex-direction:column; max-height:min(640px, 92dvh); text-align:start; }
+        #recModal .rhd { position:relative; padding:20px 18px 16px; color:#fff; background:linear-gradient(145deg,var(--primary),var(--primary-light),var(--accent)); text-align:center; flex:0 0 auto; }
+        #recModal .rhd .ric { width:50px; height:50px; border-radius:16px; background:rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; margin:0 auto 8px; font-size:1.3rem; backdrop-filter:blur(6px); }
+        #recModal .rhd h3 { font-size:1rem; font-weight:900; margin:0; }
+        #recModal .rhd p { font-size:.7rem; opacity:.85; margin:4px 0 0; }
+        #recModal .rx { position:absolute; top:12px; inset-inline-end:12px; width:32px; height:32px; border:none; border-radius:11px; background:rgba(255,255,255,.16); color:#fff; cursor:pointer; }
+        #recModal .rbar { height:5px; border-radius:5px; background:rgba(255,255,255,.22); margin-top:12px; overflow:hidden; }
+        #recModal .rbar i { display:block; height:100%; border-radius:5px; background:#fff; transition:width .3s; }
+        #recModal .rbd { padding:16px; overflow:auto; flex:1 1 auto; min-height:0; }
+        #recModal .rft { display:flex; gap:8px; padding:0 16px 16px; flex:0 0 auto; }
+        #recModal .rq h4 { font-size:.92rem; font-weight:900; margin:0 0 12px; line-height:1.8; text-align:center; }
+        #recModal .ro { display:flex; align-items:center; gap:10px; padding:11px 13px; margin-bottom:8px; border-radius:14px; border:1.5px solid var(--border-light); font-size:.84rem; cursor:pointer; background:var(--card,#fff); line-height:1.6; transition:.14s; }
+        #recModal .ro .ck { flex:0 0 auto; width:22px; height:22px; border-radius:7px; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; color:transparent; font-size:.7rem; transition:.14s; }
+        #recModal .ro.r .ck { border-radius:50%; }
+        #recModal .ro.on { border-color:var(--primary-light); background:color-mix(in srgb, var(--primary-light) 9%, transparent); font-weight:800; }
+        #recModal .ro.on .ck { background:var(--primary-light); border-color:var(--primary-light); color:#fff; }
+        #recModal .ro input { position:absolute; opacity:0; pointer-events:none; }
+        #recModal .ryn { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px; }
+        #recModal .ryn .ro { flex-direction:column; justify-content:center; gap:6px; padding:16px 8px; margin:0; font-weight:900; font-size:.95rem; }
+        #recModal .ryn .ro .ck { width:34px; height:34px; border-radius:50%; font-size:.95rem; }
+        #recModal .rn { text-align:center; font-size:.7rem; color:var(--text-secondary); font-weight:800; margin-bottom:6px; }
+        #recModal .rdn { text-align:center; padding:6px 0; }
+        #recModal .rdn .big { width:68px; height:68px; border-radius:50%; margin:4px auto 12px; display:flex; align-items:center; justify-content:center; font-size:1.7rem; color:#fff; }
+        #recModal .rdn p { font-size:.82rem; color:var(--text-secondary); line-height:1.9; margin:0 0 12px; }
+        #recModal .rpin { font-family:monospace; font-size:2rem; letter-spacing:10px; font-weight:900; color:var(--primary-light); margin:4px 0 14px; direction:ltr; text-align:center; padding:10px; border-radius:16px; background:color-mix(in srgb, var(--primary-light) 8%, transparent); }
+        .au-dotsrow { position:relative; display:flex; justify-content:center; margin:clamp(6px,1.8dvh,18px) 0 4px; min-height:26px; }
         .au-dots { display:flex; gap:16px; align-items:center; direction:ltr; }
         .au-dots i { width:18px; height:18px; border-radius:50%; border:2px solid #b8c3de; transition:.12s; }
         .au-dots b.ph { width:34px; height:4px; border-radius:4px; background:#c9d3ea; opacity:.8; animation:auBlink 1.2s ease-in-out infinite; }
@@ -1613,11 +1633,11 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
         .au-eye { position:absolute; inset-inline-end:6px; top:0; border:none; background:none; color:var(--text-secondary); font-size:1.05rem; padding:4px; cursor:pointer; }
         .au-msg { min-height:22px; text-align:center; font-size:.74rem; font-weight:800; color:var(--danger); display:flex; align-items:center; justify-content:center; gap:6px; margin-bottom:8px; }
         .au-pad { direction:ltr; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:0 8px; }
-        .au-k { height:62px; border-radius:16px; border:1px solid var(--border-light); background:var(--card); color:var(--text); font-family:inherit; font-size:1.4rem; font-weight:800; box-shadow:0 2px 6px rgba(15,31,78,.06); cursor:pointer; touch-action:manipulation; }
+        .au-k { height:clamp(42px,7.4dvh,62px); border-radius:16px; border:1px solid var(--border-light); background:var(--card); color:var(--text); font-family:inherit; font-size:1.4rem; font-weight:800; box-shadow:0 2px 6px rgba(15,31,78,.06); cursor:pointer; touch-action:manipulation; }
         .au-k:active { background:var(--bg2); }
         .au-k.f { background:transparent; border-color:transparent; box-shadow:none; color:var(--primary-light); font-size:1.4rem; }
         .au-k.off { opacity:.35; }
-        .au-enter { display:block; width:calc(100% - 16px); margin:16px 8px 0; height:56px; border:none; border-radius:16px; background:linear-gradient(135deg,var(--primary-mid),var(--primary-light)); color:#fff; font-family:inherit; font-weight:900; font-size:.95rem; box-shadow:0 8px 20px rgba(35,72,170,.35); cursor:pointer; }
+        .au-enter { display:block; width:calc(100% - 16px); margin:clamp(8px,1.8dvh,16px) 8px 0; height:clamp(44px,6.8dvh,56px); border:none; border-radius:16px; background:linear-gradient(135deg,var(--primary-mid),var(--primary-light)); color:#fff; font-family:inherit; font-weight:900; font-size:.95rem; box-shadow:0 8px 20px rgba(35,72,170,.35); cursor:pointer; }
         .au-enter:disabled { opacity:.45; box-shadow:none; }
         body.dark-mode .au-dots i { border-color:#4a5a86; }
         #bioAsk { position:fixed; inset-inline:0; bottom:0; z-index:3500; padding:14px; }
@@ -2002,7 +2022,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
                 <div class="au-msg" id="auMsg"></div>
                 <div class="au-pad" id="auPad"></div>
                 <button type="button" class="au-enter" id="auEnter" onclick="authSubmit()" data-i18n="login_btn">دخول</button>
-                <button type="button" class="au-forgot" id="auForgot" onclick="recOpen()" data-dt="rec_forgot" style="display:none;"></button>
+                <button type="button" class="au-forgot" id="auForgot" onclick="recOpen()"><i class="fas fa-key"></i><span data-dt="rec_forgot"></span></button>
             </div>
         </div>
     </div>
@@ -11224,7 +11244,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261223-1230';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261223-1330';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -12190,23 +12210,40 @@ rec_n_title: ['طلب استرجاع رمز من', 'PIN recovery request from', 
 rec_hide: ['إغلاق', 'Close', 'Fermer'],
 rec_pick_all: ['اختر ما ينطبق ثم اضغط تحقق', 'Choose what applies then press Verify', 'Choisissez puis appuyez sur Vérifier']
 });
+Object.assign(DT, {
+rec_bio_need: ['يلزم التحقق بالبصمة للمتابعة', 'Biometric verification is required to continue', 'La vérification biométrique est requise'],
+rec_next: ['التالي', 'Next', 'Suivant'], rec_back: ['السابق', 'Back', 'Précédent'],
+rec_step: ['سؤال {i} من {n}', 'Question {i} of {n}', 'Question {i} sur {n}'],
+rec_sub: ['تحقق سريع من هويتك', 'A quick identity check', 'Vérification rapide de votre identité']
+});
 let _rcv = null;
-function recOpen() {
+async function bioVerify(mode) {
+    try {
+        const rec = JSON.parse(localStorage.getItem('bio_' + mode));
+        if (rec.native) { if (!bioNative()) return false; await nativeBioPrompt('BC Electric'); }
+        else await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{ type: 'public-key', id: unb64(rec.cid) }], userVerification: 'required', timeout: 60000 } });
+        return true;
+    } catch (e) { return false; }
+}
+async function recOpen() {
+    if (bioAvail() && bioEnrolled('employee') && !(await bioVerify('employee'))) { showToast(dt('rec_bio_need'), 'warning'); return; }
     document.getElementById('recModal')?.remove();
     const m = document.createElement('div'); m.id = 'recModal'; m.className = 'modal modal-center'; m.style.display = 'flex'; m.style.zIndex = '7000';
-    m.innerHTML = '<div class="modal-dialog" style="text-align:center;max-height:92vh;overflow:auto;" id="recBody"></div>';
+    m.innerHTML = '<div class="modal-dialog" id="recBody"></div>';
     document.body.appendChild(m);
     const ph = (document.getElementById('auPhone')?.value || document.getElementById('loginPhone')?.value || '').trim();
-    _rcv = { phone: ph, cid: '', Q: [], rt: '', reason: '' };
+    _rcv = { phone: ph, cid: '', Q: [], rt: '', reason: '', ans: {}, i: 0 };
     recStep0();
 }
 function recClose() { document.getElementById('recModal')?.remove(); _rcv = null; }
-function recHead(icon, title) { return `<div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--primary-mid),var(--primary-light));display:flex;align-items:center;justify-content:center;margin:0 auto 12px;"><i class="fas ${icon}" style="color:#fff;font-size:1.5rem;"></i></div><h3 style="margin-bottom:8px;font-weight:800;">${title}</h3>`; }
+function recFrame(icon, title, sub, body, foot, pct) {
+    document.getElementById('recBody').innerHTML = `<div class="rhd"><button class="rx" onclick="recClose()" aria-label="close"><i class="fas fa-times"></i></button><div class="ric"><i class="fas ${icon}"></i></div><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}${pct != null ? `<div class="rbar"><i style="width:${pct}%"></i></div>` : ''}</div><div class="rbd">${body}</div>${foot ? `<div class="rft">${foot}</div>` : ''}`;
+}
 function recStep0() {
-    document.getElementById('recBody').innerHTML = recHead('fa-key', dt('rec_title')) +
-        `<p style="font-size:.82rem;color:var(--text-secondary);margin-bottom:14px;line-height:1.8;">${dt('rec_phone_h')}</p>
-        <div class="form-row"><input type="tel" id="recPhone" class="input" inputmode="tel" style="text-align:center;" value="${puEsc(_rcv.phone)}"></div>
-        <div style="display:flex;gap:8px;"><button class="btn btn-primary" style="flex:2;" id="recGo" onclick="recStart()">${dt('rec_start')}</button><button class="btn btn-outline" style="flex:1;" onclick="recClose()">${dt('rec_hide')}</button></div>`;
+    recFrame('fa-user-shield', dt('rec_title'), dt('rec_sub'),
+        `<p style="font-size:.8rem;color:var(--text-secondary);margin:0 0 14px;line-height:1.9;text-align:center;">${dt('rec_phone_h')}</p>
+        <label class="au-fld" style="margin:0;"><i class="fas fa-mobile-alt"></i><input type="tel" id="recPhone" inputmode="tel" autocomplete="tel" value="${puEsc(_rcv.phone)}"></label>`,
+        `<button class="btn btn-primary" style="flex:1;height:48px;" id="recGo" onclick="recStart()"><i class="fas fa-shield-alt"></i> ${dt('rec_start')}</button>`);
 }
 async function recPost(path, body) {
     try { const r = await fetch(BC_WORKER + path, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body) }); return { st: r.status, j: await r.json().catch(() => ({})) }; }
@@ -12214,15 +12251,15 @@ async function recPost(path, body) {
 }
 function recContact(reason) {
     _rcv.reason = reason;
-    const d = reason === 'failed' ? 'rec_fail_d' : reason === 'locked' ? 'rec_lock_d' : 'rec_ins_d', t = reason === 'failed' ? 'rec_fail_t' : 'rec_ins_t';
-    document.getElementById('recBody').innerHTML = recHead('fa-user-shield', dt(t)) +
-        `<p style="font-size:.82rem;color:var(--text-secondary);margin-bottom:14px;line-height:1.9;">${dt(d)}</p>
-        <div id="recDone"></div><div style="display:flex;gap:8px;"><button class="btn btn-primary" style="flex:2;" id="recReqBtn" onclick="recRequest()"><i class="fas fa-paper-plane"></i> ${dt('rec_req')}</button><button class="btn btn-outline" style="flex:1;" onclick="recClose()">${dt('rec_hide')}</button></div>`;
+    const failed = reason === 'failed', d = failed ? 'rec_fail_d' : reason === 'locked' ? 'rec_lock_d' : 'rec_ins_d';
+    recFrame(failed ? 'fa-user-lock' : 'fa-user-clock', dt(failed ? 'rec_fail_t' : 'rec_ins_t'), '',
+        `<div class="rdn"><div class="big" style="background:linear-gradient(135deg,#b45309,var(--warning));"><i class="fas ${failed ? 'fa-exclamation' : 'fa-info'}"></i></div><p>${dt(d)}</p><div id="recDone"></div></div>`,
+        `<button class="btn btn-primary" style="flex:1;height:48px;" id="recReqBtn" onclick="recRequest()"><i class="fas fa-paper-plane"></i> ${dt('rec_req')}</button>`);
 }
 async function recRequest() {
     const b = document.getElementById('recReqBtn'); if (b) b.disabled = true;
     await recPost('/recover-request', { phone: _rcv.phone, reason: _rcv.reason });
-    const d = document.getElementById('recDone'); if (d) d.innerHTML = `<div style="padding:10px;border-radius:12px;background:color-mix(in srgb, var(--success) 12%, transparent);color:var(--success);font-weight:800;font-size:.8rem;margin-bottom:12px;"><i class="fas fa-check-circle"></i> ${dt('rec_req_done')}</div>`;
+    const d = document.getElementById('recDone'); if (d) d.innerHTML = `<div style="padding:11px;border-radius:14px;background:color-mix(in srgb, var(--success) 12%, transparent);color:var(--success);font-weight:800;font-size:.78rem;line-height:1.8;"><i class="fas fa-check-circle"></i> ${dt('rec_req_done')}</div>`;
 }
 async function recStart() {
     const ph = (document.getElementById('recPhone')?.value || '').trim(); if (!ph) return;
@@ -12230,56 +12267,62 @@ async function recStart() {
     const R = await recPost('/recover-start', { phone: ph });
     if (!R.st) { showToast(dt('rec_net'), 'warning'); recStep0(); return; }
     if (R.st === 429) { recContact('locked'); return; }
-    if (R.j.mode === 'quiz') { _rcv.cid = R.j.cid; _rcv.Q = R.j.questions || []; recQuiz(); return; }
+    if (R.j.mode === 'quiz') { _rcv.cid = R.j.cid; _rcv.Q = R.j.questions || []; _rcv.ans = {}; _rcv.i = 0; recQuiz(); return; }
     recContact(R.j.reason || 'insufficient');
 }
+function recSteps() { return _rcv.Q.filter(q => q.k !== 'spw' || (_rcv.ans.sp || [])[0] === 'y'); }
 function recQuiz() {
-    const L = k => dt('rec_q_' + k);
-    const yn = k => `<div class="ryn"><label class="ro" data-k="${k}"><input type="radio" name="rq_${k}" value="y" onchange="recSync()"> ${dt('rec_yes')}</label><label class="ro" data-k="${k}"><input type="radio" name="rq_${k}" value="n" onchange="recSync()"> ${dt('rec_no')}</label></div>`;
-    const list = (q, multi) => q.items.map(it => `<label class="ro"><input type="${multi ? 'checkbox' : 'radio'}" name="rq_${q.k}" value="${puEsc(it.id)}" ${it.none ? 'data-none="1"' : ''} onchange="recSync(this)"> <span>${it.none ? dt('rec_none') : puEsc(it.t)}</span></label>`).join('');
-    const h = _rcv.Q.map(q => {
-        let title, body;
-        if (q.k === 'msgs') { title = L('msgs'); body = list(q, true); }
-        else if (q.k === 'grp') { title = dt('rec_q_grp', { n: puEsc(q.name) }); body = yn('grp'); }
-        else if (q.k === 'exl') { title = L('exl'); body = list(q, false); }
-        else if (q.k === 'spw') { title = L('spw'); body = list(q, true); }
-        else { title = L(q.k); body = yn(q.k); }
-        return `<div class="rq" id="rqb_${q.k}" ${q.k === 'spw' ? 'style="display:none;"' : ''}><h4>${title}</h4>${body}</div>`;
-    }).join('');
-    document.getElementById('recBody').innerHTML = recHead('fa-user-check', dt('rec_title')) + `<p style="font-size:.76rem;color:var(--text-secondary);margin-bottom:12px;">${dt('rec_pick_all')}</p>${h}
-        <div style="display:flex;gap:8px;"><button class="btn btn-primary" style="flex:2;" id="recSubmit" onclick="recSubmit()"><i class="fas fa-shield-alt"></i> ${dt('rec_verify')}</button><button class="btn btn-outline" style="flex:1;" onclick="recClose()">${dt('rec_hide')}</button></div>`;
-    recSync();
-}
-function recSync(el) {
-    const box = document.getElementById('recBody'); if (!box) return;
-    if (el && el.type === 'checkbox' && el.name === 'rq_msgs') {
-        if (el.dataset.none && el.checked) box.querySelectorAll('input[name="rq_msgs"]').forEach(i => { if (i !== el) i.checked = false; });
-        else if (!el.dataset.none && el.checked) { const n = box.querySelector('input[name="rq_msgs"][data-none]'); if (n) n.checked = false; }
+    const steps = recSteps(), q = steps[_rcv.i], n = steps.length, cur = _rcv.ans[q.k] || [], multi = q.type === 'multi';
+    let title, body;
+    const opt = (id, label, kind, extra) => `<label class="ro ${kind === 'r' ? 'r' : ''} ${cur.includes(id) ? 'on' : ''}" onclick="recPick(event,'${q.k}','${id}',${multi},${!!extra})"><input type="${multi ? 'checkbox' : 'radio'}"><span class="ck"><i class="fas fa-check"></i></span><span style="flex:1;">${label}</span></label>`;
+    if (q.type === 'yn') {
+        title = q.k === 'grp' ? dt('rec_q_grp', { n: puEsc(q.name) }) : dt('rec_q_' + q.k);
+        body = `<div class="ryn">${[['y', 'fa-check', 'rec_yes'], ['n', 'fa-times', 'rec_no']].map(([id, ic, k]) => `<label class="ro r ${cur.includes(id) ? 'on' : ''}" onclick="recPick(event,'${q.k}','${id}',false,false)"><input type="radio"><span class="ck"><i class="fas ${ic}"></i></span>${dt(k)}</label>`).join('')}</div>`;
+    } else {
+        title = dt('rec_q_' + q.k);
+        body = q.items.map(it => opt(it.id, it.none ? dt('rec_none') : puEsc(it.t), multi ? 'c' : 'r', it.none)).join('');
     }
-    box.querySelectorAll('.ro').forEach(l => l.classList.toggle('on', !!l.querySelector('input')?.checked));
-    const sp = box.querySelector('input[name="rq_sp"]:checked'); const w = document.getElementById('rqb_spw'); if (w) w.style.display = (sp && sp.value === 'y') ? '' : 'none';
+    const last = _rcv.i === n - 1 || (q.k === 'sp' && false);
+    const hasNext = _rcv.i < n - 1;
+    recFrame('fa-user-check', dt('rec_title'), dt('rec_step', { i: _rcv.i + 1, n }), `<div class="rq"><h4>${title}</h4>${body}</div>`,
+        (_rcv.i > 0 ? `<button class="btn btn-outline" style="flex:1;height:48px;" onclick="recNav(-1)"><i class="fas fa-arrow-right" style="${document.dir === 'ltr' || currentLang !== 'ar' ? 'transform:scaleX(-1)' : ''}"></i> ${dt('rec_back')}</button>` : '') +
+        (hasNext ? `<button class="btn btn-primary" style="flex:2;height:48px;" onclick="recNav(1)">${dt('rec_next')} <i class="fas fa-arrow-left" style="${currentLang !== 'ar' ? 'transform:scaleX(-1)' : ''}"></i></button>`
+                 : `<button class="btn btn-primary" style="flex:2;height:48px;" id="recSubmit" onclick="recSubmit()"><i class="fas fa-shield-alt"></i> ${dt('rec_verify')}</button>`),
+        Math.round((_rcv.i + 1) / n * 100));
+}
+function recPick(ev, k, id, multi, none) {
+    ev.preventDefault();
+    let cur = (_rcv.ans[k] || []).slice();
+    if (multi) {
+        if (cur.includes(id)) cur = cur.filter(x => x !== id);
+        else { if (none) cur = [id]; else cur = cur.filter(x => x !== 'mn').concat(id); }
+        _rcv.ans[k] = cur; recQuiz(); return;
+    }
+    _rcv.ans[k] = [id]; recQuiz();
+    const steps = recSteps();
+    if (_rcv.i < steps.length - 1) setTimeout(() => { if (_rcv && recSteps()[_rcv.i] && recSteps()[_rcv.i].k === k) { _rcv.i++; recQuiz(); } }, 260);
+}
+function recNav(d) {
+    const steps = recSteps(), q = steps[_rcv.i];
+    if (d > 0 && q.k !== 'spw' && !(_rcv.ans[q.k] || []).length) { showToast(dt('rec_pick_all'), 'warning'); return; }
+    _rcv.i = Math.max(0, Math.min(steps.length - 1, _rcv.i + d)); recQuiz();
 }
 async function recSubmit() {
-    const box = document.getElementById('recBody'), A = {};
-    for (const q of _rcv.Q) {
-        if (q.k === 'spw') { A.spw = [...box.querySelectorAll('input[name="rq_spw"]:checked')].map(i => i.value); continue; }
-        const v = [...box.querySelectorAll(`input[name="rq_${q.k}"]:checked`)].map(i => i.value);
-        if (!v.length && q.k !== 'msgs') { showToast(dt('rec_pick_all'), 'warning'); return; }
-        if (q.k === 'msgs' && !v.length) { showToast(dt('rec_pick_all'), 'warning'); return; }
-        A[q.k] = v;
-    }
+    const steps = recSteps(), q = steps[_rcv.i];
+    if (q.k !== 'spw' && !(_rcv.ans[q.k] || []).length) { showToast(dt('rec_pick_all'), 'warning'); return; }
+    const A = {}; _rcv.Q.forEach(x => { A[x.k] = _rcv.ans[x.k] || []; });
+    if ((A.sp || [])[0] !== 'y') A.spw = [];
     const b = document.getElementById('recSubmit'); if (b) { b.disabled = true; b.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; }
     const R = await recPost('/recover-answer', { cid: _rcv.cid, answers: A });
     if (!R.st) { showToast(dt('rec_net'), 'warning'); recStep0(); return; }
     if (R.j.ok) { _rcv.rt = R.j.rt; recShowPin(R.j.pin); return; }
     recContact(R.j.reason === 'locked' ? 'locked' : 'failed');
 }
-function recShowPin(pin) {
-    document.getElementById('recBody').innerHTML = recHead('fa-check', dt('rec_ok_t')) +
-        `<p style="font-size:.84rem;color:var(--text-secondary);">${dt('rec_ok_d')}</p><div class="rpin">${puEsc(pin || '----')}</div>
-        <div class="form-row"><input type="password" id="recNew" class="input" inputmode="numeric" maxlength="6" pattern="[0-9]*" autocomplete="off" style="text-align:center;" placeholder="${dt('rec_new_ph')}"></div>
-        <div style="display:flex;gap:8px;margin-bottom:8px;"><button class="btn btn-primary" style="flex:1;" onclick="recSetPin()"><i class="fas fa-key"></i> ${dt('rec_change')}</button></div>
-        <button class="btn btn-outline btn-block" onclick="recClose()">${dt('rec_login')}</button>`;
+function recShowPin(pin, saved) {
+    recFrame('fa-check', dt('rec_ok_t'), '',
+        `<div class="rdn"><div class="big" style="background:linear-gradient(135deg,#0f766e,var(--success));"><i class="fas fa-check"></i></div><p style="margin-bottom:4px;">${dt('rec_ok_d')}</p><div class="rpin">${puEsc(pin || '----')}</div>
+        <label class="au-fld" style="margin:0;"><i class="fas fa-key"></i><input type="password" id="recNew" inputmode="numeric" maxlength="6" pattern="[0-9]*" autocomplete="off" placeholder="${dt('rec_new_ph')}"></label></div>`,
+        `<button class="btn btn-outline" style="flex:1;height:48px;" onclick="recClose()">${dt('rec_login')}</button><button class="btn btn-primary" style="flex:1;height:48px;" onclick="recSetPin()"><i class="fas fa-key"></i> ${dt('rec_change')}</button>`);
 }
 async function recSetPin() {
     const v = (document.getElementById('recNew')?.value || '').trim();
@@ -12287,7 +12330,6 @@ async function recSetPin() {
     const R = await recPost('/recover-setpin', { rt: _rcv.rt, pin: v });
     if (R.j.ok) { showToast(dt('rec_saved'), 'success'); recShowPin(v); } else showToast(dt('rec_net'), 'warning');
 }
-
 function authHide() { AU.open = false; const el = document.getElementById('authScreen'); if (el) el.style.display = 'none'; AU.pin = ''; }
 function authMode(mode, first) {
     AU.mode = mode; AU.max = AU_MAX[mode]; AU.pin = ''; AU.eye = false;
@@ -12302,7 +12344,7 @@ function authMode(mode, first) {
     authRenderStatic(); authRenderDots(); authMsg('');
     const bio = document.getElementById('auBio'); if (bio) { bio.style.visibility = bioAvail() ? 'visible' : 'hidden'; bio.classList.toggle('off', !bioEnrolled(mode)); }
     authRenderEnter();
-    { const fg = document.getElementById('auForgot'); if (fg) fg.style.display = mode === 'employee' ? 'block' : 'none'; }
+    { const fg = document.getElementById('auForgot'); if (fg) fg.style.display = mode === 'employee' ? 'flex' : 'none'; }
     if (first && bioAvail() && bioEnrolled(mode)) setTimeout(() => { if (AU.open && AU.mode === mode) bioLogin(); }, 450);
 }
 function authRenderStatic() {
@@ -12340,7 +12382,11 @@ function authKey(d) {
     if (AU.pin.length === 6 && (AU.mode === 'employee' || AU.mode === 'director')) setTimeout(authSubmit, 120);
 }
 function authDel() { AU.pin = AU.pin.slice(0, -1); authRenderDots(); authMsg(''); authRenderEnter(); }
-function authSubmit() {
+async function authSubmit() {
+    if (AU.needBio && !AU.viaBio && bioAvail() && bioEnrolled(AU.mode)) {
+        if (!(await bioVerify(AU.mode))) { authMsg(dt('rec_bio_need')); AU.pin = ''; authRenderDots(); authRenderEnter(); return; }
+        AU.needBio = false;
+    }
     const w = auLeft(); if (w) { authMsg(dt('au_locked').replace('{s}', w)); return; }
     const phone = document.getElementById('auPhone').value.trim();
     const need = AU.mode === 'director' ? 6 : 4;
@@ -12359,6 +12405,7 @@ function authSubmit() {
 function authFailed(fallbackMsg) {
     if (!AU.open) { showToast(fallbackMsg, 'danger'); return; }
     if (AU.viaBio) { try { localStorage.removeItem('bio_' + AU.mode); } catch (e) {} AU.viaBio = false; }
+    AU.needBio = bioAvail() && bioEnrolled(AU.mode);   // بعد خطأ في الرمز: نطلب البصمة قبل المحاولة التالية
     const l = auLockInfo(); const n = (l.n || 0) + 1;
     const dots = document.getElementById('auDots');
     if (n >= 5) { auLockSave({ n: 0, until: Date.now() + 60000 }); authMsg(dt('au_locked').replace('{s}', 60)); }
@@ -12368,7 +12415,7 @@ function authFailed(fallbackMsg) {
     try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {}
 }
 function authOk() {
-    auLockSave({ n: 0, until: 0 });
+    auLockSave({ n: 0, until: 0 }); AU.needBio = false;
     const pd = AU.pending; AU.viaBio = false;
     if (pd && pd.phone) { try { localStorage.setItem('auPhone_' + pd.mode, pd.phone); } catch (e) {} }
     if (pd && bioAvail() && !bioEnrolled(pd.mode)) { AU._askFor = pd; setTimeout(() => { document.getElementById('bioAsk').style.display = 'block'; }, 900); }
