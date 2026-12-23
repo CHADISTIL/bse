@@ -1588,6 +1588,14 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
         .au-fld input { flex:1; min-width:0; border:none; outline:none; background:transparent; font-family:inherit; font-size:1.05rem; font-weight:800; color:var(--text); letter-spacing:.5px; direction:ltr; text-align:start; user-select:text; -webkit-user-select:text; }
         [dir="rtl"] .au-fld input { text-align:right; }
         .au-fld small { font-size:.64rem; color:var(--success); font-weight:800; display:none; align-items:center; gap:4px; }
+        .au-forgot { display:none; margin:10px auto 0; background:none; border:none; color:var(--primary-light); font-weight:800; font-size:.85rem; cursor:pointer; padding:8px 14px; text-decoration:underline; text-underline-offset:4px; }
+        #recModal .rq { text-align:start; margin:0 0 14px; padding:12px; border-radius:14px; background:var(--bg2); border:1.5px solid var(--border-light); }
+        #recModal .rq h4 { font-size:.84rem; font-weight:800; margin:0 0 9px; line-height:1.7; }
+        #recModal .ro { display:flex; align-items:center; gap:9px; padding:9px 11px; margin-bottom:6px; border-radius:11px; border:1.5px solid var(--border-light); font-size:.82rem; cursor:pointer; background:var(--card,#fff); line-height:1.6; }
+        #recModal .ro input { flex:0 0 auto; width:18px; height:18px; accent-color:var(--primary-light); }
+        #recModal .ro.on { border-color:var(--primary-light); background:color-mix(in srgb, var(--primary-light) 9%, transparent); }
+        #recModal .ryn { display:flex; gap:8px; } #recModal .ryn .ro { flex:1; justify-content:center; font-weight:800; margin:0; }
+        #recModal .rpin { font-family:monospace; font-size:2rem; letter-spacing:10px; font-weight:900; color:var(--primary-light); margin:8px 0 14px; direction:ltr; }
         .au-dotsrow { position:relative; display:flex; justify-content:center; margin:20px 0 8px; min-height:26px; }
         .au-dots { display:flex; gap:16px; align-items:center; direction:ltr; }
         .au-dots i { width:18px; height:18px; border-radius:50%; border:2px solid #b8c3de; transition:.12s; }
@@ -1994,6 +2002,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
                 <div class="au-msg" id="auMsg"></div>
                 <div class="au-pad" id="auPad"></div>
                 <button type="button" class="au-enter" id="auEnter" onclick="authSubmit()" data-i18n="login_btn">دخول</button>
+                <button type="button" class="au-forgot" id="auForgot" onclick="recOpen()" data-dt="rec_forgot" style="display:none;"></button>
             </div>
         </div>
     </div>
@@ -8754,6 +8763,9 @@ function handleNotifClick(n) {
             case 'susp_act_new':
                 if (isAdmin) showHiddenEmployees();
                 break;
+            case 'pin_recover':
+                if (isAdmin && n.employeeId) { try { editEmployee(Number(n.employeeId)); } catch (e) {} }
+                break;
             case 'attendance_recorded':
             case 'attendance_edited':
             case 'attendance_deleted':
@@ -8820,6 +8832,8 @@ function getNotifMessage(n) {
             return t('svc_resumed_msg');
         case 'susp_msg_new':
             return `${sp('n_msg_new')} ${notifEmpLabel(n)}: ${n.message||''}`;
+        case 'pin_recover':
+            return `${dt('rec_n_title')} ${notifEmpLabel(n)}: ${n.message||''}`;
         case 'susp_act_new':
             return `${sp('n_act_new')} ${notifEmpLabel(n)}${n.message?': '+n.message:''}`;
         case 'susp_msg_accepted': return sp('n_msg_acc');
@@ -11210,7 +11224,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261223-0930';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261223-1230';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -12141,6 +12155,139 @@ function authShow(mode) {
         : '<button type="button" class="au-k" onclick="authKey(' + k + ')">' + k + '</button>').join('');
     authMode(mode, true);
 }
+
+// ═══ استرجاع الرمز عبر اختبار أمان (التحقق في الـ Worker) ═══
+Object.assign(DT, {
+rec_forgot: ['نسيت الرمز؟', 'Forgot your PIN?', 'Code oublié ?'],
+rec_title: ['استرجاع الرمز السري', 'Recover your PIN', 'Récupérer le code'],
+rec_phone_h: ['أدخل رقم هاتفك المسجّل لنتحقق من هويتك بأسئلة عن نشاطك', 'Enter your registered phone number; we will verify you with questions about your activity', 'Entrez votre téléphone enregistré ; nous vous vérifierons avec des questions sur votre activité'],
+rec_start: ['ابدأ التحقق', 'Start verification', 'Commencer'],
+rec_q_msgs: ['ما آخر الرسائل التي أرسلتها للإدارة (هذا الشهر)؟ اختر كل ما أرسلته', 'Which of these were your last messages to management (this month)? Select all you sent', 'Quels sont vos derniers messages envoyés à la direction (ce mois-ci) ? Cochez tous ceux envoyés'],
+rec_none: ['ليست هذه الرسائل', 'None of these messages', 'Aucun de ces messages'],
+rec_q_grp: ['هل أنت منضم إلى مجموعة الدردشة «{n}»؟', 'Are you a member of the chat group "{n}"?', 'Êtes-vous membre du groupe « {n} » ?'],
+rec_q_exw: ['هل أخذت مصروفًا هذا الأسبوع؟', 'Did you take an expense this week?', 'Avez-vous pris une dépense cette semaine ?'],
+rec_q_exl: ['كم كان مبلغ آخر مصروف أخذته؟', 'How much was your last expense?', 'Quel était le montant de votre dernière dépense ?'],
+rec_q_ot: ['هل عملت ساعات إضافية هذا الأسبوع؟', 'Did you work overtime this week?', 'Avez-vous fait des heures supp. cette semaine ?'],
+rec_q_sp: ['هل عملت عملًا استثنائيًا هذا الأسبوع؟', 'Did you do special work this week?', 'Avez-vous fait un travail exceptionnel cette semaine ?'],
+rec_q_spw: ['من عمل معك؟ اترك الاختيار فارغًا إن عملت وحدك', 'Who worked with you? Leave empty if you worked alone', 'Qui a travaillé avec vous ? Laissez vide si vous étiez seul(e)'],
+rec_yes: ['نعم', 'Yes', 'Oui'], rec_no: ['لا', 'No', 'Non'],
+rec_verify: ['تحقق', 'Verify', 'Vérifier'],
+rec_fail_t: ['لم تتطابق معلوماتك', 'Your answers did not match', 'Vos réponses ne correspondent pas'],
+rec_fail_d: ['لم نتمكن من التحقق من هويتك. يمكنك إرسال طلب إلى المدير ليعيد إليك الرمز بعد التأكد منك.', 'We could not verify your identity. You can send a request to the manager to restore your PIN after verifying you.', 'Nous n\'avons pas pu vous vérifier. Vous pouvez envoyer une demande au responsable.'],
+rec_ins_t: ['تعذّر التحقق تلقائيًا', 'Automatic verification unavailable', 'Vérification automatique impossible'],
+rec_ins_d: ['لا تتوفر بيانات كافية لاختبار هويتك. يمكنك إرسال طلب إلى المدير ليتواصل معك.', 'There is not enough data to verify you. You can send a request to the manager to contact you.', 'Pas assez de données pour vous vérifier. Vous pouvez envoyer une demande au responsable.'],
+rec_lock_d: ['تجاوزت عدد المحاولات المسموحة. حاول لاحقًا أو أرسل طلبًا إلى المدير.', 'Too many attempts. Try later or send a request to the manager.', 'Trop de tentatives. Réessayez plus tard ou envoyez une demande au responsable.'],
+rec_req: ['طلب استرجاع من المدير', 'Request from the manager', 'Demander au responsable'],
+rec_req_done: ['أُرسل طلبك إلى المدير مع تنبيه بأن هويتك لم تُتحقق بعد.', 'Your request was sent to the manager with a note that your identity is not verified.', 'Votre demande a été envoyée au responsable.'],
+rec_ok_t: ['تم التحقق من هويتك', 'Identity verified', 'Identité vérifiée'],
+rec_ok_d: ['رمزك الحالي هو:', 'Your current PIN is:', 'Votre code actuel est :'],
+rec_change: ['تغيير الرمز', 'Change PIN', 'Changer le code'],
+rec_new_ph: ['رمز جديد (4 إلى 6 أرقام)', 'New PIN (4 to 6 digits)', 'Nouveau code (4 à 6 chiffres)'],
+rec_saved: ['تم حفظ الرمز الجديد', 'New PIN saved', 'Nouveau code enregistré'],
+rec_login: ['العودة لتسجيل الدخول', 'Back to login', 'Retour à la connexion'],
+rec_net: ['تعذّر الاتصال، حاول لاحقًا', 'Connection failed, try later', 'Connexion impossible'],
+rec_n_title: ['طلب استرجاع رمز من', 'PIN recovery request from', 'Demande de code de'],
+rec_hide: ['إغلاق', 'Close', 'Fermer'],
+rec_pick_all: ['اختر ما ينطبق ثم اضغط تحقق', 'Choose what applies then press Verify', 'Choisissez puis appuyez sur Vérifier']
+});
+let _rcv = null;
+function recOpen() {
+    document.getElementById('recModal')?.remove();
+    const m = document.createElement('div'); m.id = 'recModal'; m.className = 'modal modal-center'; m.style.display = 'flex'; m.style.zIndex = '7000';
+    m.innerHTML = '<div class="modal-dialog" style="text-align:center;max-height:92vh;overflow:auto;" id="recBody"></div>';
+    document.body.appendChild(m);
+    const ph = (document.getElementById('auPhone')?.value || document.getElementById('loginPhone')?.value || '').trim();
+    _rcv = { phone: ph, cid: '', Q: [], rt: '', reason: '' };
+    recStep0();
+}
+function recClose() { document.getElementById('recModal')?.remove(); _rcv = null; }
+function recHead(icon, title) { return `<div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--primary-mid),var(--primary-light));display:flex;align-items:center;justify-content:center;margin:0 auto 12px;"><i class="fas ${icon}" style="color:#fff;font-size:1.5rem;"></i></div><h3 style="margin-bottom:8px;font-weight:800;">${title}</h3>`; }
+function recStep0() {
+    document.getElementById('recBody').innerHTML = recHead('fa-key', dt('rec_title')) +
+        `<p style="font-size:.82rem;color:var(--text-secondary);margin-bottom:14px;line-height:1.8;">${dt('rec_phone_h')}</p>
+        <div class="form-row"><input type="tel" id="recPhone" class="input" inputmode="tel" style="text-align:center;" value="${puEsc(_rcv.phone)}"></div>
+        <div style="display:flex;gap:8px;"><button class="btn btn-primary" style="flex:2;" id="recGo" onclick="recStart()">${dt('rec_start')}</button><button class="btn btn-outline" style="flex:1;" onclick="recClose()">${dt('rec_hide')}</button></div>`;
+}
+async function recPost(path, body) {
+    try { const r = await fetch(BC_WORKER + path, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body) }); return { st: r.status, j: await r.json().catch(() => ({})) }; }
+    catch (e) { return { st: 0, j: {} }; }
+}
+function recContact(reason) {
+    _rcv.reason = reason;
+    const d = reason === 'failed' ? 'rec_fail_d' : reason === 'locked' ? 'rec_lock_d' : 'rec_ins_d', t = reason === 'failed' ? 'rec_fail_t' : 'rec_ins_t';
+    document.getElementById('recBody').innerHTML = recHead('fa-user-shield', dt(t)) +
+        `<p style="font-size:.82rem;color:var(--text-secondary);margin-bottom:14px;line-height:1.9;">${dt(d)}</p>
+        <div id="recDone"></div><div style="display:flex;gap:8px;"><button class="btn btn-primary" style="flex:2;" id="recReqBtn" onclick="recRequest()"><i class="fas fa-paper-plane"></i> ${dt('rec_req')}</button><button class="btn btn-outline" style="flex:1;" onclick="recClose()">${dt('rec_hide')}</button></div>`;
+}
+async function recRequest() {
+    const b = document.getElementById('recReqBtn'); if (b) b.disabled = true;
+    await recPost('/recover-request', { phone: _rcv.phone, reason: _rcv.reason });
+    const d = document.getElementById('recDone'); if (d) d.innerHTML = `<div style="padding:10px;border-radius:12px;background:color-mix(in srgb, var(--success) 12%, transparent);color:var(--success);font-weight:800;font-size:.8rem;margin-bottom:12px;"><i class="fas fa-check-circle"></i> ${dt('rec_req_done')}</div>`;
+}
+async function recStart() {
+    const ph = (document.getElementById('recPhone')?.value || '').trim(); if (!ph) return;
+    _rcv.phone = ph; const b = document.getElementById('recGo'); if (b) { b.disabled = true; b.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; }
+    const R = await recPost('/recover-start', { phone: ph });
+    if (!R.st) { showToast(dt('rec_net'), 'warning'); recStep0(); return; }
+    if (R.st === 429) { recContact('locked'); return; }
+    if (R.j.mode === 'quiz') { _rcv.cid = R.j.cid; _rcv.Q = R.j.questions || []; recQuiz(); return; }
+    recContact(R.j.reason || 'insufficient');
+}
+function recQuiz() {
+    const L = k => dt('rec_q_' + k);
+    const yn = k => `<div class="ryn"><label class="ro" data-k="${k}"><input type="radio" name="rq_${k}" value="y" onchange="recSync()"> ${dt('rec_yes')}</label><label class="ro" data-k="${k}"><input type="radio" name="rq_${k}" value="n" onchange="recSync()"> ${dt('rec_no')}</label></div>`;
+    const list = (q, multi) => q.items.map(it => `<label class="ro"><input type="${multi ? 'checkbox' : 'radio'}" name="rq_${q.k}" value="${puEsc(it.id)}" ${it.none ? 'data-none="1"' : ''} onchange="recSync(this)"> <span>${it.none ? dt('rec_none') : puEsc(it.t)}</span></label>`).join('');
+    const h = _rcv.Q.map(q => {
+        let title, body;
+        if (q.k === 'msgs') { title = L('msgs'); body = list(q, true); }
+        else if (q.k === 'grp') { title = dt('rec_q_grp', { n: puEsc(q.name) }); body = yn('grp'); }
+        else if (q.k === 'exl') { title = L('exl'); body = list(q, false); }
+        else if (q.k === 'spw') { title = L('spw'); body = list(q, true); }
+        else { title = L(q.k); body = yn(q.k); }
+        return `<div class="rq" id="rqb_${q.k}" ${q.k === 'spw' ? 'style="display:none;"' : ''}><h4>${title}</h4>${body}</div>`;
+    }).join('');
+    document.getElementById('recBody').innerHTML = recHead('fa-user-check', dt('rec_title')) + `<p style="font-size:.76rem;color:var(--text-secondary);margin-bottom:12px;">${dt('rec_pick_all')}</p>${h}
+        <div style="display:flex;gap:8px;"><button class="btn btn-primary" style="flex:2;" id="recSubmit" onclick="recSubmit()"><i class="fas fa-shield-alt"></i> ${dt('rec_verify')}</button><button class="btn btn-outline" style="flex:1;" onclick="recClose()">${dt('rec_hide')}</button></div>`;
+    recSync();
+}
+function recSync(el) {
+    const box = document.getElementById('recBody'); if (!box) return;
+    if (el && el.type === 'checkbox' && el.name === 'rq_msgs') {
+        if (el.dataset.none && el.checked) box.querySelectorAll('input[name="rq_msgs"]').forEach(i => { if (i !== el) i.checked = false; });
+        else if (!el.dataset.none && el.checked) { const n = box.querySelector('input[name="rq_msgs"][data-none]'); if (n) n.checked = false; }
+    }
+    box.querySelectorAll('.ro').forEach(l => l.classList.toggle('on', !!l.querySelector('input')?.checked));
+    const sp = box.querySelector('input[name="rq_sp"]:checked'); const w = document.getElementById('rqb_spw'); if (w) w.style.display = (sp && sp.value === 'y') ? '' : 'none';
+}
+async function recSubmit() {
+    const box = document.getElementById('recBody'), A = {};
+    for (const q of _rcv.Q) {
+        if (q.k === 'spw') { A.spw = [...box.querySelectorAll('input[name="rq_spw"]:checked')].map(i => i.value); continue; }
+        const v = [...box.querySelectorAll(`input[name="rq_${q.k}"]:checked`)].map(i => i.value);
+        if (!v.length && q.k !== 'msgs') { showToast(dt('rec_pick_all'), 'warning'); return; }
+        if (q.k === 'msgs' && !v.length) { showToast(dt('rec_pick_all'), 'warning'); return; }
+        A[q.k] = v;
+    }
+    const b = document.getElementById('recSubmit'); if (b) { b.disabled = true; b.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; }
+    const R = await recPost('/recover-answer', { cid: _rcv.cid, answers: A });
+    if (!R.st) { showToast(dt('rec_net'), 'warning'); recStep0(); return; }
+    if (R.j.ok) { _rcv.rt = R.j.rt; recShowPin(R.j.pin); return; }
+    recContact(R.j.reason === 'locked' ? 'locked' : 'failed');
+}
+function recShowPin(pin) {
+    document.getElementById('recBody').innerHTML = recHead('fa-check', dt('rec_ok_t')) +
+        `<p style="font-size:.84rem;color:var(--text-secondary);">${dt('rec_ok_d')}</p><div class="rpin">${puEsc(pin || '----')}</div>
+        <div class="form-row"><input type="password" id="recNew" class="input" inputmode="numeric" maxlength="6" pattern="[0-9]*" autocomplete="off" style="text-align:center;" placeholder="${dt('rec_new_ph')}"></div>
+        <div style="display:flex;gap:8px;margin-bottom:8px;"><button class="btn btn-primary" style="flex:1;" onclick="recSetPin()"><i class="fas fa-key"></i> ${dt('rec_change')}</button></div>
+        <button class="btn btn-outline btn-block" onclick="recClose()">${dt('rec_login')}</button>`;
+}
+async function recSetPin() {
+    const v = (document.getElementById('recNew')?.value || '').trim();
+    if (!/^\d{4,6}$/.test(v)) { showToast(dt('rec_new_ph'), 'warning'); return; }
+    const R = await recPost('/recover-setpin', { rt: _rcv.rt, pin: v });
+    if (R.j.ok) { showToast(dt('rec_saved'), 'success'); recShowPin(v); } else showToast(dt('rec_net'), 'warning');
+}
+
 function authHide() { AU.open = false; const el = document.getElementById('authScreen'); if (el) el.style.display = 'none'; AU.pin = ''; }
 function authMode(mode, first) {
     AU.mode = mode; AU.max = AU_MAX[mode]; AU.pin = ''; AU.eye = false;
@@ -12155,6 +12302,7 @@ function authMode(mode, first) {
     authRenderStatic(); authRenderDots(); authMsg('');
     const bio = document.getElementById('auBio'); if (bio) { bio.style.visibility = bioAvail() ? 'visible' : 'hidden'; bio.classList.toggle('off', !bioEnrolled(mode)); }
     authRenderEnter();
+    { const fg = document.getElementById('auForgot'); if (fg) fg.style.display = mode === 'employee' ? 'block' : 'none'; }
     if (first && bioAvail() && bioEnrolled(mode)) setTimeout(() => { if (AU.open && AU.mode === mode) bioLogin(); }, 450);
 }
 function authRenderStatic() {

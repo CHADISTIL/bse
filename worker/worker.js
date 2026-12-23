@@ -282,6 +282,11 @@ export default {
       try { return await handleLogin(request, env, origin); }
       catch (e) { console.error('[login]', e); return json({ ok: false, error: 'server error' }, 500, origin); }
     }
+    if (request.method === 'POST' && (url.pathname === '/recover-start' || url.pathname === '/recover-answer' || url.pathname === '/recover-setpin' || url.pathname === '/recover-request')) {
+      try { return await handleRecover(request, env, origin, url.pathname); }
+      catch (e) { console.error('[recover]', e); return json({ ok: false, error: 'server error' }, 500, origin); }
+    }
+
     if (request.method === 'POST' && url.pathname === '/auth-token') {
       try { return await handleAuthToken(request, env, origin); }
       catch (e) { console.error('[auth-token]', e); return json({ ok: false, error: 'server error' }, 500, origin); }
@@ -485,6 +490,184 @@ async function handleLogin(request, env, origin) {
   const st = await signSession(env, { u: uid, c: claims }, 30 * 24 * 3600 * 1000);
   return json(Object.assign({ ok: true, ft, st, role: claims.role, uid }, extra), 200, origin);
 }
+
+// ═══════════════════════════════════════════════════════════
+// استرجاع رمز الموظف عبر اختبار أمان (دون تدخل المدير). التحقق كله هنا لئلا تُكشف الإجابات الصحيحة للصفحة.
+// ═══════════════════════════════════════════════════════════
+const REC_DARIJA = ['غدوة منجيش', 'لمكزا مغلوق', 'على شحال نخرجو', 'قلي معنديش لمفتاح', 'حوست عليه مكانش', 'قابل 2.5',
+  'راني جاي في الطريق', 'الكهربا راها قاطعة', 'جبت الكابل والعلبة', 'بقات غير ساعة ونكمل', 'نحبس شوية ونرجع',
+  'الباب راه مسدود من الداخل', 'ما لقيتش السلم لكبير', 'راني مريض اليوم', 'نكمل غدوة إن شاء الله', 'مازال ما وصلوش المواد',
+  'سمحلي تأخرت شوية', 'المكتب تسكر قبل ما نوصل', 'الورشة فيها الما', 'عيطتلو ما ردش عليا', 'واش نديرو في البلاكة هادي',
+  'الكلي راه ماشي مليح', 'بدلت الفيزة وخدمت', 'خلصني نص لمبلغ برك', 'نحتاج مفتاح زايد'];
+const REC_NONE = { ar: 'ليست هذه الرسائل', en: 'None of these messages', fr: 'Aucun de ces messages' };
+function _rn(n) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+function _shuf(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = _rn(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function _nrm(t) { return String(t || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+function recDays(n) { const out = []; const base = Date.now() + 3600000; for (let i = 0; i < n; i++) out.push(new Date(base - i * 86400000).toISOString().slice(0, 10)); return out; }
+async function recFindEmp(env, phone) {
+  phone = String(phone || '').trim().slice(0, 32); if (!phone) return null;
+  const q = await fbGet(env, 'employees', 'orderBy=' + encodeURIComponent('"phone"') + '&equalTo=' + encodeURIComponent(JSON.stringify(phone)));
+  for (const e of Object.values(q || {})) { if (e && e.phone === phone && !e.hidden) return { id: String(e.id), name: e.name || '' }; }
+  return null;
+}
+const _recMsgOk = m => m && m.sender === 'employee' && !m.fileData && !m.type && typeof m.text === 'string' && m.text.trim().length > 1 && !/https?:\/\//i.test(m.text) && m.text.trim().length <= 80;
+async function recBuild(env, emp) {
+  const id = emp.id, week = recDays(7);
+  const att = (await fbGet(env, 'employees/' + encodeURIComponent(id) + '/attendance')) || {};
+  const mraw = (await fbGet(env, 'employees/' + encodeURIComponent(id) + '/messages', 'orderBy=' + encodeURIComponent('"$key"') + '&limitToLast=60')) || {};
+  const mine = Object.values(mraw).filter(_recMsgOk).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+  const monthStart = new Date(Date.now() + 3600000).toISOString().slice(0, 7);
+  const inMonth = mine.filter(m => new Date((m.timestamp || 0) + 3600000).toISOString().slice(0, 7) === monthStart);
+  const truthMsgs = (inMonth.length ? inMonth : mine).slice(0, 3).map(m => m.text.trim());
+  const Q = [], truth = {}; let informative = 0, total = 0;
+  const allE0g = (await fbGet(env, 'employees', 'shallow=true')) || {};
+
+  // 1) آخر رسائل أرسلها للإدارة
+  {
+    total++;
+    const used = new Set(truthMsgs.map(_nrm));
+    const allE0 = allE0g;
+    const decoys = [];
+    try {
+      const ids = Object.keys(allE0).filter(k => k !== id);
+      for (const oid of _shuf(ids).slice(0, 3)) {
+        const o = (await fbGet(env, 'employees/' + encodeURIComponent(oid) + '/messages', 'orderBy=' + encodeURIComponent('"$key"') + '&limitToLast=25')) || {};
+        const c = Object.values(o).filter(_recMsgOk).filter(m => m.text.trim().split(/\s+/).length > 4 && m.text.trim().length <= 60);
+        if (c.length) { decoys.push(c[_rn(c.length)].text.trim()); break; }
+      }
+    } catch (e) {}
+    for (const d of _shuf(REC_DARIJA)) { if (decoys.length >= 6) break; if (!used.has(_nrm(d)) && !decoys.some(x => _nrm(x) === _nrm(d))) decoys.push(d); }
+    const need = Math.max(0, 6 - truthMsgs.length);
+    const opts = _shuf([...truthMsgs.map(t => ({ t, ok: true })), ..._shuf(decoys).slice(0, need).map(t => ({ t, ok: false }))]);
+    const items = opts.map((o, i) => ({ id: 'm' + i, t: o.t })); items.push({ id: 'mn', t: null, none: true });
+    Q.push({ k: 'msgs', type: 'multi', items });
+    truth.msgs = truthMsgs.length ? opts.map((o, i) => o.ok ? 'm' + i : null).filter(Boolean).sort() : ['mn'];
+    if (truthMsgs.length) informative++;
+  }
+  // 2) مجموعة دردشة عشوائية: هل أنت منضم؟
+  {
+    const gs = Object.values((await fbGet(env, 'groups')) || {}).filter(g => g && g.name);
+    if (gs.length) {
+      total++;
+      const g = gs[_rn(gs.length)];
+      Q.push({ k: 'grp', type: 'yn', name: String(g.name).slice(0, 60) });
+      truth.grp = [(g.members && (g.members[id] || g.members[Number(id)])) ? 'y' : 'n'];
+      informative++;
+    }
+  }
+  // 3) المصروف
+  {
+    total++;
+    let lastEx = null; const wk = new Set(week); let weekHas = false;
+    Object.keys(att).sort().reverse().forEach(d => { const r = att[d]; if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !r) return; const x = Number(r.ex) || 0; if (x > 0) { if (!lastEx) lastEx = x; if (wk.has(d)) weekHas = true; } });
+    Q.push({ k: 'exw', type: 'yn' });
+    truth.exw = [weekHas ? 'y' : 'n'];
+    if (lastEx) {
+      informative++;
+      const step = lastEx >= 5000 ? 1000 : lastEx >= 1000 ? 500 : lastEx >= 300 ? 100 : 50;
+      const cand = _shuf([-3, -2, -1, 1, 2, 3, 4].map(k => lastEx + k * step).filter(v => v > 0));
+      const opts = _shuf([lastEx, ...cand.slice(0, 3)]);
+      Q.push({ k: 'exl', type: 'single', items: opts.map((v, i) => ({ id: 'x' + i, t: String(v) })) });
+      truth.exl = ['x' + opts.indexOf(lastEx)];
+    }
+  }
+  // 4) ساعات إضافية هذا الأسبوع
+  {
+    total++;
+    const has = week.some(d => att[d] && Number(att[d].ot) > 0);
+    Q.push({ k: 'ot', type: 'yn' }); truth.ot = [has ? 'y' : 'n']; if (has) informative++;
+  }
+  // 5) عمل استثنائي هذا الأسبوع + من عمل معه
+  {
+    total++;
+    let rec = null; for (const d of week) { const r = att[d]; if (r && (r.s === 'special' || r.isSpecialWork)) { rec = r; break; } }
+    Q.push({ k: 'sp', type: 'yn' }); truth.sp = [rec ? 'y' : 'n']; if (rec) informative++;
+    const allE = allE0g; const names = {};
+    const co = rec ? (rec.specialWorkers || []).filter(w => w && String(w.id) !== id).map(w => ({ id: String(w.id), name: w.name || '' })) : [];
+    const pool = _shuf(Object.keys(allE).filter(k => k !== id && !co.some(c => c.id === k))).slice(0, Math.max(0, 8 - co.length));
+    for (const k of pool) { const nm = await fbGet(env, 'employees/' + encodeURIComponent(k) + '/name'); const hid = await fbGet(env, 'employees/' + encodeURIComponent(k) + '/hidden'); if (nm && !hid) names[k] = String(nm); }
+    const list = _shuf([...co.map(c => ({ id: c.id, t: c.name })), ...Object.keys(names).map(k => ({ id: k, t: names[k] }))]);
+    Q.push({ k: 'spw', type: 'multi', items: list.map(o => ({ id: 'w' + o.id, t: o.t })) });
+    truth.spw = co.map(c => 'w' + c.id).sort();
+  }
+  return { Q, truth, enough: total > 0 && informative * 2 >= total };
+}
+async function recNotify(env, emp, reason) {
+  const warn = { failed: 'تحذير: فشل الموظف في اختبار التحقق من هويته. لا تُعطه الرمز قبل التأكد منه شخصيًا',
+                 insufficient: 'تنبيه: لا تتوفر بيانات كافية للتحقق من هوية الموظف تلقائيًا. تأكد منه شخصيًا قبل إعطائه الرمز',
+                 locked: 'تحذير: تجاوز الموظف عدد المحاولات المسموحة. تأكد من هويته شخصيًا قبل إعطائه الرمز' }[reason] || 'طلب استرجاع رمز الدخول';
+  const now = new Date(Date.now() + 3600000), iso = now.toISOString();
+  await fetch(`${fbBase(env)}/notifications.json`, { method: 'POST', headers: await dbHeaders(env, { 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ type: 'pin_recover', employeeId: Number(emp.id), employeeName: emp.name, reason, message: warn, date: iso.slice(0, 10), time: iso.slice(11, 19), read: false, timestamp: Date.now(), forAdmin: true }) });
+}
+async function handleRecover(request, env, origin, path) {
+  if (!env.DIRECTOR_PIN) return json({ ok: false, error: 'not configured' }, 501, origin);
+  let body = {}; try { body = JSON.parse(await request.text()); } catch (e) {}
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown', now = Date.now();
+  const lockChk = async keys => { for (const k of keys) { const st = await rlRead(k); if (st.until > now) return Math.ceil((st.until - now) / 1000); } return 0; };
+
+  if (path === '/recover-start') {
+    const kIp = await rlKey('rec-ip', ip);
+    let w = await lockChk([kIp]); if (w) return json({ ok: false, error: 'locked', retry: w }, 429, origin);
+    await rlFail(kIp, 12, 10);
+    const emp = await recFindEmp(env, body.phone);
+    if (!emp) { await new Promise(r => setTimeout(r, 400)); return json({ ok: true, mode: 'contact', reason: 'insufficient' }, 200, origin); }
+    const kEmp = await rlKey('rec-emp', emp.id);
+    w = await lockChk([kEmp]); if (w) return json({ ok: true, mode: 'contact', reason: 'locked' }, 200, origin);
+    const b = await recBuild(env, emp);
+    if (!b.enough) return json({ ok: true, mode: 'contact', reason: 'insufficient' }, 200, origin);
+    const nonce = _b64u(crypto.getRandomValues(new Uint8Array(12)));
+    await fbPut(env, 'recovery/' + encodeURIComponent(emp.id), { nonce, exp: now + 10 * 60000, truth: b.truth });
+    return json({ ok: true, mode: 'quiz', cid: emp.id + '.' + nonce, name: emp.name, questions: b.Q.map(q => q.k === 'grp' ? { k: q.k, type: q.type, name: q.name } : { k: q.k, type: q.type, items: q.items }) }, 200, origin);
+  }
+
+  if (path === '/recover-answer') {
+    const [eid, nonce] = String(body.cid || '').split('.');
+    if (!eid || !nonce) return json({ ok: false, error: 'bad' }, 400, origin);
+    const kEmp = await rlKey('rec-emp', eid), kIp = await rlKey('rec-ip-ans', ip);
+    const w = await lockChk([kEmp, kIp]); if (w) return json({ ok: false, mode: 'contact', reason: 'locked' }, 429, origin);
+    const ch = await fbGet(env, 'recovery/' + encodeURIComponent(eid));
+    await fbDelete(env, 'recovery/' + encodeURIComponent(eid));   // محاولة واحدة لكل اختبار
+    if (!ch || ch.nonce !== nonce || ch.exp < now) return json({ ok: false, error: 'expired' }, 410, origin);
+    const A = body.answers || {}; let good = true;
+    for (const k of Object.keys(ch.truth || {})) {
+      const want = (ch.truth[k] || []).slice().sort().join(','), got = (Array.isArray(A[k]) ? A[k] : []).map(String).sort().join(',');
+      // سؤال سرد المصروف والعمال لا يُطلب إلا عند الحاجة: نتجاهل ما لم يُجب عنه حين الجواب «لا»
+      if (want !== got) { if (!((k === 'exl' || k === 'spw') && want === '' && got === '')) good = false; }
+    }
+    const emp = { id: eid, name: (await fbGet(env, 'employees/' + encodeURIComponent(eid) + '/name')) || '' };
+    if (!good) {
+      await rlFail(kEmp, 3, 60); await rlFail(kIp, 6, 15);
+      return json({ ok: false, mode: 'failed' }, 200, origin);
+    }
+    const sec = await fbGet(env, 'secrets/emp/' + encodeURIComponent(eid));
+    const pin = sec != null ? sec : await fbGet(env, 'employees/' + encodeURIComponent(eid) + '/empCode');
+    const rt = await signSession(env, { rec: eid }, 10 * 60000);
+    return json({ ok: true, pin: String(pin == null ? '' : pin), rt }, 200, origin);
+  }
+
+  if (path === '/recover-setpin') {
+    const s = await readSession(env, body.rt); const pin = String(body.pin || '');
+    if (!s || !s.rec) return json({ ok: false, error: 'expired' }, 401, origin);
+    if (!/^\d{4,6}$/.test(pin)) return json({ ok: false, error: 'bad pin' }, 400, origin);
+    await fbPut(env, 'secrets/emp/' + encodeURIComponent(s.rec), pin);
+    return json({ ok: true }, 200, origin);
+  }
+
+  if (path === '/recover-request') {
+    const kIp = await rlKey('rec-req-ip', ip), w = await lockChk([kIp]); if (w) return json({ ok: true }, 200, origin);
+    await rlFail(kIp, 5, 30);
+    const emp = await recFindEmp(env, body.phone);
+    const reason = ['failed', 'insufficient', 'locked'].includes(body.reason) ? body.reason : 'insufficient';
+    if (emp) {
+      const kEmp = await rlKey('rec-req', emp.id); const st = await rlRead(kEmp);
+      if (!(st.until > now)) { await recNotify(env, emp, reason); await rlFail(kEmp, 1, 30); }
+    }
+    return json({ ok: true }, 200, origin);
+  }
+  return json({ ok: false }, 404, origin);
+}
+
 // POST /auth-token {st} → رمز Firebase جديد بدون إعادة إدخال الرمز السري
 async function handleAuthToken(request, env, origin) {
   let body = {}; try { body = JSON.parse(await request.text()); } catch (e) {}
@@ -982,7 +1165,7 @@ const TRANSLATIONS = {
       special_work_added: 'عمل خاص مضاف', share_new: 'حصة بانتظار موافقتك', share_proposed: 'اقتراح توزيع حصص',
       share_settled: 'توزيع الحصص', share_edited_by_admin: 'تعديل حصتك', share_rejected: 'رفض اقتراح الحصص',
       negative_points_warning: 'تحذير: نقاط سالبة', admin_popup: 'رسالة من الإدارة', service_resumed: 'استئناف النشاط',
-      susp_msg_new: 'رسالة من موظف معلّق', susp_act_new: 'طلب تفعيل', susp_msg_accepted: 'قبول التواصل', susp_msg_rejected: 'رد الإدارة', susp_act_rejected: 'رد على طلب التفعيل',
+      susp_msg_new: 'رسالة من موظف معلّق', susp_act_new: 'طلب تفعيل', pin_recover: 'طلب استرجاع رمز الدخول', susp_msg_accepted: 'قبول التواصل', susp_msg_rejected: 'رد الإدارة', susp_act_rejected: 'رد على طلب التفعيل',
       default: 'BC Electric'
     },
     bodies: {
@@ -996,7 +1179,7 @@ const TRANSLATIONS = {
       account_closed: n => `تم إغلاق حساب ${n.month || ''}${n.amount ? ' — المدفوع ' + n.amount + ' دج' : ''}`,
       new_message: n => n.fileKind === 'image' ? 'صورة' : (short(n.message) || 'لديك رسالة جديدة'),
       service_resumed: () => 'تم استئناف نشاطك والحاجة إلى خدماتك مجدداً. يمكنك تسجيل الدخول الآن.',
-      susp_msg_new: n => `رسالة من ${n.employeeName || ''}: ${short(n.message)}`, susp_act_new: n => `طلب تفعيل من ${n.employeeName || ''}${n.message ? ': ' + short(n.message) : ''}`, susp_msg_accepted: () => 'قبلت الإدارة التواصل، يمكنك الآن فتح المحادثة', susp_msg_rejected: () => 'رفضت الإدارة التواصل حالياً', susp_act_rejected: () => 'تم رفض طلب التفعيل',
+      susp_msg_new: n => `رسالة من ${n.employeeName || ''}: ${short(n.message)}`, pin_recover: n => `${n.employeeName || ''}: ${short(n.message)}`, susp_act_new: n => `طلب تفعيل من ${n.employeeName || ''}${n.message ? ': ' + short(n.message) : ''}`, susp_msg_accepted: () => 'قبلت الإدارة التواصل، يمكنك الآن فتح المحادثة', susp_msg_rejected: () => 'رفضت الإدارة التواصل حالياً', susp_act_rejected: () => 'تم رفض طلب التفعيل',
       new_request: n => `طلب جديد من ${n.employeeName || ''}: ${n.requestType || ''}`,
       request_response: n => n.status === 'approved' ? 'تم قبول طلبك' : `تم رفض طلبك${n.rejectReason ? ': ' + n.rejectReason : ''}`,
       special_work_added: n => `عمل خاص بتاريخ ${n.date || ''} — حصتك ${n.myShare || 0} دج`,
@@ -1018,7 +1201,7 @@ const TRANSLATIONS = {
       special_work_added: 'Special Work Added', share_new: 'Share Awaiting Approval', share_proposed: 'Share Proposal',
       share_settled: 'Shares Distributed', share_edited_by_admin: 'Your Share Updated', share_rejected: 'Share Proposal Rejected',
       negative_points_warning: 'Negative Points Warning', admin_popup: 'Message from management', service_resumed: 'Activity Resumed',
-      susp_msg_new: 'Suspended employee message', susp_act_new: 'Activation request', susp_msg_accepted: 'Contact accepted', susp_msg_rejected: 'Management reply', susp_act_rejected: 'Activation reply',
+      susp_msg_new: 'Suspended employee message', susp_act_new: 'Activation request', pin_recover: 'PIN recovery request', susp_msg_accepted: 'Contact accepted', susp_msg_rejected: 'Management reply', susp_act_rejected: 'Activation reply',
       default: 'BC Electric'
     },
     bodies: {
@@ -1032,7 +1215,7 @@ const TRANSLATIONS = {
       account_closed: n => `Account closed for ${n.month || ''}${n.amount ? ' — paid ' + n.amount + ' DZD' : ''}`,
       new_message: n => n.fileKind === 'image' ? 'Photo' : (short(n.message) || 'You have a new message'),
       service_resumed: () => 'Your activity has resumed and your services are needed again. You can log in now.',
-      susp_msg_new: n => `Message from ${n.employeeName || ''}: ${short(n.message)}`, susp_act_new: n => `Activation request from ${n.employeeName || ''}${n.message ? ': ' + short(n.message) : ''}`, susp_msg_accepted: () => 'Management accepted contact, you can open the chat now', susp_msg_rejected: () => 'Management declined contact for now', susp_act_rejected: () => 'Your activation request was rejected',
+      susp_msg_new: n => `Message from ${n.employeeName || ''}: ${short(n.message)}`, pin_recover: n => `${n.employeeName || ''}: ${n.reason === 'failed' ? 'Warning: failed the identity quiz. Verify in person before giving the PIN' : 'Not enough data to verify automatically. Verify in person before giving the PIN'}`, susp_act_new: n => `Activation request from ${n.employeeName || ''}${n.message ? ': ' + short(n.message) : ''}`, susp_msg_accepted: () => 'Management accepted contact, you can open the chat now', susp_msg_rejected: () => 'Management declined contact for now', susp_act_rejected: () => 'Your activation request was rejected',
       new_request: n => `New request from ${n.employeeName || ''}: ${n.requestType || ''}`,
       request_response: n => n.status === 'approved' ? 'Request approved' : `Request rejected${n.rejectReason ? ': ' + n.rejectReason : ''}`,
       special_work_added: n => `Special work on ${n.date || ''} — your share ${n.myShare || 0} DZD`,
@@ -1054,7 +1237,7 @@ const TRANSLATIONS = {
       special_work_added: 'Travail Spécial Ajouté', share_new: 'Part en attente', share_proposed: 'Proposition de parts',
       share_settled: 'Parts Distribuées', share_edited_by_admin: 'Votre part modifiée', share_rejected: 'Proposition refusée',
       negative_points_warning: 'Avertissement Points Négatifs', admin_popup: 'Message de la direction', service_resumed: 'Activité reprise',
-      susp_msg_new: 'Message d\'un employé suspendu', susp_act_new: 'Demande d\'activation', susp_msg_accepted: 'Contact accepté', susp_msg_rejected: 'Réponse de la direction', susp_act_rejected: 'Réponse à la demande',
+      susp_msg_new: 'Message d\'un employé suspendu', susp_act_new: 'Demande d\'activation', pin_recover: 'Demande de récupération du code', susp_msg_accepted: 'Contact accepté', susp_msg_rejected: 'Réponse de la direction', susp_act_rejected: 'Réponse à la demande',
       default: 'BC Electric'
     },
     bodies: {
@@ -1068,7 +1251,7 @@ const TRANSLATIONS = {
       account_closed: n => `Compte clôturé pour ${n.month || ''}${n.amount ? ' — payé ' + n.amount + ' DZD' : ''}`,
       new_message: n => n.fileKind === 'image' ? 'Photo' : (short(n.message) || 'Vous avez un nouveau message'),
       service_resumed: () => 'Votre activité reprend et vos services sont à nouveau requis. Vous pouvez vous connecter maintenant.',
-      susp_msg_new: n => `Message de ${n.employeeName || ''}: ${short(n.message)}`, susp_act_new: n => `Demande d\'activation de ${n.employeeName || ''}${n.message ? ': ' + short(n.message) : ''}`, susp_msg_accepted: () => 'La direction accepte le contact, vous pouvez ouvrir la discussion', susp_msg_rejected: () => 'La direction a refusé le contact pour le moment', susp_act_rejected: () => 'Votre demande d\'activation a été refusée',
+      susp_msg_new: n => `Message de ${n.employeeName || ''}: ${short(n.message)}`, pin_recover: n => `${n.employeeName || ''}: ${n.reason === 'failed' ? 'Alerte : échec du test d\'identité. Vérifiez en personne avant de donner le code' : 'Données insuffisantes pour vérifier. Vérifiez en personne avant de donner le code'}`, susp_act_new: n => `Demande d\'activation de ${n.employeeName || ''}${n.message ? ': ' + short(n.message) : ''}`, susp_msg_accepted: () => 'La direction accepte le contact, vous pouvez ouvrir la discussion', susp_msg_rejected: () => 'La direction a refusé le contact pour le moment', susp_act_rejected: () => 'Votre demande d\'activation a été refusée',
       new_request: n => `Nouvelle demande de ${n.employeeName || ''}: ${n.requestType || ''}`,
       request_response: n => n.status === 'approved' ? 'Demande approuvée' : `Demande rejetée${n.rejectReason ? ': ' + n.rejectReason : ''}`,
       special_work_added: n => `Travail spécial le ${n.date || ''} — votre part ${n.myShare || 0} DZD`,
