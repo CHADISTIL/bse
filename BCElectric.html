@@ -10402,6 +10402,20 @@ function chatRender() {
     const nearBottom = !rxKeep && (!d.childElementCount || (d.scrollHeight - d.scrollTop - d.clientHeight < 170));
     const shown = _chatQ ? ms : ms.slice(-_chatShown);
     const hasMore = shown.length < ms.length;
+    // مسار سريع: نفس الرسائل بنفس الترتيب (تغيّر تفاعل/قراءة/تعديل فقط) → نستبدل الفقاعات المتغيّرة وحدها فلا يقفز التمرير
+    if (!_chatQ && !_chatAnchor && !_chatForceBottom && d.childElementCount) {
+        const els = Array.from(d.querySelectorAll('.chat-message[data-mid]')), nc = shown.filter(m => m.type !== 'call');
+        if (els.length === nc.length && nc.every((m, i) => els[i].dataset.mid === String(m.id || '')) && !!d.querySelector('.chat-more') === hasMore) {
+            nc.forEach((m, i) => {
+                const sg = JSON.stringify(m); if (els[i]._sig === sg) return;
+                const si = shown.indexOf(m), pv = shown[si - 1], nx = shown[si + 1], day = m.timestamp ? new Date(m.timestamp).toDateString() : '';
+                const cont = !!(pv && pv.type !== 'call' && sameSender(pv, m) && Math.abs((m.timestamp || 0) - (pv.timestamp || 0)) < 5 * 60000 && (!pv.timestamp || !m.timestamp || new Date(pv.timestamp).toDateString() === day));
+                const last = !(nx && nx.type !== 'call' && sameSender(m, nx) && Math.abs((nx.timestamp || 0) - (m.timestamp || 0)) < 5 * 60000 && (!nx.timestamp || !m.timestamp || new Date(nx.timestamp).toDateString() === day));
+                const nb = chatBubble(m, cont, last); nb._sig = sg; els[i].replaceWith(nb);
+            });
+            chatSearchUI(); chatScrollWatch(); return;
+        }
+    }
     d.innerHTML = ms.length ? '' : `<p style="text-align:center; padding:30px; color:var(--text-secondary);">${t('no_messages')}</p>`;
     if (hasMore) { const mo = document.createElement('div'); mo.className = 'chat-more'; mo.style.cssText = 'text-align:center;padding:10px;color:var(--text-secondary);font-size:.75rem;'; mo.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; d.appendChild(mo); }
     let lastDay = '', prev = null;
@@ -10411,7 +10425,7 @@ function chatRender() {
         const cont = !!(prev && prev.type !== 'call' && m.type !== 'call' && sameSender(prev, m) && Math.abs((m.timestamp || 0) - (prev.timestamp || 0)) < 5 * 60000);
         const nx = shown[mi + 1];
         const last = !(nx && nx.type !== 'call' && m.type !== 'call' && sameSender(m, nx) && Math.abs((nx.timestamp || 0) - (m.timestamp || 0)) < 5 * 60000 && (!nx.timestamp || !m.timestamp || new Date(nx.timestamp).toDateString() === day));
-        d.appendChild(chatBubble(m, cont, last));
+        { const eb = chatBubble(m, cont, last); eb._sig = JSON.stringify(m); d.appendChild(eb); }
         prev = m;
     });
     chatSearchUI();
@@ -11179,7 +11193,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261223-0400';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261223-0430';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
