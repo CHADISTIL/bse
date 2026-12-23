@@ -11244,7 +11244,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261223-1330';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261223-1400';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -12226,7 +12226,16 @@ async function bioVerify(mode) {
     } catch (e) { return false; }
 }
 async function recOpen() {
-    if (bioAvail() && bioEnrolled('employee') && !(await bioVerify('employee'))) { showToast(dt('rec_bio_need'), 'warning'); return; }
+    // إن كانت البصمة مفعّلة فربما نسي الموظف وجودها: نعرضها أولًا لتسجيل الدخول، وإن ألغاها أو فشلت نتابع الاسترجاع
+    if (bioAvail() && bioEnrolled('employee')) {
+        if (await bioVerify('employee')) {
+            try {
+                const rec = JSON.parse(localStorage.getItem('bio_employee'));
+                AU.viaBio = true; AU.pin = rec.pin; document.getElementById('auPhone').value = rec.phone;
+                authRenderDots(); authSubmit(); return;
+            } catch (e) {}
+        }
+    }
     document.getElementById('recModal')?.remove();
     const m = document.createElement('div'); m.id = 'recModal'; m.className = 'modal modal-center'; m.style.display = 'flex'; m.style.zIndex = '7000';
     m.innerHTML = '<div class="modal-dialog" id="recBody"></div>';
