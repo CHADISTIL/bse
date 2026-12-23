@@ -2,7 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <script>
-window._preload = new URLSearchParams(location.search).get('preload') === '1';   // صفحة مجهّزة في الخلفية أثناء الرنين: بلا أصوات ولا نوافذ
+window._wsync = new URLSearchParams(location.search).get('wsync') === '1';   // مزامنة عناصر الشاشة الرئيسية في الخلفية: لا حضور ولا أصوات
+window._preload = new URLSearchParams(location.search).get('preload') === '1' || window._wsync;   // صفحة مجهّزة في الخلفية أثناء الرنين: بلا أصوات ولا نوافذ
 (function () { try { const q = new URLSearchParams(location.search);
   if (q.get('accept') === '1' && q.get('callId')) {
     const c = document.createElement('div'); c.id = 'bootCallCover';
@@ -96,6 +97,10 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         .msg-link .lk-ic{width:15px;height:15px;border-radius:4px;vertical-align:-3px;margin-inline-end:5px;background:rgba(255,255,255,.85);object-fit:contain}
         #typingRow{position:absolute;inset-inline-start:12px;bottom:10px;display:none;align-items:center;gap:8px;background:var(--card,#fff);border:1px solid var(--border-light,#e2e8f0);border-radius:18px;padding:6px 12px;font-size:.72rem;font-weight:700;color:var(--text-secondary);box-shadow:0 4px 14px rgba(0,0,0,.08);z-index:5;pointer-events:none}
         #typingRow.on{display:flex;animation:typIn .22s ease}
+        #typingAvs{display:none;align-items:center;flex-direction:row}
+        #typingAvs .mav{border:2px solid var(--card,#fff);margin-inline-start:-6px;flex:0 0 auto}
+        #typingAvs .mav:first-child{margin-inline-start:0}
+        #typingAvs em{font-style:normal;font-size:.62rem;font-weight:800;margin-inline-start:4px;padding:1px 6px;border-radius:99px;background:rgba(100,116,139,.2)}
         @keyframes typIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
         .typ-b{display:inline-flex;gap:3px;align-items:center}
         .typ-b i{width:6px;height:6px;border-radius:50%;background:var(--accent,#3b82f6);display:block;animation:typDot 1.1s infinite ease-in-out}
@@ -158,13 +163,13 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         .lpv.md .mdst span{display:inline-flex;align-items:center;gap:5px;font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(100,116,139,.14)}
         .lpv.md .mdst span i{font-size:.8em;opacity:.75}
         /* التفاعل مع المعاينات: في الأسفل فقط (أفقي) */
-        .chat-message:has(.lpv).has-rx{margin-bottom:22px}
+        .chat-message:is(:has(.lpv),:has(.chat-img),:has(.vidmsg)).has-rx{margin-bottom:22px}
         .chat-message.emp:has(.lpv).has-rx{padding-inline-end:16px !important}
         .chat-message.admin:has(.lpv).has-rx{padding-inline-start:16px !important}
-        .chat-message:has(.lpv) .rx-row{top:auto !important;bottom:-16px !important;transform:none !important;inset-inline-end:auto !important;inset-inline-start:12px !important}
-        .chat-message:has(.lpv) .rx-chip{flex-direction:row;padding:2px 9px;min-width:0;gap:5px}
-        .chat-message:has(.lpv) .rx-chip .rx-em{flex-direction:row}
-        .chat-message:has(.lpv) .rx-chip b{margin-top:0}
+        .chat-message:is(:has(.lpv),:has(.chat-img),:has(.vidmsg)) .rx-row{top:auto !important;bottom:-16px !important;transform:none !important;inset-inline-end:auto !important;inset-inline-start:12px !important}
+        .chat-message:is(:has(.lpv),:has(.chat-img),:has(.vidmsg)) .rx-chip{flex-direction:row;padding:2px 9px;min-width:0;gap:5px}
+        .chat-message:is(:has(.lpv),:has(.chat-img),:has(.vidmsg)) .rx-chip .rx-em{flex-direction:row}
+        .chat-message:is(:has(.lpv),:has(.chat-img),:has(.vidmsg)) .rx-chip b{margin-top:0}
         .lpv.md .mda em{margin-inline-start:auto;font-style:normal;opacity:.7;white-space:nowrap;flex:0 0 auto}
         .lpv.md .mda em i{margin-inline-end:4px;font-size:.85em}
         .lpv.md.pd .mdm{aspect-ratio:4/3;background:#fff}
@@ -9207,7 +9212,7 @@ function _presWrite(online) {
 function _presVis() { _presWrite(!document.hidden); }
 function _presHide() { _presWrite(false); }
 function startPresence() {
-    if (isAdmin || !currentEmpId || _presOn) return;
+    if (isAdmin || !currentEmpId || _presOn || window._wsync) return;
     _presOn = true;
     _presRef = database.ref(`presence/${currentEmpId}/${_presDeviceId()}`);
     _presConnRef = database.ref('.info/connected');
@@ -10579,12 +10584,18 @@ function typingPing() {
     } catch (e) {}
 }
 function typingStop() { try { if (_typRef) _typRef.remove(); } catch (e) {} _typRef = null; _typLast = 0; }
-function typingShow(names) {
+function typingShow(names, keys) {
     const row = $id('typingRow'); if (!row) return;
     const on = names.length > 0;
     if (on) {
         const T = TYP_T[currentLang] || TYP_T.ar;
-        $id('typingTxt').textContent = (_chatCtx ? names.join('، ') + ' ' : '') + (names.length > 1 ? T[1] : T[0]);
+        let av = $id('typingAvs');
+        if (!av) { av = document.createElement('span'); av.id = 'typingAvs'; row.insertBefore(av, $id('typingTxt')); }
+        if (_chatCtx && keys && keys.length) {
+            av.innerHTML = keys.slice(0, 4).map(k => bcMiniAv(bcPerson(k), 20)).join('') + (keys.length > 4 ? `<em>+${keys.length - 4}</em>` : '');
+            av.style.display = 'inline-flex';
+        } else { av.innerHTML = ''; av.style.display = 'none'; }
+        $id('typingTxt').textContent = (_chatCtx && names.length === 1 ? names[0] + ' ' : '') + (names.length > 1 ? T[1] : T[0]);
     }
     row.classList.toggle('on', on);
     if (on === _typOn) return; _typOn = on;
@@ -10607,9 +10618,9 @@ function typingAttach() {
 }
 let _typData = {};
 function typingEval() {
-    const now = Date.now() + _srvOff, me = myKey(), names = [];
-    Object.keys(_typData || {}).forEach(k => { const v = _typData[k]; if (k !== me && v && now - (v.ts || 0) < 6000) names.push(v.n || ''); });
-    typingShow(names);
+    const now = Date.now() + _srvOff, me = myKey(), names = [], keys = [];
+    Object.keys(_typData || {}).forEach(k => { const v = _typData[k]; if (k !== me && v && now - (v.ts || 0) < 6000) { names.push(v.n || ''); keys.push(k); } });
+    typingShow(names, keys);
 }
 setInterval(() => {
     try {
@@ -10794,6 +10805,13 @@ function bcPushWidgetData() {
             else msg = BCX('m4');
             Object.assign(o, { name: currentEmpData.name || '', pts, avg: Number(calculateEmployeeAvgRating(currentEmpData)) || 0, rank: idx + 1, n: list.length, msg }, window._acctSnap || {});
         } else return;
+        try {
+            const rl = isAdmin ? 'admin' : 'employee', ch = [];
+            if (isAdmin) (employees || []).filter(e => !e.hidden).forEach(e => { const m = lastMsgOf(e); if (m) ch.push({ e: String(e.id), n: e.name || '', t: msgSnippet(m) || '', u: unreadMsgs(e, 'employee'), at: m.timestamp || 0 }); });
+            else if (currentEmpData) { const m = lastMsgOf(currentEmpData); if (m) ch.push({ e: String(currentEmpId), n: t('chat_admin_name') !== 'chat_admin_name' && t('chat_admin_name') ? t('chat_admin_name') : 'الإدارة', t: msgSnippet(m) || '', u: unreadMsgs(currentEmpData, 'admin'), at: m.timestamp || 0 }); }
+            myGroups().forEach(g => { if (g.last) ch.push({ e: 'g:' + g.id, n: g.name || '', t: ((g.last.senderName ? g.last.senderName + ': ' : '') + String(g.last.text || '')).slice(0, 80), u: Number((g.unread || {})[myKey()]) || 0, at: g.last.ts || 0 }); });
+            ch.sort((a, b) => b.at - a.at); o.chats = ch.slice(0, 3).map(x => Object.assign(x, { r: rl })); o.chatsU = ch.reduce((s, x) => s + x.u, 0);
+        } catch (e) {}
         if (isAdmin) { const f0 = (employees || []).find(e => !e.hidden); o.bemp = f0 ? String(f0.id) : ''; o.brole = 'admin'; } else { o.bemp = String(currentEmpId || ''); o.brole = 'employee'; }
         const j = JSON.stringify(o);
         if (j.replace(/"ts":\d+/, '') === window._wdLast) return;
@@ -10803,6 +10821,7 @@ function bcPushWidgetData() {
 }
 setInterval(bcPushWidgetData, 90000);
 setTimeout(bcPushWidgetData, 12000);
+if (window._wsync) [7000, 14000, 22000].forEach(ms => setTimeout(bcPushWidgetData, ms));
 // ═══ نشر الأشخاص والمجموعات كوجهات «مشاركة مباشرة» في أندرويد ═══
 function bcPinChat() {
     try {
@@ -11157,7 +11176,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261223-0100';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261223-0300';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
