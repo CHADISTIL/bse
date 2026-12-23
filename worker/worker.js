@@ -199,7 +199,7 @@ export default {
               if (ct) {
                 const og = ct.match(/<meta property="og:image" content="([^"]+)"/i) || ct.match(/"avatar":\{"thumbnails":\[\{"url":"(https:[^"]+)"/);
                 if (og) ex.avatar = og[1].replace(/\\u0026/g, '&').replace(/=s\d+(-c)?/, '=s96-c');
-                const sb = ct.match(/([\d.,]+\s?[KMB]?)\s+subscribers/i); if (sb) ex.subs = sb[1].replace(/\s/g, '');
+                { const pv = t => { const m = /^([\d.,]+)\s?([KMB]?)$/i.exec(t); return m ? parseFloat(m[1].replace(',', '.')) * ({K:1e3,M:1e6,B:1e9}[m[2].toUpperCase()] || 1) : 0; }; let best = '', bv = 0; for (const mm of ct.matchAll(/([\d.,]+\s?[KMB]?)\s+subscribers/gi)) { const t = mm[1].replace(/\s/g, ''); if (pv(t) > bv) { bv = pv(t); best = t; } } if (best) ex.subs = best; }
               }
               if (!ex.avatar) { const av = wt.match(/"videoOwnerRenderer":\{"thumbnail":\{"thumbnails":\[\{"url":"([^"]+)"/) || wt.match(/"avatar":\{"thumbnails":\[\{"url":"(https:[^"]+)"/); if (av) ex.avatar = av[1].replace(/\\u0026/g, '&').replace(/=s\d+-/, '=s96-'); }
               if (!ex.subs) { const sb = wt.match(/([\d.,]+\s?[KMB]?)\s+subscribers/i); if (sb) ex.subs = sb[1].replace(/\s/g, ''); }
