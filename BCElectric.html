@@ -149,6 +149,22 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1';  
         .lpv.md .mdav{flex:0 0 22px;width:22px;height:22px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.66rem;font-weight:800}
         .lpv.md .mdav img{width:100%;height:100%;object-fit:cover}
         .lpv.md .mda b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+        .lpv.md.vd .mda{margin-top:9px;gap:9px}
+        .lpv.md.vd .mdav{flex:0 0 34px;width:34px;height:34px;font-size:.85rem;border:2px solid rgba(255,255,255,.7);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+        .lpv.md .mdau{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+        .lpv.md .mdau b{font-size:.78rem}
+        .lpv.md .mdau small{font-size:.62rem;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}
+        .lpv.md .mdst{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+        .lpv.md .mdst span{display:inline-flex;align-items:center;gap:5px;font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(100,116,139,.14)}
+        .lpv.md .mdst span i{font-size:.8em;opacity:.75}
+        /* التفاعل مع المعاينات: في الأسفل فقط (أفقي) */
+        .chat-message:has(.lpv).has-rx{margin-bottom:22px}
+        .chat-message.emp:has(.lpv).has-rx{padding-inline-end:16px !important}
+        .chat-message.admin:has(.lpv).has-rx{padding-inline-start:16px !important}
+        .chat-message:has(.lpv) .rx-row{top:auto !important;bottom:-16px !important;transform:none !important;inset-inline-end:auto !important;inset-inline-start:12px !important}
+        .chat-message:has(.lpv) .rx-chip{flex-direction:row;padding:2px 9px;min-width:0;gap:5px}
+        .chat-message:has(.lpv) .rx-chip .rx-em{flex-direction:row}
+        .chat-message:has(.lpv) .rx-chip b{margin-top:0}
         .lpv.md .mda em{margin-inline-start:auto;font-style:normal;opacity:.7;white-space:nowrap;flex:0 0 auto}
         .lpv.md .mda em i{margin-inline-end:4px;font-size:.85em}
         .lpv.md.pd .mdm{aspect-ratio:4/3;background:#fff}
@@ -11141,7 +11157,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261222-2000';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261223-0100';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -11661,7 +11677,7 @@ async function linkPreviewData(u) {
     for (const base of bases) {
         try {
             const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 10000);
-            const r = await fetch(base + '/link-preview?v=8&url=' + encodeURIComponent(u), { signal: ctl.signal }); clearTimeout(tm);
+            const r = await fetch(base + '/link-preview?v=9&url=' + encodeURIComponent(u), { signal: ctl.signal }); clearTimeout(tm);
             if (!r.ok) throw new Error('HTTP ' + r.status);
             const j = await r.json(); if (j && (j.title || j.image || (j.kind === 'map' && (j.url || j.lat != null)) || (/^(video|product|ig)$/.test(j.kind || '') && j.site) || (j.kind === 'movie' && j.title))) { d = j; break; } else console.error('link-preview: empty result');
         } catch (e) { console.error('link-preview ' + (e && (e.name + ': ' + e.message))); }
@@ -11681,9 +11697,9 @@ const MD_SITES = {
     ebay: { n: 'eBay', i: 'fab fa-ebay', c: '#0064d2' }
 };
 const MD_TX = {
-    ar: { view: 'عرض المنتج', open: 'فتح', ig: 'فتح في إنستغرام', reel: 'ريلز', post: 'منشور', tv: 'IGTV', short: 'Short', live: 'بث مباشر', round: 'فيديو دائري', video: 'فيديو', rev: 'تقييم', views: 'مشاهدة', dir: 'إخراج', cast: 'بطولة', series: 'مسلسل', film: 'فيلم', min: 'د' },
-    en: { view: 'View product', open: 'Open', ig: 'Open in Instagram', reel: 'Reel', post: 'Post', tv: 'IGTV', short: 'Short', live: 'Live', round: 'Round video', video: 'Video', rev: 'reviews', views: 'views', dir: 'Director', cast: 'Starring', series: 'Series', film: 'Film', min: 'min' },
-    fr: { view: 'Voir le produit', open: 'Ouvrir', ig: "Ouvrir dans Instagram", reel: 'Reel', post: 'Publication', tv: 'IGTV', short: 'Short', live: 'Direct', round: 'Vidéo ronde', video: 'Vidéo', rev: 'avis', views: 'vues', dir: 'Réalisateur', cast: 'Avec', series: 'Série', film: 'Film', min: 'min' }
+    ar: { subs: 'مشترك', view: 'عرض المنتج', open: 'فتح', ig: 'فتح في إنستغرام', reel: 'ريلز', post: 'منشور', tv: 'IGTV', short: 'Short', live: 'بث مباشر', round: 'فيديو دائري', video: 'فيديو', rev: 'تقييم', views: 'مشاهدة', dir: 'إخراج', cast: 'بطولة', series: 'مسلسل', film: 'فيلم', min: 'د' },
+    en: { subs: 'subscribers', view: 'View product', open: 'Open', ig: 'Open in Instagram', reel: 'Reel', post: 'Post', tv: 'IGTV', short: 'Short', live: 'Live', round: 'Round video', video: 'Video', rev: 'reviews', views: 'views', dir: 'Director', cast: 'Starring', series: 'Series', film: 'Film', min: 'min' },
+    fr: { subs: 'abonnés', view: 'Voir le produit', open: 'Ouvrir', ig: "Ouvrir dans Instagram", reel: 'Reel', post: 'Publication', tv: 'IGTV', short: 'Short', live: 'Direct', round: 'Vidéo ronde', video: 'Vidéo', rev: 'avis', views: 'vues', dir: 'Réalisateur', cast: 'Avec', series: 'Série', film: 'Film', min: 'min' }
 };
 const MD_PROD_RE = /^https?:\/\/(?:[a-z0-9-]+\.)*(?:aliexpress\.[a-z.]+|alibaba\.com|temu\.com|amazon\.[a-z.]+|amzn\.(?:to|eu|asia)|a\.co|ebay\.[a-z.]+|ebay\.us)(?:[\/?#]|$)/i;
 // هل الرابط (فيديو/منشور/منتج) يحتاج جلب بيانات من الـ Worker؟
@@ -11720,6 +11736,12 @@ function mdPrice(d) {
     return d.priceText || '';
 }
 function mdStars(r) { r = Number(r) || 0; let o = ''; for (let i = 1; i <= 5; i++) o += r >= i - 0.25 ? '<i class="fas fa-star"></i>' : (r >= i - 0.75 ? '<i class="fas fa-star-half-stroke"></i>' : '<i class="far fa-star"></i>'); return o; }
+function mdAgo(iso) {
+    if (!iso) return ''; const t = Date.parse(iso); if (!t) return ''; const m = Math.max(1, Math.round((Date.now() - t) / 60000));
+    const L = { ar: ['منذ {n} د', 'منذ {n} ساعة', 'منذ {n} يوم', 'منذ {n} شهر', 'منذ {n} سنة'], en: ['{n} min ago', '{n} h ago', '{n} d ago', '{n} mo ago', '{n} y ago'], fr: ['il y a {n} min', 'il y a {n} h', 'il y a {n} j', 'il y a {n} mois', 'il y a {n} an(s)'] }[currentLang] || ['منذ {n} د', 'منذ {n} ساعة', 'منذ {n} يوم', 'منذ {n} شهر', 'منذ {n} سنة'];
+    const k = m < 60 ? 0 : m < 1440 ? 1 : m < 43200 ? 2 : m < 525600 ? 3 : 4; const n = k === 0 ? m : k === 1 ? Math.round(m / 60) : k === 2 ? Math.round(m / 1440) : k === 3 ? Math.round(m / 43200) : Math.round(m / 525600);
+    return L[k].replace('{n}', n);
+}
 function mdNum(n) { n = Number(n); if (!isFinite(n) || !n) return ''; return n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : n.toLocaleString('en-US'); }
 function mdBuildCard(u, d) {
     const X = MD_TX[currentLang] || MD_TX.ar; const site = mdSite(d, u);
@@ -11775,11 +11797,13 @@ function mdBuildCard(u, d) {
         a.className = 'lpv md vd' + (d.vert ? ' vert' : '');
         const dur = d.durText || mdDur(d.dur); const sub = d.sub && d.sub !== 'video' ? (X[d.sub] || '') : '';
         const au = d.author || d.desc || ''; const ini = String(au || site.n).trim().charAt(0).toUpperCase();
-        const vw = d.views ? String(d.views).replace(/^(\d{5,})$/, (m) => mdNum(m)) : '';
+        const fs = (x) => x ? (/^\d+$/.test(String(x)) ? mdNum(x) : String(x)) : '';
+        const vw = fs(d.views), lk = fs(d.likes), cmn = fs(d.comments), ago = mdAgo(d.pub), sb = d.subs ? d.subs + ' ' + X.subs : '';
+        const sub2 = [sb, ago].filter(Boolean).join('  ·  ');
         a.innerHTML = `<div class="mdm">${d.image ? '<img class="mdi" alt="" loading="lazy">' : ''}<span class="mdf" style="${d.image ? 'display:none' : 'background:linear-gradient(135deg,' + site.c + ',#0f172a)'}"><i class="${site.i}"></i></span>${ph(site.c)}${sub ? `<span class="mdtg">${puEsc(sub)}</span>` : ''}<span class="mdpl"><i class="fas fa-play"></i></span>${dur ? `<span class="mddur">${puEsc(dur)}</span>` : ''}</div>
-            <div class="mdb"><div class="mdt"></div>${au || vw ? `<div class="mda">${au ? `<span class="mdav" style="background:${site.c}">${d.avatar ? '<img alt="" referrerpolicy="no-referrer">' : puEsc(ini)}</span><b></b>` : ''}${vw ? `<em><i class="fas fa-eye"></i>${puEsc(vw)}</em>` : ''}</div>` : ''}</div>`;
+            <div class="mdb"><div class="mdt"></div>${au ? `<div class="mda"><span class="mdav" style="background:${site.c}">${d.avatar ? '<img alt="" referrerpolicy="no-referrer">' : puEsc(ini)}</span><div class="mdau"><b></b>${sub2 ? '<small></small>' : ''}</div></div>` : ''}${vw || lk || cmn ? `<div class="mdst">${vw ? `<span><i class="fas fa-eye"></i>${puEsc(vw)}</span>` : ''}${lk ? `<span><i class="fas fa-thumbs-up"></i>${puEsc(lk)}</span>` : ''}${cmn ? `<span><i class="fas fa-comment"></i>${puEsc(cmn)}</span>` : ''}</div>` : ''}</div>`;
         const t = a.querySelector('.mdt'); if (d.title) t.textContent = d.title; else { t.textContent = d.handle ? '@' + d.handle : (X.video + ' ' + site.n); t.style.opacity = '.7'; }
-        const b = a.querySelector('.mda b'); if (b) b.textContent = au + (d.handle && d.site === 'TikTok' ? '' : '');
+        const b = a.querySelector('.mda b'); if (b) b.textContent = au; const sm = a.querySelector('.mda small'); if (sm) { sm.textContent = sub2; sm.style.direction = 'ltr'; }
         const av = a.querySelector('.mdav img'); if (av) { av.onerror = () => { av.parentNode.textContent = ini; }; av.src = d.avatar; }
         setImg(a.querySelector('.mdm')); return a;
     }

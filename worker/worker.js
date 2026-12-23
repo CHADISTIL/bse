@@ -188,15 +188,21 @@ export default {
             if (yt && vid) img = 'https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg';
             let ex = {};
             if (yt && vid) {
-              try {
-                const ac = new AbortController(); const tmo = setTimeout(() => ac.abort(), 3500);
-                const wr = await fetch('https://www.youtube.com/watch?v=' + vid, { signal: ac.signal, headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36', 'Accept-Language': 'en-US,en;q=0.8', 'Cookie': 'SOCS=CAI; CONSENT=YES+1' } });
-                const wt = (await wr.text()).slice(0, 1500000); clearTimeout(tmo);
-                const av = wt.match(/"videoOwnerRenderer":\{"thumbnail":\{"thumbnails":\[\{"url":"([^"]+)"/) || wt.match(/"channelThumbnailWithLinkRenderer":\{"thumbnail":\{"thumbnails":\[\{"url":"([^"]+)"/) || wt.match(/"avatar":\{"thumbnails":\[\{"url":"(https:[^"]+)"/);
-                if (av) ex.avatar = av[1].replace(/\\u0026/g, '&').replace(/=s\d+-/, '=s96-');
-                const ls = wt.match(/"lengthSeconds":"(\d+)"/); if (ls) ex.dur = Number(ls[1]);
-                const vc = wt.match(/"viewCount":"(\d+)"/); if (vc) ex.views = vc[1];
-              } catch (e) {}
+              const UAm = 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36';
+              const get = async (u) => { const ac = new AbortController(); const tmo = setTimeout(() => ac.abort(), 3800); try { const r = await fetch(u, { signal: ac.signal, headers: { 'User-Agent': UAm, 'Accept-Language': 'en-US,en;q=0.8', 'Cookie': 'SOCS=CAI; CONSENT=YES+1' } }); return (await r.text()).slice(0, 1500000); } catch (e) { return ''; } finally { clearTimeout(tmo); } };
+              const [wt, ct] = await Promise.all([get('https://www.youtube.com/watch?v=' + vid), j.author_url && /^https:\/\/www\.youtube\.com\//.test(j.author_url) ? get(j.author_url) : Promise.resolve('')]);
+              const num = (re) => { const m = wt.match(re); return m ? m[1] : ''; };
+              const ls = num(/"lengthSeconds":"(\d+)"/); if (ls) ex.dur = Number(ls);
+              const vc = num(/"viewCount":"(\d+)"/) || num(/"views":\{"simpleText":"([\d.,]+) views"/); if (vc) ex.views = String(vc).replace(/,/g, '');
+              const lk = num(/"likeCount":"(\d+)"/); if (lk) ex.likes = lk;
+              const pd = num(/"publishDate":"([^"]+)"/) || num(/"uploadDate":"([^"]+)"/); if (pd) ex.pub = pd;
+              if (ct) {
+                const og = ct.match(/<meta property="og:image" content="([^"]+)"/i) || ct.match(/"avatar":\{"thumbnails":\[\{"url":"(https:[^"]+)"/);
+                if (og) ex.avatar = og[1].replace(/\\u0026/g, '&').replace(/=s\d+(-c)?/, '=s96-c');
+                const sb = ct.match(/([\d.,]+\s?[KMB]?)\s+subscribers/i); if (sb) ex.subs = sb[1].replace(/\s/g, '');
+              }
+              if (!ex.avatar) { const av = wt.match(/"videoOwnerRenderer":\{"thumbnail":\{"thumbnails":\[\{"url":"([^"]+)"/) || wt.match(/"avatar":\{"thumbnails":\[\{"url":"(https:[^"]+)"/); if (av) ex.avatar = av[1].replace(/\\u0026/g, '&').replace(/=s\d+-/, '=s96-'); }
+              if (!ex.subs) { const sb = wt.match(/([\d.,]+\s?[KMB]?)\s+subscribers/i); if (sb) ex.subs = sb[1].replace(/\s/g, ''); }
             }
             return new Response(JSON.stringify(Object.assign({ kind: 'video', title: clean(j.title, 160), desc: j.author_name ? clean(j.author_name, 120) : '', author: j.author_name ? clean(j.author_name, 120) : '', image: img, site: yt ? 'YouTube' : 'Vimeo', url: target.href, vert: /\/shorts\//.test(target.pathname), sub: /\/shorts\//.test(target.pathname) ? 'short' : (/\/live\//.test(target.pathname) ? 'live' : 'video') }, ex)), { status: 200, headers: h });
           }
@@ -1403,6 +1409,8 @@ async function mediaPreview(target, host, reqUrl) {
     let title = mClean(meta['og:title'], 200); if (/^(facebook|log in|تسجيل الدخول|watch)\b/i.test(title)) title = '';
     out.title = title; const d = mClean(meta['og:description'], 240);
     const vw = d.match(/([\d.,]+[KMkم]?)\s*(?:views|مشاهدة|vues|مرة مشاهدة)/i); if (vw) out.views = vw[1];
+    const lk = d.match(/([\d.,]+[KMkم]?)\s*(?:reactions|likes|réactions|j.aime|تفاعل|إعجاب)/i); if (lk) out.likes = lk[1];
+    const cm = d.match(/([\d.,]+[KMkم]?)\s*(?:comments|commentaires|تعليق)/i); if (cm) out.comments = cm[1];
     const au = d.match(/\|\s*([^|]{2,60})$/); if (au) out.author = mClean(au[1], 60);
     if (!out.title && d && !/^(log in|see posts|connect)/i.test(d)) out.title = d.slice(0, 160);
     const dur = meta['og:video:duration'] || meta['video:duration']; if (dur) out.dur = Math.round(mNum(dur));
