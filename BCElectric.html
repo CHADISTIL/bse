@@ -11244,7 +11244,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261223-1400';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261223-1500';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -12196,7 +12196,7 @@ rec_fail_t: ['لم تتطابق معلوماتك', 'Your answers did not match',
 rec_fail_d: ['لم نتمكن من التحقق من هويتك. يمكنك إرسال طلب إلى المدير ليعيد إليك الرمز بعد التأكد منك.', 'We could not verify your identity. You can send a request to the manager to restore your PIN after verifying you.', 'Nous n\'avons pas pu vous vérifier. Vous pouvez envoyer une demande au responsable.'],
 rec_ins_t: ['تعذّر التحقق تلقائيًا', 'Automatic verification unavailable', 'Vérification automatique impossible'],
 rec_ins_d: ['لا تتوفر بيانات كافية لاختبار هويتك. يمكنك إرسال طلب إلى المدير ليتواصل معك.', 'There is not enough data to verify you. You can send a request to the manager to contact you.', 'Pas assez de données pour vous vérifier. Vous pouvez envoyer une demande au responsable.'],
-rec_lock_d: ['تجاوزت عدد المحاولات المسموحة. حاول لاحقًا أو أرسل طلبًا إلى المدير.', 'Too many attempts. Try later or send a request to the manager.', 'Trop de tentatives. Réessayez plus tard ou envoyez une demande au responsable.'],
+rec_lock_d: ['استنفدت محاولات التحقق ولا يمكن المحاولة مجددًا من أي جهاز. تواصل مع المدير ليعيد إليك الرمز بعد التأكد منك.', 'Verification attempts are used up and cannot be retried from any device. Contact the manager to restore your PIN after verifying you.', 'Les tentatives sont épuisées et ne peuvent pas être répétées depuis un autre appareil. Contactez le responsable.'],
 rec_req: ['طلب استرجاع من المدير', 'Request from the manager', 'Demander au responsable'],
 rec_req_done: ['أُرسل طلبك إلى المدير مع تنبيه بأن هويتك لم تُتحقق بعد.', 'Your request was sent to the manager with a note that your identity is not verified.', 'Votre demande a été envoyée au responsable.'],
 rec_ok_t: ['تم التحقق من هويتك', 'Identity verified', 'Identité vérifiée'],

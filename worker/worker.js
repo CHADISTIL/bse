@@ -592,6 +592,25 @@ async function recBuild(env, emp) {
   }
   return { Q, truth, enough: total > 0 && informative * 2 >= total };
 }
+const REC_MAX_FAILS = 3;
+async function recSecretSig(env, id) {
+  const sec = await fbGet(env, 'secrets/emp/' + encodeURIComponent(id));
+  const pin = sec != null ? sec : await fbGet(env, 'employees/' + encodeURIComponent(id) + '/empCode');
+  return _b64u(await _sha('rec|' + id + '|' + String(pin == null ? '' : pin)));
+}
+// قفل دائم بعد استنفاد المحاولات: لا يُرفع إلا بتغيير المدير لرمز الموظف (يتغيّر التوقيع) — يسري على كل الأجهزة
+async function recLocked(env, id) {
+  const lk = await fbGet(env, 'recoveryLock/' + encodeURIComponent(id));
+  if (!lk || !lk.locked) return false;
+  if (lk.sig && lk.sig !== await recSecretSig(env, id)) { await fbDelete(env, 'recoveryLock/' + encodeURIComponent(id)); return false; }
+  return true;
+}
+async function recRegisterFail(env, emp) {
+  const k = 'recoveryLock/' + encodeURIComponent(emp.id);
+  const lk = (await fbGet(env, k)) || {}; const n = (lk.n || 0) + 1;
+  if (n >= REC_MAX_FAILS) { await fbPut(env, k, { n, locked: true, at: Date.now(), sig: await recSecretSig(env, emp.id) }); try { await recNotify(env, emp, 'locked'); } catch (e) {} return true; }
+  await fbPut(env, k, { n, locked: false, at: Date.now() }); return false;
+}
 async function recNotify(env, emp, reason) {
   const warn = { failed: 'تحذير: فشل الموظف في اختبار التحقق من هويته. لا تُعطه الرمز قبل التأكد منه شخصيًا',
                  insufficient: 'تنبيه: لا تتوفر بيانات كافية للتحقق من هوية الموظف تلقائيًا. تأكد منه شخصيًا قبل إعطائه الرمز',
@@ -613,7 +632,7 @@ async function handleRecover(request, env, origin, path) {
     const emp = await recFindEmp(env, body.phone);
     if (!emp) { await new Promise(r => setTimeout(r, 400)); return json({ ok: true, mode: 'contact', reason: 'insufficient' }, 200, origin); }
     const kEmp = await rlKey('rec-emp', emp.id);
-    w = await lockChk([kEmp]); if (w) return json({ ok: true, mode: 'contact', reason: 'locked' }, 200, origin);
+    w = await lockChk([kEmp]); if (w || await recLocked(env, emp.id)) return json({ ok: true, mode: 'contact', reason: 'locked' }, 200, origin);
     const b = await recBuild(env, emp);
     if (!b.enough) return json({ ok: true, mode: 'contact', reason: 'insufficient' }, 200, origin);
     const nonce = _b64u(crypto.getRandomValues(new Uint8Array(12)));
@@ -625,7 +644,7 @@ async function handleRecover(request, env, origin, path) {
     const [eid, nonce] = String(body.cid || '').split('.');
     if (!eid || !nonce) return json({ ok: false, error: 'bad' }, 400, origin);
     const kEmp = await rlKey('rec-emp', eid), kIp = await rlKey('rec-ip-ans', ip);
-    const w = await lockChk([kEmp, kIp]); if (w) return json({ ok: false, mode: 'contact', reason: 'locked' }, 429, origin);
+    const w = await lockChk([kEmp, kIp]); if (w || await recLocked(env, eid)) return json({ ok: false, mode: 'contact', reason: 'locked' }, 429, origin);
     const ch = await fbGet(env, 'recovery/' + encodeURIComponent(eid));
     await fbDelete(env, 'recovery/' + encodeURIComponent(eid));   // محاولة واحدة لكل اختبار
     if (!ch || ch.nonce !== nonce || ch.exp < now) return json({ ok: false, error: 'expired' }, 410, origin);
@@ -637,11 +656,13 @@ async function handleRecover(request, env, origin, path) {
     }
     const emp = { id: eid, name: (await fbGet(env, 'employees/' + encodeURIComponent(eid) + '/name')) || '' };
     if (!good) {
-      await rlFail(kEmp, 3, 60); await rlFail(kIp, 6, 15);
-      return json({ ok: false, mode: 'failed' }, 200, origin);
+      await rlFail(kIp, 6, 15);
+      const locked = await recRegisterFail(env, emp);
+      return json({ ok: false, mode: locked ? 'contact' : 'failed', reason: locked ? 'locked' : 'failed' }, 200, origin);
     }
     const sec = await fbGet(env, 'secrets/emp/' + encodeURIComponent(eid));
     const pin = sec != null ? sec : await fbGet(env, 'employees/' + encodeURIComponent(eid) + '/empCode');
+    await fbDelete(env, 'recoveryLock/' + encodeURIComponent(eid));
     const rt = await signSession(env, { rec: eid }, 10 * 60000);
     return json({ ok: true, pin: String(pin == null ? '' : pin), rt }, 200, origin);
   }
