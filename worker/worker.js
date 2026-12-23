@@ -498,7 +498,10 @@ const REC_DARIJA = ['غدوة منجيش', 'لمكزا مغلوق', 'على شح
   'راني جاي في الطريق', 'الكهربا راها قاطعة', 'جبت الكابل والعلبة', 'بقات غير ساعة ونكمل', 'نحبس شوية ونرجع',
   'الباب راه مسدود من الداخل', 'ما لقيتش السلم لكبير', 'راني مريض اليوم', 'نكمل غدوة إن شاء الله', 'مازال ما وصلوش المواد',
   'سمحلي تأخرت شوية', 'المكتب تسكر قبل ما نوصل', 'الورشة فيها الما', 'عيطتلو ما ردش عليا', 'واش نديرو في البلاكة هادي',
-  'الكلي راه ماشي مليح', 'بدلت الفيزة وخدمت', 'خلصني نص لمبلغ برك', 'نحتاج مفتاح زايد'];
+  'الكلي راه ماشي مليح', 'بدلت الفيزة وخدمت', 'خلصني نص لمبلغ برك', 'نحتاج مفتاح زايد',
+  'راني نستنى فيك قدام الباب لكبير', 'قلي وين حطيت لمفتاح تاع الورشة', 'ما كاش كهربا في الطابق التاني اليوم', 'خلصت الخدمة وراني راجع للدار',
+  'نحتاج نشريو كابلات جداد قبل غدوة', 'المقاول قالي نكملو الخدمة نهار السبت', 'عيطتلو ثلاث مرات وما جاوبنيش', 'الزبون يستنى فينا من صباح باكر',
+  'لازم نبدلو العلبة قبل ما تحرق', 'وصلت للموقع ولقيت الباب مسدود', 'واش رايك نبدلو الموعد لنهار الأحد', 'راني في الطريق ونوصل بعد ربع ساعة'];
 const REC_NONE = { ar: 'ليست هذه الرسائل', en: 'None of these messages', fr: 'Aucun de ces messages' };
 function _rn(n) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
 function _shuf(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = _rn(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -518,7 +521,9 @@ async function recBuild(env, emp) {
   const mine = Object.values(mraw).filter(_recMsgOk).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
   const monthStart = new Date(Date.now() + 3600000).toISOString().slice(0, 7);
   const inMonth = mine.filter(m => new Date((m.timestamp || 0) + 3600000).toISOString().slice(0, 7) === monthStart);
-  const truthMsgs = (inMonth.length ? inMonth : mine).slice(0, 3).map(m => m.text.trim());
+  // نفضّل رسائله التي تتعدى 4 كلمات (القصيرة يستعملها كثيرون)، ثم نكمل بالأقصر إن لزم
+  const wc = t => t.trim().split(/\s+/).length, base = (inMonth.length ? inMonth : mine);
+  const truthMsgs = [...base.filter(m => wc(m.text) > 4), ...base.filter(m => wc(m.text) <= 4)].slice(0, 3).map(m => m.text.trim());
   const Q = [], truth = {}; let informative = 0, total = 0;
   const allE0g = (await fbGet(env, 'employees', 'shallow=true')) || {};
 
@@ -536,7 +541,10 @@ async function recBuild(env, emp) {
         if (c.length) { decoys.push(c[_rn(c.length)].text.trim()); break; }
       }
     } catch (e) {}
-    for (const d of _shuf(REC_DARIJA)) { if (decoys.length >= 6) break; if (!used.has(_nrm(d)) && !decoys.some(x => _nrm(x) === _nrm(d))) decoys.push(d); }
+    // المموّهات بطول مقارب لرسائله الحقيقية كي لا تُكشف بالطول
+    const pool = _shuf(REC_DARIJA).filter(d => !used.has(_nrm(d)));
+    for (const t of truthMsgs) { const wt = t.trim().split(/\s+/).length; let bi = -1, bd = 99; pool.forEach((d, i) => { const dd = Math.abs(d.split(/\s+/).length - wt); if (dd < bd && !decoys.some(x => _nrm(x) === _nrm(d))) { bd = dd; bi = i; } }); if (bi >= 0) decoys.push(pool.splice(bi, 1)[0]); }
+    for (const d of pool) { if (decoys.length >= 6) break; if (!decoys.some(x => _nrm(x) === _nrm(d))) decoys.push(d); }
     const need = Math.max(0, 6 - truthMsgs.length);
     const opts = _shuf([...truthMsgs.map(t => ({ t, ok: true })), ..._shuf(decoys).slice(0, need).map(t => ({ t, ok: false }))]);
     const items = opts.map((o, i) => ({ id: 'm' + i, t: o.t })); items.push({ id: 'mn', t: null, none: true });
