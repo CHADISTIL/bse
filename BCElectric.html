@@ -57,7 +57,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
 .crp-row input[type=range]{flex:1}
 .crp-b{background:var(--bg2);border:1.5px solid var(--border-light);color:var(--text);border-radius:12px;width:42px;height:42px;font-size:1rem;cursor:pointer}
 .emp-ph{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.emp-ph img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--bg2);border:2px solid var(--border-light)}
+.emp-ph img{width:74px;height:64px;border-radius:50%;object-fit:cover;background:var(--bg2);border:2px solid var(--border-light)}
 </style>
 <style>
         .chat-message.has-rx{margin-bottom:2px}
@@ -2198,7 +2198,6 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
                             <button type="button" class="cp-g" onclick="camPick('galleryInput')"><i class="fas fa-images"></i><span data-dt="cam_gallery"></span></button>
                             <button type="button" class="cp-c" onclick="camPick('cameraInput')"><i class="fas fa-camera-retro"></i><span data-dt="cam_camera"></span></button>
                             <button type="button" class="cp-v" onclick="camPick('videoInput')"><i class="fas fa-video"></i><span data-dt="cam_video"></span></button>
-                            <button type="button" class="cp-k" onclick="document.getElementById('camPop').classList.remove('on');attContact()"><i class="fas fa-address-book"></i><span data-dt="att_con"></span></button>
                         </div>
                         <input type="file" id="galleryInput" style="display:none;" accept="image/*,video/*" multiple onchange="sendFile(this)">
                         <input type="file" id="videoInput" style="display:none;" accept="video/*" capture="environment" onchange="sendFile(this)">
@@ -11360,7 +11359,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261225-0005';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261225-0015';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
