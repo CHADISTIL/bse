@@ -1592,7 +1592,9 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
         .cam-pop { position:absolute; bottom:calc(100% + 12px); inset-inline-start:-6px; display:flex; gap:10px; padding:10px; border-radius:22px; background:var(--card,#fff); border:1px solid var(--border-light); box-shadow:0 14px 36px rgba(15,23,42,.22); transform-origin:bottom center; transform:scale(.6) translateY(12px); opacity:0; pointer-events:none; transition:transform .2s cubic-bezier(.2,.9,.3,1.2), opacity .16s; z-index:30; }
         .cam-pop::after { content:''; position:absolute; bottom:-6px; inset-inline-start:22px; width:12px; height:12px; background:inherit; border-inline-end:1px solid var(--border-light); border-bottom:1px solid var(--border-light); transform:rotate(45deg); }
         .cam-pop.on { transform:none; opacity:1; pointer-events:auto; }
-        .cam-pop button { width:74px; padding:11px 4px 9px; border:none; border-radius:16px; color:#fff; display:flex; flex-direction:column; align-items:center; gap:6px; font-family:inherit; font-size:.7rem; font-weight:800; cursor:pointer; }
+        .cam-pop .cp-v { background:linear-gradient(145deg,#dc2626,#f97316); }
+        .cam-pop .cp-k { background:linear-gradient(145deg,#0891b2,#06b6d4); }
+        .cam-pop button { width:64px; padding:11px 4px 9px; border:none; border-radius:16px; color:#fff; display:flex; flex-direction:column; align-items:center; gap:6px; font-family:inherit; font-size:.7rem; font-weight:800; cursor:pointer; }
         .cam-pop button i { font-size:1.35rem; }
         .cam-pop button:active { transform:scale(.95); }
         .cam-pop .cp-g { background:linear-gradient(145deg,#7c3aed,#a855f7); }
@@ -2184,18 +2186,9 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
                 <div class="chat-input-area">
                     <button type="button" id="actArrow" class="act-arrow" onclick="actToggle(event)" aria-label="more"><i class="fas fa-chevron-left"></i></button>
                     <div class="att-wrap">
-                        <label for="fileInput" class="chat-ib" title="إرسال ملف" onclick="attToggle(event)">
+                        <label for="fileInput" class="chat-ib" title="إرسال ملف">
                             <i class="fas fa-paperclip"></i>
                         </label>
-                        <div id="attPop" class="att-pop" role="menu">
-                            <button type="button" style="--c:#16a34a" onclick="attPick('image/*')"><i class="fas fa-image"></i><span data-dt="att_img"></span></button>
-                            <button type="button" style="--c:#dc2626" onclick="attPick('video/*')"><i class="fas fa-video"></i><span data-dt="att_vid"></span></button>
-                            <button type="button" style="--c:#f59e0b" onclick="attPick('audio/*')"><i class="fas fa-music"></i><span data-dt="att_aud"></span></button>
-                            <button type="button" style="--c:#2563eb" onclick="attPick('.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.odt,.ods,application/pdf,text/plain')"><i class="fas fa-file-lines"></i><span data-dt="att_doc"></span></button>
-                            <button type="button" style="--c:#7c3aed" onclick="attPick('.apk,.zip,.rar,application/vnd.android.package-archive,application/zip')"><i class="fas fa-box-archive"></i><span data-dt="att_app"></span></button>
-                            <button type="button" style="--c:#0891b2" onclick="attContact()"><i class="fas fa-address-book"></i><span data-dt="att_con"></span></button>
-                            <button type="button" style="--c:#475569" onclick="attPick('')"><i class="fas fa-folder-open"></i><span data-dt="att_all"></span></button>
-                        </div>
                     </div>
                     <input type="file" id="fileInput" style="display:none;" multiple onchange="sendFile(this)">
                     <input type="file" id="attInput" style="display:none;" multiple onchange="sendFile(this)">
@@ -2204,8 +2197,11 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
                         <div id="camPop" class="cam-pop" role="menu">
                             <button type="button" class="cp-g" onclick="camPick('galleryInput')"><i class="fas fa-images"></i><span data-dt="cam_gallery"></span></button>
                             <button type="button" class="cp-c" onclick="camPick('cameraInput')"><i class="fas fa-camera-retro"></i><span data-dt="cam_camera"></span></button>
+                            <button type="button" class="cp-v" onclick="camPick('videoInput')"><i class="fas fa-video"></i><span data-dt="cam_video"></span></button>
+                            <button type="button" class="cp-k" onclick="document.getElementById('camPop').classList.remove('on');attContact()"><i class="fas fa-address-book"></i><span data-dt="att_con"></span></button>
                         </div>
                         <input type="file" id="galleryInput" style="display:none;" accept="image/*,video/*" multiple onchange="sendFile(this)">
+                        <input type="file" id="videoInput" style="display:none;" accept="video/*" capture="environment" onchange="sendFile(this)">
                         <input type="file" id="cameraInput" style="display:none;" accept="image/*" capture="environment" onchange="sendFile(this)">
                     </div>
                     <button type="button" id="micBtn" class="chat-ib" onclick="voiceStart()" ><i class="fas fa-microphone"></i></button>
@@ -10803,7 +10799,7 @@ window.bcPasteImg = async function(mime, b64) {
     } catch (e) { console.error('bcPasteImg: ' + (e && e.message)); }
 };
 
-Object.assign(DT, { cam_gallery: ['المعرض', 'Gallery', 'Galerie'], cam_camera: ['الكاميرا', 'Camera', 'Caméra'] });
+Object.assign(DT, { cam_gallery: ['المعرض', 'Gallery', 'Galerie'], cam_camera: ['الكاميرا', 'Camera', 'Caméra'], cam_video: ['فيديو', 'Video', 'Vidéo'] });
 function camToggle(ev) { ev && ev.stopPropagation(); const p = document.getElementById('camPop'); if (!p) return; p.querySelectorAll('[data-dt]').forEach(el => { el.textContent = dt(el.getAttribute('data-dt')); }); p.classList.toggle('on'); }
 function camPick(id) { document.getElementById('camPop')?.classList.remove('on'); setTimeout(() => document.getElementById(id)?.click(), 60); }
 document.addEventListener('click', e => { const p = document.getElementById('camPop'); if (p && p.classList.contains('on') && !e.target.closest('.cam-wrap')) p.classList.remove('on'); });
@@ -11364,7 +11360,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261224-2340';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261225-0005';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
