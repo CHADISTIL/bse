@@ -10581,17 +10581,18 @@ async function sendFile(input, caption) {
     for (const file of files) {
         const MAX = 5 * 1024 * 1024; // 5MB
         const isImage = file.type.startsWith('image/');
-        if (file.size > MAX && !isImage) { showToast(t('file_too_big'), 'danger'); continue; }
+        const keepOrig = isImage && ((file.type === 'image/gif' && file.size <= MAX) || (/^image\/(png|webp)$/.test(file.type) && file.size <= 600 * 1024));   // ملصقات وGIF لوحة المفاتيح: تبقى كما هي (متحركة/شفافة)
+        if (file.size > MAX && (!isImage || file.type === 'image/gif')) { showToast(t('file_too_big'), 'danger'); continue; }
         let data; const ctl = {}, ph = uplPlaceholder(file, isImage, ctl);
         try {
             if (cloudReady()) {
                 // الاستضافة الخارجية: نرفع الملف ونخزّن الرابط فقط في قاعدة البيانات
                 let blob = file;
-                if (isImage) { try { blob = await (await fetch(await compressUnder(file))).blob(); } catch (err) {} }
+                if (isImage && !keepOrig) { try { blob = await (await fetch(await compressUnder(file))).blob(); } catch (err) {} }
                 data = await cloudUpload(blob, file.name, null, p => { if (ph) ph.set(p); }, ctl);
             } else {
                 data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
-                if (isImage) { try { data = await compressUnder(file, 700 * 1024); } catch (err) {} }
+                if (isImage && !keepOrig) { try { data = await compressUnder(file, 700 * 1024); } catch (err) {} }
             }
         } catch (err) { if (ph) ph.done(); if (!(err && err.cancelled)) showToast(t('upload_failed') + ': ' + ((err && err.message) || ''), 'warning'); continue; }
         const now = Date.now();
@@ -10742,6 +10743,18 @@ document.addEventListener('paste', e => {
     });
     pasteRender(); try { t0.focus(); } catch (er) {}
 });
+// صور/ملصقات/GIF من اقتراحات لوحة المفاتيح (يدفعها غلاف أندرويد): تدخل كمرفق جاهز للإرسال كأنها لُصقت
+window.bcPasteImg = async function(mime, b64) {
+    try {
+        const inp = $id('chatInput'); if (!inp || !/^image\//.test(mime || '')) return;
+        const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        if (_pasteFiles.length >= 5) return;
+        const ext = (mime.split('/')[1] || 'png').replace('jpeg', 'jpg').replace(/[^a-z0-9]/g, '');
+        const nf = new File([u8], 'image-' + Date.now() + '.' + ext, { type: mime });
+        nf._url = URL.createObjectURL(nf); _pasteFiles.push(nf);
+        pasteRender(); try { inp.focus(); } catch (e) {}
+    } catch (e) { console.error('bcPasteImg: ' + (e && e.message)); }
+};
 async function sendPasted() {
     const inp = $id('chatInput'), caption = (inp && inp.value || '').trim(), files = _pasteFiles.slice();
     _pasteFiles = []; if (inp) inp.value = ''; pasteRender(); try { typingStop(); composePrevClear(); } catch (e) {}
@@ -11244,7 +11257,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261223-1730';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261224-1200';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
