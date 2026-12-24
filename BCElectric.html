@@ -1597,6 +1597,22 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
         .cam-pop button:active { transform:scale(.95); }
         .cam-pop .cp-g { background:linear-gradient(145deg,#7c3aed,#a855f7); }
         .cam-pop .cp-c { background:linear-gradient(145deg,var(--primary-mid),var(--primary-light)); }
+        .att-wrap { position:relative; display:flex; flex:0 0 auto; }
+        .att-pop { position:absolute; bottom:calc(100% + 12px); inset-inline-start:-6px; width:min(316px, calc(100vw - 28px)); display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:12px; border-radius:22px; background:var(--card,#fff); border:1px solid var(--border-light); box-shadow:0 14px 36px rgba(15,23,42,.22); transform-origin:bottom start; transform:scale(.6) translateY(12px); opacity:0; pointer-events:none; transition:transform .2s cubic-bezier(.2,.9,.3,1.2), opacity .16s; z-index:30; }
+        .att-pop.on { transform:none; opacity:1; pointer-events:auto; }
+        .att-pop button { border:none; background:transparent; display:flex; flex-direction:column; align-items:center; gap:6px; padding:4px 0; font-family:inherit; font-size:.66rem; font-weight:800; color:var(--text-primary); cursor:pointer; min-width:0; }
+        .att-pop button i { width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.1rem; background:linear-gradient(145deg, var(--c), color-mix(in srgb, var(--c) 70%, #000)); box-shadow:0 5px 12px color-mix(in srgb, var(--c) 40%, transparent); transition:transform .12s; }
+        .att-pop button:active i { transform:scale(.9); }
+        .att-pop button span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .chat-input-area .act-arrow { display:none; flex:0 0 auto; width:0; height:34px; padding:0; border:none; border-radius:50%; background:color-mix(in srgb, var(--primary-light) 12%, transparent); color:var(--primary-light); cursor:pointer; opacity:0; overflow:hidden; transition:width .28s ease, opacity .22s, margin .28s; align-items:center; justify-content:center; font-size:.85rem; }
+        .chat-input-area .act-arrow i { transition:transform .25s; }
+        .chat-input-area .chat-ib, .chat-input-area .cam-wrap, .chat-input-area .att-wrap { transition:width .28s ease, opacity .2s, transform .28s ease, margin .28s; }
+        .chat-input-area .cam-wrap, .chat-input-area .att-wrap { width:40px; }
+        .chat-input-area.kb:not(.acts-open) .att-wrap, .chat-input-area.kb:not(.acts-open) .cam-wrap, .chat-input-area.kb:not(.acts-open) #micBtn { width:0; min-width:0; opacity:0; transform:scale(.3); margin:0; padding:0; overflow:hidden; pointer-events:none; }
+        .chat-input-area.kb:not(.acts-open) .att-wrap .chat-ib, .chat-input-area.kb:not(.acts-open) .cam-wrap .chat-ib { width:0; }
+        .chat-input-area.kb .act-arrow { display:inline-flex; width:34px; opacity:1; margin-inline:2px; }
+        .chat-input-area.kb.acts-open .act-arrow i { transform:rotate(180deg); }
+        .chat-input-area.recording .act-arrow { display:none; }
         .au-forgot { display:none; align-items:center; justify-content:center; gap:9px; width:calc(100% - 16px); margin:10px 8px 0; height:clamp(40px,6dvh,46px); border-radius:14px; border:1.5px solid color-mix(in srgb, var(--primary-light) 28%, transparent); background:linear-gradient(135deg, color-mix(in srgb, var(--primary-light) 9%, transparent), color-mix(in srgb, var(--accent) 6%, transparent)); color:var(--primary-light); font-family:inherit; font-weight:800; font-size:.84rem; cursor:pointer; transition:.15s; }
         .au-forgot i { width:26px; height:26px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:.72rem; color:#fff; background:linear-gradient(135deg,var(--primary-mid),var(--primary-light)); }
         .au-forgot:active { transform:scale(.98); background:color-mix(in srgb, var(--primary-light) 14%, transparent); }
@@ -2166,10 +2182,23 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
                 <div id="composePrev"></div>
                 <div id="replyStrip"><i class="fas fa-reply" style="color:var(--accent,#3b82f6);"></i><div class="rs-b"><b></b><span></span></div><button type="button" onclick="clearReply()"><i class="fas fa-times"></i></button></div>
                 <div class="chat-input-area">
-                    <label for="fileInput" class="chat-ib" title="إرسال ملف">
-                        <i class="fas fa-paperclip"></i>
-                    </label>
+                    <button type="button" id="actArrow" class="act-arrow" onclick="actToggle(event)" aria-label="more"><i class="fas fa-chevron-left"></i></button>
+                    <div class="att-wrap">
+                        <label for="fileInput" class="chat-ib" title="إرسال ملف" onclick="attToggle(event)">
+                            <i class="fas fa-paperclip"></i>
+                        </label>
+                        <div id="attPop" class="att-pop" role="menu">
+                            <button type="button" style="--c:#16a34a" onclick="attPick('image/*')"><i class="fas fa-image"></i><span data-dt="att_img"></span></button>
+                            <button type="button" style="--c:#dc2626" onclick="attPick('video/*')"><i class="fas fa-video"></i><span data-dt="att_vid"></span></button>
+                            <button type="button" style="--c:#f59e0b" onclick="attPick('audio/*')"><i class="fas fa-music"></i><span data-dt="att_aud"></span></button>
+                            <button type="button" style="--c:#2563eb" onclick="attPick('.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.odt,.ods,application/pdf,text/plain')"><i class="fas fa-file-lines"></i><span data-dt="att_doc"></span></button>
+                            <button type="button" style="--c:#7c3aed" onclick="attPick('.apk,.zip,.rar,application/vnd.android.package-archive,application/zip')"><i class="fas fa-box-archive"></i><span data-dt="att_app"></span></button>
+                            <button type="button" style="--c:#0891b2" onclick="attContact()"><i class="fas fa-address-book"></i><span data-dt="att_con"></span></button>
+                            <button type="button" style="--c:#475569" onclick="attPick('')"><i class="fas fa-folder-open"></i><span data-dt="att_all"></span></button>
+                        </div>
+                    </div>
                     <input type="file" id="fileInput" style="display:none;" multiple onchange="sendFile(this)">
+                    <input type="file" id="attInput" style="display:none;" multiple onchange="sendFile(this)">
                     <div class="cam-wrap">
                         <button type="button" id="camBtn" class="chat-ib" onclick="camToggle(event)" aria-label="camera"><i class="fas fa-camera"></i></button>
                         <div id="camPop" class="cam-pop" role="menu">
@@ -10778,6 +10807,61 @@ Object.assign(DT, { cam_gallery: ['المعرض', 'Gallery', 'Galerie'], cam_cam
 function camToggle(ev) { ev && ev.stopPropagation(); const p = document.getElementById('camPop'); if (!p) return; p.querySelectorAll('[data-dt]').forEach(el => { el.textContent = dt(el.getAttribute('data-dt')); }); p.classList.toggle('on'); }
 function camPick(id) { document.getElementById('camPop')?.classList.remove('on'); setTimeout(() => document.getElementById(id)?.click(), 60); }
 document.addEventListener('click', e => { const p = document.getElementById('camPop'); if (p && p.classList.contains('on') && !e.target.closest('.cam-wrap')) p.classList.remove('on'); });
+
+Object.assign(DT, { att_img: ['الصور', 'Photos', 'Photos'], att_vid: ['الفيديو', 'Video', 'Vidéo'], att_aud: ['الصوت', 'Audio', 'Audio'], att_doc: ['المستندات', 'Documents', 'Documents'],
+  att_app: ['التطبيقات', 'Apps', 'Applis'], att_con: ['جهة اتصال', 'Contact', 'Contact'], att_all: ['تصفح الذاكرة', 'Browse files', 'Parcourir'],
+  att_contact_t: ['جهة اتصال', 'Contact', 'Contact'], att_no_contacts: ['اختيار جهة اتصال غير متاح هنا', 'Contact picking is not available here', 'Sélection de contact indisponible'] });
+function attToggle(ev) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    const p = document.getElementById('attPop'); if (!p) return;
+    document.getElementById('camPop')?.classList.remove('on');
+    p.querySelectorAll('[data-dt]').forEach(el => { el.textContent = dt(el.getAttribute('data-dt')); });
+    p.classList.toggle('on');
+}
+function attPick(accept) {
+    document.getElementById('attPop')?.classList.remove('on');
+    const i = document.getElementById(accept ? 'attInput' : 'fileInput'); if (!i) return;
+    if (accept) i.setAttribute('accept', accept);
+    setTimeout(() => i.click(), 60);
+}
+async function attContact() {
+    document.getElementById('attPop')?.classList.remove('on');
+    try {
+        if (navigator.contacts && navigator.contacts.select) {
+            const r = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+            if (r && r[0]) bcContactPicked((r[0].name || [''])[0], (r[0].tel || [''])[0]);
+            return;
+        }
+    } catch (e) { return; }
+    try { if (window.BCNative && BCNative.pickContact) { BCNative.pickContact(); return; } } catch (e) {}
+    showToast(dt('att_no_contacts'), 'warning');
+}
+// جهة الاتصال تُوضع في حقل الكتابة ليراجعها المستخدم قبل الإرسال
+window.bcContactPicked = function(name, tel) {
+    const inp = $id('chatInput'); if (!inp) return;
+    inp.value = (dt('att_contact_t') + ': ' + (name || '') + ' ' + (tel ? '(' + String(tel).replace(/\s+/g, ' ') + ')' : '')).trim();
+    try { inp.focus(); inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+};
+document.addEventListener('click', e => { const p = document.getElementById('attPop'); if (p && p.classList.contains('on') && !e.target.closest('.att-wrap')) p.classList.remove('on'); });
+// عند ظهور لوحة المفاتيح: تنزلق أزرار المرفقات/الكاميرا/المايك ويظهر سهم لإعادتها؛ وتعود عند إغلاقها
+let _kbMax = 0;
+function actArea() { return document.querySelector('#chatModal .chat-input-area'); }
+function kbOpenNow() {
+    const vv = window.visualViewport, h = vv ? vv.height : window.innerHeight;
+    _kbMax = Math.max(_kbMax, window.innerHeight, h);
+    return _kbMax - h > 110;
+}
+function actSync() {
+    const a = actArea(); if (!a) return;
+    const foc = document.activeElement && document.activeElement.id === 'chatInput';
+    const on = foc && kbOpenNow();
+    a.classList.toggle('kb', on);
+    if (!on) { a.classList.remove('acts-open'); document.getElementById('attPop')?.classList.remove('on'); document.getElementById('camPop')?.classList.remove('on'); }
+}
+function actToggle(ev) { ev && ev.preventDefault(); const a = actArea(); if (a) a.classList.toggle('acts-open'); try { $id('chatInput').focus(); } catch (e) {} }
+['focusin', 'focusout'].forEach(t => document.addEventListener(t, e => { if (e.target && e.target.id === 'chatInput') setTimeout(actSync, t === 'focusin' ? 350 : 120); }));
+if (window.visualViewport) window.visualViewport.addEventListener('resize', () => setTimeout(actSync, 60));
+window.addEventListener('resize', () => setTimeout(actSync, 60));
 async function sendPasted() {
     const inp = $id('chatInput'), caption = (inp && inp.value || '').trim(), files = _pasteFiles.slice();
     _pasteFiles = []; if (inp) inp.value = ''; pasteRender(); try { typingStop(); composePrevClear(); } catch (e) {}
@@ -11280,7 +11364,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261224-1330';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261224-1500';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
