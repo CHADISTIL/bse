@@ -1537,7 +1537,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
         body.bubble .chat-people { display:flex; }
         body.bubble #chatHubModal { visibility:visible; z-index:99000 !important; }
         body.bubble #appContainer { visibility:hidden; }
-        body.bubble #callModal, body.bubble #gcModal { visibility:visible; }
+        body.bubble #callModal, body.bubble #gcModal, body.bubble #appDialogOverlay, body.bubble #toastContainer, body.bubble #chatSettingsModal, body.bubble #chatMediaModal { visibility:visible; }
         body.bubble #chatModal { visibility:visible; padding:0 !important; background:var(--bg); }
         body.bubble #chatModal .modal-sheet { max-width:none !important; border-radius:0 !important; }
 
@@ -11364,7 +11364,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261224-1500';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261224-2340';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
