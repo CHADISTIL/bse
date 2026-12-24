@@ -10804,8 +10804,7 @@ function camPick(id) { document.getElementById('camPop')?.classList.remove('on')
 document.addEventListener('click', e => { const p = document.getElementById('camPop'); if (p && p.classList.contains('on') && !e.target.closest('.cam-wrap')) p.classList.remove('on'); });
 
 Object.assign(DT, { att_img: ['الصور', 'Photos', 'Photos'], att_vid: ['الفيديو', 'Video', 'Vidéo'], att_aud: ['الصوت', 'Audio', 'Audio'], att_doc: ['المستندات', 'Documents', 'Documents'],
-  att_app: ['التطبيقات', 'Apps', 'Applis'], att_con: ['جهة اتصال', 'Contact', 'Contact'], att_all: ['تصفح الذاكرة', 'Browse files', 'Parcourir'],
-  att_contact_t: ['جهة اتصال', 'Contact', 'Contact'], att_no_contacts: ['اختيار جهة اتصال غير متاح هنا', 'Contact picking is not available here', 'Sélection de contact indisponible'] });
+  att_app: ['التطبيقات', 'Apps', 'Applis'], att_all: ['تصفح الذاكرة', 'Browse files', 'Parcourir'], });
 function attToggle(ev) {
     if (ev) { ev.preventDefault(); ev.stopPropagation(); }
     const p = document.getElementById('attPop'); if (!p) return;
@@ -10819,24 +10818,6 @@ function attPick(accept) {
     if (accept) i.setAttribute('accept', accept);
     setTimeout(() => i.click(), 60);
 }
-async function attContact() {
-    document.getElementById('attPop')?.classList.remove('on');
-    try {
-        if (navigator.contacts && navigator.contacts.select) {
-            const r = await navigator.contacts.select(['name', 'tel'], { multiple: false });
-            if (r && r[0]) bcContactPicked((r[0].name || [''])[0], (r[0].tel || [''])[0]);
-            return;
-        }
-    } catch (e) { return; }
-    try { if (window.BCNative && BCNative.pickContact) { BCNative.pickContact(); return; } } catch (e) {}
-    showToast(dt('att_no_contacts'), 'warning');
-}
-// جهة الاتصال تُوضع في حقل الكتابة ليراجعها المستخدم قبل الإرسال
-window.bcContactPicked = function(name, tel) {
-    const inp = $id('chatInput'); if (!inp) return;
-    inp.value = (dt('att_contact_t') + ': ' + (name || '') + ' ' + (tel ? '(' + String(tel).replace(/\s+/g, ' ') + ')' : '')).trim();
-    try { inp.focus(); inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
-};
 document.addEventListener('click', e => { const p = document.getElementById('attPop'); if (p && p.classList.contains('on') && !e.target.closest('.att-wrap')) p.classList.remove('on'); });
 // عند ظهور لوحة المفاتيح: تنزلق أزرار المرفقات/الكاميرا/المايك ويظهر سهم لإعادتها؛ وتعود عند إغلاقها
 let _kbMax = 0;
@@ -11359,7 +11340,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261225-0015';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261225-0030';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
