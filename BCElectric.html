@@ -1399,7 +1399,10 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
         .chat-message.admin .cav { inset-inline-end:-28px; }
         #chatModal .chat-message small { display:flex; align-items:center; justify-content:flex-end; gap:3px; font-size:.62rem; margin-top:3px; opacity:.7; }
         #chatModal .chat-message small .rd { margin-inline-start:2px; font-size:.78rem; }
-        #chatModal .chat-message .chat-img { max-width:min(240px,100%) !important; }
+        #chatModal .chat-message .chat-img { max-width:min(280px,100%) !important; }
+        #chatModal .chat-message:has(.chat-img):not(:has(.img-cap)) { background:transparent !important; box-shadow:none !important; border:none !important; padding:0 !important; }
+        #chatModal .chat-message:has(.chat-img):not(:has(.img-cap)) .chat-img { box-shadow:0 6px 18px rgba(0,0,0,.32), 0 1px 4px rgba(0,0,0,.2); margin-bottom:2px; }
+        #chatModal .chat-message:has(.chat-img):not(:has(.img-cap)) small { color:var(--text-secondary,#64748b) !important; padding:0 4px; }
         @media (max-width:430px) { .chat-hd { gap:5px; padding:10px 8px 9px; } .chat-hd .chat-hd-btn { width:33px; height:33px; font-size:.82rem; } .chat-av { flex-basis:38px; height:38px; } }
         body.dark-mode .chat-bottom, body.dark-mode .chat-hd { background:var(--card); border-color:var(--border); }
         body.dark-mode #chatModal .chat-container { background-image:radial-gradient(rgba(255,255,255,.035) 1px, transparent 1.2px); }
@@ -2786,6 +2789,9 @@ function showAppDialog({ icon, iconBg, title, msg, type='confirm', placeholder='
     overlay.onclick = (e) => { if (e.target === overlay) { closeAppDialog(); if (onCancel) onCancel(); } };
 }
 function closeAppDialog() { document.getElementById('appDialogOverlay').classList.remove('show'); }
+
+// صوت تنبيه لكل نافذة تُنشأ ديناميكيًا (إشعارات، تأكيدات، حالة الحساب…)
+try { new MutationObserver(ms => { for (const mu of ms) for (const n of mu.addedNodes) { if (n.nodeType === 1 && n.classList && n.classList.contains('modal') && n.id !== 'chatModal') { playSnd('popup'); return; } } }).observe(document.body, { childList: true }); } catch (e) {}
 
 // ═══════════════════════════════════════════════════════════════
 // FIREBASE INIT & GLOBALS
@@ -9273,7 +9279,7 @@ function showHiddenEmployees(keep) {
             </div>
             ${e.fired ? '' : reqBlock(e)}
             <div style="display:flex;gap:8px;${e.fired ? 'margin-bottom:0;' : ''}">
-                <button class="btn btn-outline btn-sm" style="flex:1;position:relative;" onclick="openChatAsAdmin(${e.id})"><i class="fas fa-comment"></i> ${t('chat')}${(() => { const u = Object.values(e.messages || {}).filter(m => m && m.sender === 'employee' && !m.read).length; return u ? `<span style="position:absolute;top:-9px;inset-inline-end:-5px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:var(--danger);color:#fff;border:2px solid var(--card);border-radius:999px;font-size:0.65rem;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.25);">${u}</span>` : ''; })()}</button>
+                <div style="flex:1;position:relative;display:flex;"><button class="btn btn-outline btn-sm" style="flex:1;" onclick="openChatAsAdmin(${e.id})"><i class="fas fa-comment"></i> ${t('chat')}</button>${(() => { const u = Object.values(e.messages || {}).filter(m => m && m.sender === 'employee' && !m.read).length; return u ? `<span style="position:absolute;top:-9px;inset-inline-end:-5px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:var(--danger);color:#fff;border:2px solid var(--card);border-radius:999px;font-size:0.65rem;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.25);">${u}</span>` : ''; })()}</div>
                 <button class="btn btn-warning btn-sm" style="flex:2;" onclick="restoreEmployee(${e.id})"><i class="fas fa-undo"></i> ${e.fired ? sp('f_unfire') : sp('f_unfire')}</button>
                 ${e.fired ? '' : `<button class="btn btn-danger btn-sm" style="flex:1;" onclick="fireEmployee(${e.id})"><i class="fas fa-user-slash"></i> ${sp('f_fire')}</button>`}
             </div>
@@ -10444,7 +10450,7 @@ function chatBubble(m, cont, last) {
 
     let inner = '';
     if (m.type === 'image') {
-        inner = `<img class="chat-img" style="pointer-events:auto;max-width:200px;max-height:200px;border-radius:10px;cursor:pointer;display:block;margin-bottom:4px;-webkit-touch-callout:none;">`;
+        inner = `<img class="chat-img" style="pointer-events:auto;max-width:280px;max-height:300px;border-radius:14px;cursor:pointer;display:block;margin-bottom:4px;-webkit-touch-callout:none;">`;
         if (m.caption) inner += `<div class="img-cap">${linkifyHtml(m.caption)}</div>`;
     } else if (m.type === 'file') {
         const ext = (m.fileName || '').split('.').pop().toLowerCase();
@@ -10453,7 +10459,6 @@ function chatBubble(m, cont, last) {
         if (isV) {
             inner = `<div class="vidmsg"><video preload="metadata" playsinline></video><button type="button" class="vbig" aria-label="play"><i class="fas fa-play"></i></button>
                 <div class="vbar"><span class="vtm">0:00</span><div class="vsk"><div><i></i></div></div><button type="button" class="vbt vfs" aria-label="fullscreen"><i class="fas fa-expand"></i></button><button type="button" class="vbt vdl" aria-label="download"><i class="fas fa-download"></i></button></div></div>`;
-            if (m.fileName) inner += `<small style="opacity:0.7;display:block;">${hlText(m.fileName)}</small>`;
         } else if (m.appName) {
         inner = `<div class="chat-file" style="display:flex;align-items:center;gap:10px;color:inherit;cursor:pointer;background:rgba(0,0,0,0.1);padding:9px 11px;border-radius:12px;margin-bottom:4px;">
             ${m.appIcon ? `<img src="${puEsc(m.appIcon)}" alt="" style="width:46px;height:46px;border-radius:11px;flex:0 0 46px;object-fit:cover;box-shadow:0 1px 4px rgba(0,0,0,.3);">` : `<span style="width:46px;height:46px;border-radius:11px;flex:0 0 46px;background:#3ddc84;color:#0b3d1f;display:flex;align-items:center;justify-content:center;font-size:1.5rem;"><i class="fab fa-android"></i></span>`}
@@ -11365,7 +11370,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261226-0000';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261226-0030';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
