@@ -11233,6 +11233,111 @@ function chatMedia() {
 function csRow(icon, color, label, sub, id) {
     return `<div class="cs-row" id="${id}"><div class="cs-ic" style="background:${color}22;color:${color};"><i class="fas ${icon}"></i></div><div class="ch-tx"><b>${label}</b>${sub ? `<span>${sub}</span>` : ''}</div><i class="fas fa-chevron-left" style="color:var(--text-secondary);font-size:.8rem;"></i></div>`;
 }
+// ═══ سِمات خلفية المحادثة ═══
+// كل سمة: ألوان الخلفية + (اختياريًا) نقش أيقونات كهرباء/إلكترونيات صغيرة. ألوان الفقاعات تُشتق تلقائيًا من لون الخلفية
+// بحيث يبقى التباين مقروءًا (فقاعة الاستلام فاتحة/داكنة حسب الخلفية، وفقاعة الإرسال تُعدَّل حتى يتحقق تباين النص ≥ 4.5 والتباين عن الخلفية).
+const CW_THEMES = [
+    { id: 'def', n: ['تلقائي', 'Default', 'Auto'] },
+    { id: 'ice',  n: ['ثلجي', 'Ice', 'Glace'],           c: ['#f1f5f9', '#e2e8f0'], a: '#2563eb' },
+    { id: 'sky',  n: ['سماوي', 'Sky', 'Ciel'],           c: ['#e0f2fe', '#bae6fd'], a: '#0369a1' },
+    { id: 'mint', n: ['نعناع', 'Mint', 'Menthe'],        c: ['#d1fae5', '#a7f3d0'], a: '#047857' },
+    { id: 'sun',  n: ['غروب', 'Sunset', 'Coucher'],      c: ['#ffedd5', '#fecdd3'], a: '#c2410c' },
+    { id: 'lav',  n: ['لافندر', 'Lavender', 'Lavande'],  c: ['#ede9fe', '#ddd6fe'], a: '#6d28d9' },
+    { id: 'sand', n: ['رمل', 'Sand', 'Sable'],           c: ['#fef3c7', '#fde68a'], a: '#b45309' },
+    { id: 'night',n: ['ليلي', 'Night', 'Nuit'],          c: ['#0f172a', '#1e293b'], a: '#3b82f6', d: 1 },
+    { id: 'forest',n:['غابة', 'Forest', 'Forêt'],        c: ['#052e2b', '#0f4c45'], a: '#10b981', d: 1 },
+    { id: 'wine', n: ['عنبي', 'Plum', 'Prune'],          c: ['#2e1065', '#4c1d95'], a: '#a855f7', d: 1 },
+    { id: 'volt', n: ['كهرباء', 'Voltage', 'Tension'],   c: ['#fef9c3', '#e0f2fe'], a: '#1d4ed8', p: 1 },
+    { id: 'lamp', n: ['إنارة', 'Lighting', 'Éclairage'], c: ['#fff7ed', '#fef3c7'], a: '#c2410c', p: 1 },
+    { id: 'circ', n: ['دارة', 'Circuit', 'Circuit'],     c: ['#0b1b3a', '#12306b'], a: '#38bdf8', d: 1, p: 1 },
+    { id: 'tech', n: ['إلكترون', 'Electronics', 'Électro'], c: ['#042f2e', '#134e4a'], a: '#2dd4bf', d: 1, p: 1 },
+    { id: 'mech', n: ['ورشة', 'Workshop', 'Atelier'],    c: ['#e7e5e4', '#d6d3d1'], a: '#0f766e', p: 1 }
+];
+function cwHex(h) { h = h.replace('#', ''); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); }
+function cwStr(r) { return '#' + r.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''); }
+function cwMix(a, b, t) { const x = cwHex(a), y = cwHex(b); return cwStr(x.map((v, i) => v + (y[i] - v) * t)); }
+function cwLum(h) { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; const [r, g, b] = cwHex(h).map(f); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
+function cwRatio(a, b) { const l1 = cwLum(a), l2 = cwLum(b), hi = Math.max(l1, l2), lo = Math.min(l1, l2); return (hi + 0.05) / (lo + 0.05); }
+function cwPickOut(accent, wall) {
+    // نبحث عن أقرب درجة من اللون المختار تحقق: نص أبيض مقروء (≥4.5) وتمايز واضح عن الخلفية (≥2.2)
+    for (let k = 0; k <= 12; k++) {
+        const ds = [0, -1, 1].map(s => s * k * 0.05);
+        for (const d of ds) {
+            const c = d < 0 ? cwMix(accent, '#000000', -d) : cwMix(accent, '#ffffff', d);
+            if (cwRatio('#ffffff', c) >= 4.5 && cwRatio(c, wall) >= 2.2) return c;
+        }
+    }
+    let c = accent; for (let k = 0; k < 12 && cwRatio('#ffffff', c) < 4.5; k++) c = cwMix(c, '#000000', 0.12); return c;
+}
+function cwTile(ink) {
+    const g = (x, y, r, body) => `<g transform="translate(${x} ${y}) rotate(${r} 12 12)">${body}</g>`;
+    const ic = {
+        bolt: '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
+        bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+        plug: '<path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5"/>',
+        chip: '<rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+        res: '<path d="M1 12h4l2-5 3 10 3-10 3 10 2-5h5"/>',
+        bat: '<rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 10v4M6 10v4M10 10v4"/>',
+        cap: '<path d="M2 12h7M15 12h7M9 5v14M15 5v14"/>',
+        sock: '<circle cx="12" cy="12" r="9"/><path d="M9 10v2M15 10v2M10 16h4"/>'
+    };
+    const body = g(10, 8, -15, ic.bolt) + g(62, 12, 10, ic.bulb) + g(108, 6, 18, ic.plug) + g(12, 62, 8, ic.chip) + g(56, 68, -8, ic.res) + g(102, 62, -12, ic.bat) + g(8, 110, 10, ic.cap) + g(58, 112, -6, ic.sock) + g(104, 110, 16, ic.bolt);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144"><g fill="none" stroke="${ink}" stroke-opacity=".16" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
+    return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+}
+function cwBuild(th) {
+    const wall = cwMix(th.c[0], th.c[1], 0.5), dark = !!th.d;
+    const inBg = dark ? cwMix(wall, '#ffffff', 0.16) : '#ffffff';
+    const inInk = dark ? '#f1f5f9' : '#0f172a';
+    const out = cwPickOut(th.a, wall), out2 = cwRatio('#ffffff', cwMix(out, '#ffffff', 0.1)) >= 4.5 ? cwMix(out, '#ffffff', 0.1) : out;
+    const wInk = dark ? '#cbd5e1' : '#475569';
+    const bg = (th.p ? cwTile(dark ? '#ffffff' : cwMix(th.a, '#000000', 0.25)) + ',' : '') + `linear-gradient(160deg,${th.c[0]},${th.c[1]})`;
+    return `#chatModal .chat-container{background-color:${wall} !important;background-image:${bg} !important;background-size:${th.p ? '144px 144px,' : ''}cover !important;background-attachment:local !important;}
+#chatModal .chat-message.emp{background:linear-gradient(135deg,${out},${out2}) !important;color:#fff !important;box-shadow:0 3px 10px ${cwMix(out, '#000000', 0.4)}55 !important;}
+#chatModal .chat-message.admin{background:${inBg} !important;color:${inInk} !important;box-shadow:0 2px 8px rgba(0,0,0,${dark ? '.4' : '.12'}) !important;border:1px solid ${dark ? 'rgba(255,255,255,.10)' : 'rgba(15,23,42,.10)'} !important;}
+#chatModal .chat-message.admin a{color:${dark ? '#7dd3fc' : '#1d4ed8'};}
+#chatModal .chat-message:is(:has(.chat-img),:has(.vidmsg)):not(:has(.img-cap)) {background:transparent !important;box-shadow:none !important;}
+#chatModal .chat-message:is(:has(.chat-img),:has(.vidmsg)):not(:has(.img-cap)) small{color:${wInk} !important;}`;
+}
+function cwApply() {
+    let id = 'def'; try { id = localStorage.getItem('chatTheme') || 'def'; } catch (e) {}
+    const th = CW_THEMES.find(x => x.id === id);
+    let st = document.getElementById('cwStyle');
+    if (!th || !th.c) { if (st) st.remove(); return; }
+    if (!st) { st = document.createElement('style'); st.id = 'cwStyle'; document.head.appendChild(st); }
+    st.textContent = cwBuild(th);
+}
+function cwName(th) { return th.n[currentLang === 'en' ? 1 : currentLang === 'fr' ? 2 : 0]; }
+function cwSwatch(th) {
+    if (!th.c) return 'background:repeating-conic-gradient(#e2e8f0 0 25%,#f8fafc 0 50%) 50%/12px 12px;';
+    const dark = !!th.d, wall = cwMix(th.c[0], th.c[1], .5);
+    const pat = th.p ? cwTile(dark ? '#ffffff' : cwMix(th.a, '#000000', .25)).replace('stroke-opacity%3D%22.16%22', 'stroke-opacity%3D%22.4%22') + ' 0 0/72px 72px,' : '';
+    return `background:${pat}linear-gradient(160deg,${th.c[0]},${th.c[1]});`;
+}
+function openChatThemes() {
+    $id('chatSettingsModal')?.remove();
+    let cur = 'def'; try { cur = localStorage.getItem('chatTheme') || 'def'; } catch (e) {}
+    const o = document.createElement('div');
+    o.id = 'chatSettingsModal'; o.className = 'modal'; o.style.cssText = 'display:flex;align-items:flex-end;z-index:5100;';
+    o.innerHTML = `<div class="modal-sheet" style="padding:16px 16px 22px;"><div class="modal-handle"></div>
+        <div class="modal-header"><div class="modal-icon" style="background:linear-gradient(135deg,#fce7f3,#fbcfe8);"><i class="fas fa-palette" style="color:#db2777;"></i></div><h2>${dt('cw_title')}</h2><button class="close-btn" id="cwX"><i class="fas fa-times"></i></button></div>
+        <div id="cwGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-height:58vh;overflow-y:auto;padding:2px;">
+            ${CW_THEMES.map(th => `<button type="button" data-id="${th.id}" style="border:2.5px solid ${th.id === cur ? 'var(--accent)' : 'transparent'};border-radius:16px;padding:0;background:var(--card);cursor:pointer;overflow:hidden;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.12);">
+                <div style="height:74px;${cwSwatch(th)}position:relative;">${th.c ? `<span style="position:absolute;top:14px;inset-inline-start:8px;width:44%;height:14px;border-radius:8px;background:${cwMix(cwMix(th.c[0], th.c[1], .5), th.d ? '#ffffff' : '#ffffff', th.d ? .16 : 1)};box-shadow:0 1px 3px rgba(0,0,0,.25);"></span><span style="position:absolute;bottom:12px;inset-inline-end:8px;width:50%;height:14px;border-radius:8px;background:${cwPickOut(th.a, cwMix(th.c[0], th.c[1], .5))};box-shadow:0 1px 3px rgba(0,0,0,.25);"></span>` : `<i class="fas fa-wand-magic-sparkles" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:1.3rem;"></i>`}</div>
+                <div style="padding:6px 4px;font-size:.72rem;font-weight:800;color:var(--text);">${th.id === cur ? '<i class="fas fa-circle-check" style="color:var(--accent);"></i> ' : ''}${cwName(th)}</div></button>`).join('')}
+        </div></div>`;
+    o.onclick = e => { if (e.target === o) o.remove(); };
+    document.body.appendChild(o);
+    $id('cwX').onclick = () => o.remove();
+    $id('cwGrid').onclick = ev => {
+        const b = ev.target.closest('button[data-id]'); if (!b) return;
+        try { if (b.dataset.id === 'def') localStorage.removeItem('chatTheme'); else localStorage.setItem('chatTheme', b.dataset.id); } catch (e) {}
+        cwApply(); o.remove();
+    };
+}
+Object.assign(DT, { cw_title: ['خلفية المحادثة', 'Chat theme', 'Thème du chat'], cw_sub: ['ألوان وتدرجات ونقوش كهرباء وإلكترونيات', 'Colors, gradients & electrical patterns', 'Couleurs, dégradés et motifs électriques'] });
+cwApply();
+
 function openChatSettings() {
     $id('chatSettingsModal')?.remove();
     const g = _chatCtx ? _groups[_chatCtx.gid] : null;
@@ -11252,6 +11357,7 @@ function openChatSettings() {
         <div style="display:flex;flex-direction:column;gap:8px;">
             ${csRow('fa-images', '#0ea5e9', dt('cx_media'), dt('cx_media_sub', { n: mn }), 'csMedia')}
             ${csRow('fa-magnifying-glass', '#f59e0b', dt('cx_search'), '', 'csSearch')}
+            ${csRow('fa-palette', '#db2777', dt('cw_title'), dt('cw_sub'), 'csTheme')}
             ${csRow('fa-microphone-lines', '#ef4444', dt('rec_log'), dt('rec_log_sub'), 'csRec')}
             <label class="cs-row" style="cursor:pointer;"><div class="cs-ic" style="background:#ef444422;color:#ef4444;"><i class="fas fa-circle-dot"></i></div><div class="ch-tx"><b>${dt('rec_auto')}</b><small style="display:block;font-size:.68rem;color:var(--text-secondary);">${dt('rec_auto_sub')}</small></div><input type="checkbox" id="csAutoRec" ${recAutoOn() ? 'checked' : ''}></label>
             ${csRow('fa-comments', '#7c3aed', dt('cx_hub_title'), isAdmin ? dt('cx_hub_sub_admin') : dt('cx_hub_sub'), 'csHub')}
@@ -11268,6 +11374,7 @@ function openChatSettings() {
     $id('csSearch').onclick = () => { o.remove(); const b = $id('chatSearchBar'); if (b && b.style.display !== 'flex') chatSearchToggle(); else $id('chatSearchInp').focus(); };
     $id('csHub').onclick = () => openChatHub();
     $id('csRec').onclick = () => { o.remove(); openRecLog(); };
+    $id('csTheme').onclick = () => openChatThemes();
     $id('csAutoRec').onchange = ev => { try { if (ev.target.checked) localStorage.setItem('autoRec', '1'); else localStorage.removeItem('autoRec'); } catch (e) {} };
     if ($id('csClear')) $id('csClear').onclick = () => { o.remove(); clearChatHistory(); };
     if ($id('csEdit')) $id('csEdit').onclick = () => openGroupEditor(_chatCtx.gid);
@@ -11376,7 +11483,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261226-0100';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261226-0130';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
