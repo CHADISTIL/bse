@@ -2241,7 +2241,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
         <div class="cc-bar">
             <div class="cc-row">
                 <div class="cc-i"><button type="button" onclick="toggleMute()" id="muteBtn"><i class="fas fa-microphone" id="muteIcon"></i></button><span data-cc="cc_mute"></span></div>
-                <div class="cc-i"><button type="button" onclick="toggleCamera()" id="camBtn"><i class="fas fa-video" id="camIcon"></i></button><span data-cc="cc_cam"></span></div>
+                <div class="cc-i"><button type="button" onclick="toggleCamera()" id="callCamBtn"><i class="fas fa-video" id="camIcon"></i></button><span data-cc="cc_cam"></span></div>
                 <div class="cc-i"><button type="button" onclick="toggleSpeaker()" id="speakerBtn"><i class="fas fa-volume-up"></i></button><span data-cc="cc_spk"></span></div>
                 <div class="cc-i"><button type="button" onclick="toggleRecord()" id="recBtn" style="display:none"><i class="fas fa-circle" id="recIcon" style="color:#ef4444;"></i></button><span data-cc="cc_rec"></span></div>
                 <div class="cc-i"><button type="button" onclick="gcAddPicker()" id="addPartyBtn" style="display:none"><i class="fas fa-user-plus"></i></button><span data-cc="cc_add"></span></div>
@@ -11340,7 +11340,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261225-0030';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261225-1745';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -15094,7 +15094,7 @@ function toggleCamera() {
     _mutedVideo = !_mutedVideo;
     _localStream.getVideoTracks().forEach(tr => tr.enabled = !_mutedVideo);
     document.getElementById('camIcon').className = _mutedVideo ? 'fas fa-video-slash' : 'fas fa-video';
-    document.getElementById('camBtn').style.background = _mutedVideo ? '#ef4444' : 'rgba(255,255,255,0.15)';
+    document.getElementById('callCamBtn').style.background = _mutedVideo ? '#ef4444' : 'rgba(255,255,255,0.15)';
 }
 
 // ─── تبديل الكاميرا الأمامية/الخلفية ───
@@ -15171,12 +15171,12 @@ function showCallModal(type) {
     { const fb = document.getElementById('flipCamBtn'); if (fb) fb.style.display = isVideo ? 'flex' : 'none'; }
     if (isVideo) showVidPrep();
     document.getElementById('localVideo').style.display = isVideo ? 'block' : 'none';
-    document.getElementById('camBtn').style.display = isVideo ? '' : 'none';
+    document.getElementById('callCamBtn').style.display = isVideo ? '' : 'none';
     // إعادة ضبط أزرار التحكم
     document.getElementById('muteIcon').className = 'fas fa-microphone';
     document.getElementById('muteBtn').style.background = 'rgba(255,255,255,0.15)';
     document.getElementById('camIcon').className = 'fas fa-video';
-    document.getElementById('camBtn').style.background = 'rgba(255,255,255,0.15)';
+    document.getElementById('callCamBtn').style.background = 'rgba(255,255,255,0.15)';
     document.getElementById('speakerBtn').style.background = 'rgba(255,255,255,0.15)';
     // صوت المكالمة: سماعة الأذن للصوتي، والخارجية للفيديو (ويمكن التبديل بالزر)
     if (window.BCNative && BCNative.setSpeaker) { _spkOn = isVideo; try { BCNative.setSpeaker(_spkOn); } catch (e) {} _spkPaint(); }
