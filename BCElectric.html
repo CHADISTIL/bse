@@ -1380,7 +1380,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
         .chat-wrap { position:relative; flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
         #chatModal .chat-container { flex:1 1 auto; height:auto; min-height:0; margin:0; border:none; border-radius:0; padding:14px 12px 10px; gap:8px;
             background-color:var(--bg2); background-image:radial-gradient(rgba(30,58,138,.06) 1px, transparent 1.2px); background-size:18px 18px; }
-        .chat-bottom { flex:0 0 auto; padding:8px 10px calc(10px + env(safe-area-inset-bottom)); background:var(--card); border-top:1px solid var(--border-light); }
+        .chat-bottom { flex:0 0 auto; padding:8px 10px calc(10px + env(safe-area-inset-bottom)); background:var(--bg2); border-top:none; }
         #chatModal #replyStrip { margin:0 2px 8px; }
         .chat-fab { position:absolute; bottom:12px; inset-inline-end:14px; width:38px; height:38px; border-radius:50%; border:1px solid var(--border-light); background:var(--card); color:var(--accent,#3b82f6); box-shadow:0 4px 14px rgba(0,0,0,.16); cursor:pointer; display:none; align-items:center; justify-content:center; z-index:2; }
         .chat-fab.show { display:flex; }
@@ -1406,7 +1406,8 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
         #chatModal .chat-message.has-rx:is(:has(.chat-img),:has(.vidmsg)):not(:has(.img-cap)) { margin-bottom:14px; padding-inline:0 !important; }
         #chatModal .chat-message:is(:has(.chat-img),:has(.vidmsg)):not(:has(.img-cap)) .rx-row { bottom:-4px !important; inset-inline-start:8px !important; }
         @media (max-width:430px) { .chat-hd { gap:5px; padding:10px 8px 9px; } .chat-hd .chat-hd-btn { width:33px; height:33px; font-size:.82rem; } .chat-av { flex-basis:38px; height:38px; } }
-        body.dark-mode .chat-bottom, body.dark-mode .chat-hd { background:var(--card); border-color:var(--border); }
+        body.dark-mode .chat-hd { background:var(--card); border-color:var(--border); }
+        body.dark-mode .chat-bottom { background:var(--bg2); }
         body.dark-mode #chatModal .chat-container { background-image:radial-gradient(rgba(255,255,255,.035) 1px, transparent 1.2px); }
         .chat-hd-btn { flex:0 0 auto; width:36px; height:36px; border-radius:50%; border:1px solid var(--border-light); background:var(--bg2); color:var(--text-mid,#64748b); cursor:pointer; font-size:.88rem; display:inline-flex; align-items:center; justify-content:center; }
         #chatSearchBar { display:none; align-items:center; gap:4px; margin:8px 12px 0; flex:0 0 auto; padding:4px 8px; border-radius:50px; background:var(--card); border:1.5px solid var(--border); }
@@ -10116,7 +10117,7 @@ function showMessageMenu(m) {
     document.getElementById('msgMenu')?.remove();
     const items = [];
     if (m.type !== 'call' && m.id) items.push(`<button class="btn btn-outline btn-block" style="margin-bottom:8px;" id="msgMenuReply"><i class="fas fa-reply"></i> ${dt('cx_reply')}</button>`);
-    if (m.type !== 'image' && m.type !== 'file' && m.type !== 'audio' && m.text) items.push(`<button class="btn btn-outline btn-block" style="margin-bottom:8px;" id="msgMenuCopy"><i class="fas fa-copy"></i> ${t('copy_text')}</button>`);
+    if (m.type !== 'image' && m.type !== 'file' && m.type !== 'audio' && m.text && (isAdmin || !VID_URL_RE.test(bcFirstTok(String(m.text))))) items.push(`<button class="btn btn-outline btn-block" style="margin-bottom:8px;" id="msgMenuCopy"><i class="fas fa-copy"></i> ${t('copy_text')}</button>`);
     if (canEditMsg(m)) items.push(`<button class="btn btn-outline btn-block" style="margin-bottom:8px;" id="msgMenuEdit"><i class="fas fa-pen"></i> ${t('msg_edit')}</button>`);
     if (isAdmin) items.push(`<button class="btn btn-danger btn-block" style="margin-bottom:8px;" id="msgMenuDel"><i class="fas fa-trash"></i> ${t('delete') || 'حذف'}</button>`);
     const _me = rxKey(), _mine = m.reactions && m.reactions[_me];
@@ -11221,7 +11222,7 @@ function openGroupEditor(gid, preset) {
 }
 
 // ─── إعدادات الدردشة + الوسائط ───
-const VID_RE = /\.(mp4|mov|webm|mkv|3gp|avi|m4v)$/i;
+const VID_RE = /\.(mp4|mov|webm|mkv|3gp|avi|m4v|ogv|m3u8|mpd)$/i;
 function chatMedia() {
     const img = [], vid = [], fil = [];
     _chatMs.forEach(m => {
@@ -11295,8 +11296,9 @@ function cwBuild(th) {
     const bar = dark ? cwMix(wall, '#000000', 0.22) : cwMix(wall, '#ffffff', 0.6);
     const ink = dark ? '#f1f5f9' : '#0f172a', ink2 = dark ? '#94a3b8' : '#64748b', brd = dark ? 'rgba(255,255,255,.12)' : 'rgba(15,23,42,.10)';
     return `#chatModal{--card:${bar};--bg:${bar};--bg2:${dark ? cwMix(wall, '#ffffff', 0.10) : cwMix(wall, '#ffffff', 0.35)};--text:${ink};--text-secondary:${ink2};--text-mid:${ink2};--border-light:${brd};--border:${brd};color:${ink};}
-#chatModal .modal-sheet,#chatModal .chat-hd,#chatModal .chat-bottom{background:${bar} !important;color:${ink};}
-#chatModal .chat-hd,#chatModal .chat-bottom{border-color:${brd} !important;}
+#chatModal .modal-sheet,#chatModal .chat-hd{background:${bar} !important;color:${ink};}
+#chatModal .chat-hd{border-color:${brd} !important;}
+#chatModal .chat-bottom{background:${wall} !important;border:none !important;}
 #chatModal .chat-input-area{background:${dark ? cwMix(wall, '#ffffff', 0.10) : '#ffffff'} !important;}
 #chatModal .chat-container{background-color:${wall} !important;background-image:${bg} !important;background-size:${th.p ? '144px 144px,' : ''}cover !important;background-attachment:local !important;}
 #chatModal .chat-message.emp{background:linear-gradient(135deg,${out},${out2}) !important;color:#fff !important;box-shadow:0 3px 10px ${cwMix(out, '#000000', 0.4)}55 !important;}
@@ -11442,7 +11444,7 @@ window.openVideoViewer = function (url, name, startAt) {
     const v = document.createElement('div');
     v.id = 'vidViewer';
     v.style.cssText = 'position:fixed;inset:0;background:#000;z-index:99990;display:flex;flex-direction:column;direction:ltr;';
-    v.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;color:white;gap:10px;position:relative;z-index:3;background:linear-gradient(rgba(0,0,0,.7),transparent);">
+    v.innerHTML = `<div id="vvTop" style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;color:white;gap:10px;position:relative;z-index:3;background:linear-gradient(rgba(0,0,0,.7),transparent);transition:opacity .3s;">
             <button type="button" id="vvX" style="background:rgba(255,255,255,0.15);border:none;color:white;width:40px;height:40px;border-radius:50%;font-size:1.1rem;cursor:pointer;flex-shrink:0;"><i class="fas fa-times"></i></button>
             <div id="vvN" style="flex:1;min-width:0;font-size:0.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;"></div>
             <button type="button" id="vvD" style="background:rgba(255,255,255,0.15);border:none;color:white;width:40px;height:40px;border-radius:50%;font-size:1.05rem;cursor:pointer;flex-shrink:0;"><i class="fas fa-download"></i></button>
@@ -11468,7 +11470,9 @@ window.openVideoViewer = function (url, name, startAt) {
     const upd = () => { const d = vd.duration; $id('vvF').style.width = (isFinite(d) && d ? vd.currentTime / d * 100 : 0) + '%'; $id('vvT').textContent = fmt(vd.currentTime) + ' / ' + fmt(d); };
     const paintP = () => { $id('vvP').innerHTML = '<i class="fas ' + (vd.paused ? 'fa-play' : 'fa-pause') + '"></i>'; big.style.display = vd.paused ? 'flex' : 'none'; };
     let hideT = null;
-    const showBar = () => { bar.style.opacity = '1'; clearTimeout(hideT); if (!vd.paused) hideT = setTimeout(() => { bar.style.opacity = '0'; }, 2800); };
+    const top = $id('vvTop'); bar.style.transition = 'opacity .3s';
+    const setUi = on => { bar.style.opacity = on ? '1' : '0'; top.style.opacity = on ? '1' : '0'; top.style.pointerEvents = bar.style.pointerEvents = on ? 'auto' : 'none'; };
+    const showBar = () => { setUi(true); clearTimeout(hideT); if (!vd.paused) hideT = setTimeout(() => setUi(false), 2800); };
     const toggle = () => { if (vd.paused) vd.play().catch(() => {}); else vd.pause(); };
     vd.onplay = () => { paintP(); showBar(); }; vd.onpause = () => { paintP(); showBar(); };
     vd.ontimeupdate = upd; vd.onloadedmetadata = () => { if (vd.videoWidth > vd.videoHeight) fsOn(true); if (startAt) { try { vd.currentTime = startAt; } catch (e) {} } upd(); };
@@ -11482,14 +11486,14 @@ window.openVideoViewer = function (url, name, startAt) {
     sk.onpointerdown = ev => { drag = true; try { sk.setPointerCapture(ev.pointerId); } catch (e) {} seek(ev); showBar(); };
     sk.onpointermove = ev => { if (drag) seek(ev); }; sk.onpointerup = sk.onpointercancel = () => { drag = false; };
     $id('vvD').onclick = () => bcDownload(url, name || 'video.mp4');
-    $id('vvX').onclick = () => { try { vd.pause(); } catch (e) {} clearTimeout(hideT); v.remove(); };
-    vd.src = url; paintP(); upd();
+    $id('vvX').onclick = () => { try { vd.pause(); if (vd._hls) vd._hls.destroy(); if (vd._dash) vd._dash.reset(); } catch (e) {} clearTimeout(hideT); v.remove(); };
+    bcSetVideoSrc(vd, url); paintP(); upd();
     vd.play().catch(() => {});
 };
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261226-0200';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261226-0230';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -11666,7 +11670,25 @@ function fmtPhone(p) {
     return p;
 }
 const IMG_URL_RE = /\.(jpe?g|png|gif|webp|bmp|avif|svg)(\?[^#]*)?(#.*)?$/i;
-const VID_URL_RE = /\.(mp4|mov|webm|m4v|3gp|mkv)(\?[^#]*)?(#.*)?$/i;
+const VID_URL_RE = /\.(mp4|mov|webm|m4v|3gp|mkv|ogv|m3u8|mpd)(\?[^#]*)?(#.*)?$/i;
+
+// تحميل مشغّلات HLS/DASH عند الحاجة فقط (المتصفحات/WebView لا تشغّل m3u8 وmpd مباشرة)
+const _scrP = {};
+function bcLoadScript(src) { return _scrP[src] || (_scrP[src] = new Promise((res, rej) => { const e = document.createElement('script'); e.src = src; e.onload = res; e.onerror = () => { delete _scrP[src]; rej(new Error('load')); }; document.head.appendChild(e); })); }
+async function bcSetVideoSrc(vd, url) {
+    try { if (vd._hls) { vd._hls.destroy(); vd._hls = null; } if (vd._dash) { vd._dash.reset(); vd._dash = null; } } catch (e) {}
+    const clean = String(url).split('#')[0].split('?')[0].toLowerCase();
+    try {
+        if (/\.m3u8$/.test(clean) && !vd.canPlayType('application/vnd.apple.mpegurl')) {
+            await bcLoadScript('https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js');
+            if (window.Hls && Hls.isSupported()) { const h = new Hls({ enableWorker: true }); vd._hls = h; h.loadSource(url); h.attachMedia(vd); return; }
+        } else if (/\.mpd$/.test(clean)) {
+            await bcLoadScript('https://cdn.jsdelivr.net/npm/dashjs@4/dist/dash.all.min.js');
+            if (window.dashjs) { const d = dashjs.MediaPlayer().create(); vd._dash = d; d.initialize(vd, url, false); return; }
+        }
+    } catch (e) {}
+    vd.src = url;
+}
 function trimUrl(u) { return u.replace(/[).,;!?،؛\]]+$/, ''); }
 // سلسلة بدائل أيقونة الموقع: /favicon.ico ثم أيقونة الصفحة عبر الـ Worker ثم الإخفاء
 window.bcIcErr = function (img) {
@@ -12214,7 +12236,7 @@ let _vidPlaying = null;
 function vidBind(el, m) {
     const vd = el.querySelector('video'), big = el.querySelector('.vbig'), tm = el.querySelector('.vtm'), sk = el.querySelector('.vsk'), fill = sk.querySelector('i');
     const fmt = x => { x = Math.max(0, Math.floor(x || 0)); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); };
-    vd.src = m.fileData;
+    bcSetVideoSrc(vd, m.fileData);
     const upd = () => { const d = vd.duration; fill.style.width = (isFinite(d) && d ? vd.currentTime / d * 100 : 0) + '%'; tm.textContent = (vd.paused && !vd.currentTime) ? fmt(d) : fmt(vd.currentTime) + ' / ' + fmt(d); };
     vd.onloadedmetadata = upd; vd.ontimeupdate = upd;
     vd.onplay = () => { el.classList.add('playing'); if (_vidPlaying && _vidPlaying !== vd) { try { _vidPlaying.pause(); } catch (e) {} } _vidPlaying = vd; };
