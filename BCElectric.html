@@ -783,7 +783,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
             position:relative; overflow:hidden;
         }
         .stat-item::before {
-            content:''; position:absolute; top:0; left:0; right:0; height:3px;
+            content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius:var(--r) var(--r) 0 0;
             background:linear-gradient(90deg,var(--accent),var(--purple));
             opacity:0; transition:var(--transition);
         }
@@ -1999,7 +1999,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
                     <span data-i18n="requests">طلبات</span>
                     <strong id="statRequests">0</strong>
                 </div>
-                <div class="stat-item" onclick="showHiddenEmployees()">
+                <div class="stat-item" style="overflow:visible;" onclick="showHiddenEmployees()">
                     <i class="fas fa-archive"></i>
                     <span data-i18n="hidden">المخفيين</span>
                     <strong id="statHidden">0</strong>
@@ -4962,7 +4962,7 @@ function updateSuspBadge() {
     const p = el.parentElement; p.style.position = 'relative';
     let b = p.querySelector('.susp-badge'); const n = suspPendingCount();
     if (!n) { if (b) b.remove(); return; }
-    if (!b) { b = document.createElement('span'); b.className = 'susp-badge'; b.style.cssText = 'position:absolute;top:2px;inset-inline-end:2px;background:var(--danger);color:#fff;border-radius:999px;min-width:16px;height:16px;padding:0 4px;font-size:0.6rem;font-weight:800;display:flex;align-items:center;justify-content:center;'; p.appendChild(b); }
+    if (!b) { b = document.createElement('span'); b.className = 'susp-badge'; b.style.cssText = 'position:absolute;top:-9px;inset-inline-end:-5px;background:var(--danger);color:#fff;border:2px solid var(--card);box-sizing:border-box;box-shadow:0 2px 6px rgba(0,0,0,.25);border-radius:999px;min-width:20px;height:20px;padding:0 5px;font-size:0.6rem;font-weight:800;display:flex;align-items:center;justify-content:center;'; p.appendChild(b); }
     b.textContent = n;
 }
 function _suspNotify(type, id) {
@@ -9273,7 +9273,7 @@ function showHiddenEmployees(keep) {
             </div>
             ${e.fired ? '' : reqBlock(e)}
             <div style="display:flex;gap:8px;${e.fired ? 'margin-bottom:0;' : ''}">
-                <button class="btn btn-outline btn-sm" style="flex:1;position:relative;" onclick="openChatAsAdmin(${e.id})"><i class="fas fa-comment"></i> ${t('chat')}${(() => { const u = Object.values(e.messages || {}).filter(m => m && m.sender === 'employee' && !m.read).length; return u ? ` <span style="background:var(--danger);color:white;border-radius:999px;padding:1px 7px;font-size:0.65rem;font-weight:800;">${u}</span>` : ''; })()}</button>
+                <button class="btn btn-outline btn-sm" style="flex:1;position:relative;" onclick="openChatAsAdmin(${e.id})"><i class="fas fa-comment"></i> ${t('chat')}${(() => { const u = Object.values(e.messages || {}).filter(m => m && m.sender === 'employee' && !m.read).length; return u ? `<span style="position:absolute;top:-9px;inset-inline-end:-5px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:var(--danger);color:#fff;border:2px solid var(--card);border-radius:999px;font-size:0.65rem;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.25);">${u}</span>` : ''; })()}</button>
                 <button class="btn btn-warning btn-sm" style="flex:2;" onclick="restoreEmployee(${e.id})"><i class="fas fa-undo"></i> ${e.fired ? sp('f_unfire') : sp('f_unfire')}</button>
                 ${e.fired ? '' : `<button class="btn btn-danger btn-sm" style="flex:1;" onclick="fireEmployee(${e.id})"><i class="fas fa-user-slash"></i> ${sp('f_fire')}</button>`}
             </div>
@@ -11366,7 +11366,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261225-1910';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261225-2345';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
