@@ -278,8 +278,8 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
         .lpv.app .apb{display:flex;align-items:center;justify-content:space-between;margin-top:11px;gap:10px}
         .lpv.app .apb em{font-style:normal;font-size:.7rem;font-weight:700;opacity:.85}
         .lpv.app .apb u{flex:1;text-decoration:none;text-align:center;border-radius:20px;padding:8px 12px;font-size:.78rem;font-weight:800;color:#fff;background:linear-gradient(135deg,#0f9d58,#34a853);display:flex;align-items:center;justify-content:center;gap:7px}
-        .vidmsg{position:relative;width:240px;max-width:100%;border-radius:14px;overflow:hidden;background:#0b1220;margin-bottom:4px;direction:ltr;-webkit-touch-callout:none}
-        .vidmsg video{display:block;width:100%;height:auto;min-height:130px;max-height:260px;object-fit:contain;background:#0b1220}
+        .vidmsg{position:relative;width:280px;max-width:100%;border-radius:14px;overflow:hidden;background:#0b1220;margin-bottom:4px;direction:ltr;-webkit-touch-callout:none}
+        .vidmsg video{display:block;width:100%;height:auto;min-height:130px;max-height:300px;object-fit:contain;background:#0b1220}
         .vidmsg .vbig{position:absolute;left:50%;top:calc(50% - 16px);transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#fff;background:linear-gradient(135deg,var(--primary-mid,#1e3a8a),var(--primary-light,#2563eb));box-shadow:0 6px 18px rgba(0,0,0,.4);transition:opacity .2s,transform .15s}
         .vidmsg .vbig i{margin-left:3px}
         .vidmsg.playing .vbig{opacity:0;pointer-events:none}
@@ -1400,9 +1400,11 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
         #chatModal .chat-message small { display:flex; align-items:center; justify-content:flex-end; gap:3px; font-size:.62rem; margin-top:3px; opacity:.7; }
         #chatModal .chat-message small .rd { margin-inline-start:2px; font-size:.78rem; }
         #chatModal .chat-message .chat-img { max-width:min(280px,100%) !important; }
-        #chatModal .chat-message:has(.chat-img):not(:has(.img-cap)) { background:transparent !important; box-shadow:none !important; border:none !important; padding:0 !important; }
-        #chatModal .chat-message:has(.chat-img):not(:has(.img-cap)) .chat-img { box-shadow:0 6px 18px rgba(0,0,0,.32), 0 1px 4px rgba(0,0,0,.2); margin-bottom:2px; }
-        #chatModal .chat-message:has(.chat-img):not(:has(.img-cap)) small { color:var(--text-secondary,#64748b) !important; padding:0 4px; }
+        #chatModal .chat-message:is(:has(.chat-img),:has(.vidmsg)):not(:has(.img-cap)) { background:transparent !important; box-shadow:none !important; border:none !important; padding:0 !important; }
+        #chatModal .chat-message:is(:has(.chat-img),:has(.vidmsg)):not(:has(.img-cap)) :is(.chat-img,.vidmsg) { box-shadow:0 6px 18px rgba(0,0,0,.32), 0 1px 4px rgba(0,0,0,.2); margin-bottom:2px; }
+        #chatModal .chat-message:is(:has(.chat-img),:has(.vidmsg)):not(:has(.img-cap)) small { color:var(--text-secondary,#64748b) !important; padding:0 4px; }
+        #chatModal .chat-message.has-rx:is(:has(.chat-img),:has(.vidmsg)):not(:has(.img-cap)) { margin-bottom:14px; padding-inline:0 !important; }
+        #chatModal .chat-message:is(:has(.chat-img),:has(.vidmsg)):not(:has(.img-cap)) .rx-row { bottom:-4px !important; inset-inline-start:8px !important; }
         @media (max-width:430px) { .chat-hd { gap:5px; padding:10px 8px 9px; } .chat-hd .chat-hd-btn { width:33px; height:33px; font-size:.82rem; } .chat-av { flex-basis:38px; height:38px; } }
         body.dark-mode .chat-bottom, body.dark-mode .chat-hd { background:var(--card); border-color:var(--border); }
         body.dark-mode #chatModal .chat-container { background-image:radial-gradient(rgba(255,255,255,.035) 1px, transparent 1.2px); }
@@ -11343,6 +11345,10 @@ window.openVideoViewer = function (url, name, startAt) {
             </div>
         </div>`;
     document.body.appendChild(v);
+    const fsOff = () => { try { if (window.BCNative && BCNative.videoFs) BCNative.videoFs(false, false); else { if (document.fullscreenElement) document.exitFullscreen(); if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } } catch (e) {} };
+    const fsOn = land => { try { if (window.BCNative && BCNative.videoFs) BCNative.videoFs(true, !!land); else { (document.documentElement.requestFullscreen || (() => Promise.reject()))().then(() => { if (land && screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape'); }).catch(() => {}); } } catch (e) {} };
+    fsOn(false);
+    try { const mo = new MutationObserver(() => { if (!document.getElementById('vidViewer')) { mo.disconnect(); fsOff(); } }); mo.observe(document.body, { childList: true }); } catch (e) {}
     $id('vvN').textContent = name || '';
     const vd = $id('vvV'), big = $id('vvBig'), bar = $id('vvBar');
     const fmt = x => { x = Math.max(0, Math.floor(x || 0)); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); };
@@ -11352,7 +11358,7 @@ window.openVideoViewer = function (url, name, startAt) {
     const showBar = () => { bar.style.opacity = '1'; clearTimeout(hideT); if (!vd.paused) hideT = setTimeout(() => { bar.style.opacity = '0'; }, 2800); };
     const toggle = () => { if (vd.paused) vd.play().catch(() => {}); else vd.pause(); };
     vd.onplay = () => { paintP(); showBar(); }; vd.onpause = () => { paintP(); showBar(); };
-    vd.ontimeupdate = upd; vd.onloadedmetadata = () => { if (startAt) { try { vd.currentTime = startAt; } catch (e) {} } upd(); };
+    vd.ontimeupdate = upd; vd.onloadedmetadata = () => { if (vd.videoWidth > vd.videoHeight) fsOn(true); if (startAt) { try { vd.currentTime = startAt; } catch (e) {} } upd(); };
     vd.onended = () => { vd.currentTime = 0; paintP(); };
     vd.onerror = () => showToast(t('voice_fail'), 'warning');
     big.onclick = toggle; $id('vvP').onclick = toggle;
@@ -11370,7 +11376,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261226-0030';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261226-0100';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
