@@ -11292,7 +11292,13 @@ function cwBuild(th) {
     const out = cwPickOut(th.a, wall), out2 = cwRatio('#ffffff', cwMix(out, '#ffffff', 0.1)) >= 4.5 ? cwMix(out, '#ffffff', 0.1) : out;
     const wInk = dark ? '#cbd5e1' : '#475569';
     const bg = (th.p ? cwTile(dark ? '#ffffff' : cwMix(th.a, '#000000', 0.25)) + ',' : '') + `linear-gradient(160deg,${th.c[0]},${th.c[1]})`;
-    return `#chatModal .chat-container{background-color:${wall} !important;background-image:${bg} !important;background-size:${th.p ? '144px 144px,' : ''}cover !important;background-attachment:local !important;}
+    const bar = dark ? cwMix(wall, '#000000', 0.22) : cwMix(wall, '#ffffff', 0.6);
+    const ink = dark ? '#f1f5f9' : '#0f172a', ink2 = dark ? '#94a3b8' : '#64748b', brd = dark ? 'rgba(255,255,255,.12)' : 'rgba(15,23,42,.10)';
+    return `#chatModal{--card:${bar};--bg:${bar};--bg2:${dark ? cwMix(wall, '#ffffff', 0.10) : cwMix(wall, '#ffffff', 0.35)};--text:${ink};--text-secondary:${ink2};--text-mid:${ink2};--border-light:${brd};--border:${brd};color:${ink};}
+#chatModal .modal-sheet,#chatModal .chat-hd,#chatModal .chat-bottom{background:${bar} !important;color:${ink};}
+#chatModal .chat-hd,#chatModal .chat-bottom{border-color:${brd} !important;}
+#chatModal .chat-input-area{background:${dark ? cwMix(wall, '#ffffff', 0.10) : '#ffffff'} !important;}
+#chatModal .chat-container{background-color:${wall} !important;background-image:${bg} !important;background-size:${th.p ? '144px 144px,' : ''}cover !important;background-attachment:local !important;}
 #chatModal .chat-message.emp{background:linear-gradient(135deg,${out},${out2}) !important;color:#fff !important;box-shadow:0 3px 10px ${cwMix(out, '#000000', 0.4)}55 !important;}
 #chatModal .chat-message.admin{background:${inBg} !important;color:${inInk} !important;box-shadow:0 2px 8px rgba(0,0,0,${dark ? '.4' : '.12'}) !important;border:1px solid ${dark ? 'rgba(255,255,255,.10)' : 'rgba(15,23,42,.10)'} !important;}
 #chatModal .chat-message.admin a{color:${dark ? '#7dd3fc' : '#1d4ed8'};}
@@ -11311,7 +11317,7 @@ function cwName(th) { return th.n[currentLang === 'en' ? 1 : currentLang === 'fr
 function cwSwatch(th) {
     if (!th.c) return 'background:repeating-conic-gradient(#e2e8f0 0 25%,#f8fafc 0 50%) 50%/12px 12px;';
     const dark = !!th.d, wall = cwMix(th.c[0], th.c[1], .5);
-    const pat = th.p ? cwTile(dark ? '#ffffff' : cwMix(th.a, '#000000', .25)).replace('stroke-opacity%3D%22.16%22', 'stroke-opacity%3D%22.4%22') + ' 0 0/72px 72px,' : '';
+    const pat = th.p ? cwTile(dark ? '#ffffff' : cwMix(th.a, '#000000', .25)).replace('stroke-opacity%3D%22.16%22', 'stroke-opacity%3D%22.45%22').replace(/^url\("(.*)"\)$/, "url('$1')") + ' 0 0/72px 72px,' : '';
     return `background:${pat}linear-gradient(160deg,${th.c[0]},${th.c[1]});`;
 }
 function openChatThemes() {
@@ -11483,7 +11489,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261226-0130';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261226-0200';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
