@@ -10446,7 +10446,6 @@ function chatBubble(m, cont, last) {
     if (m.type === 'image') {
         inner = `<img class="chat-img" style="pointer-events:auto;max-width:200px;max-height:200px;border-radius:10px;cursor:pointer;display:block;margin-bottom:4px;-webkit-touch-callout:none;">`;
         if (m.caption) inner += `<div class="img-cap">${linkifyHtml(m.caption)}</div>`;
-        else if (m.fileName && !/^image-\d+(?:-\d+)?\.\w+$/.test(m.fileName)) inner += `<small style="opacity:0.7;">${hlText(m.fileName)}</small>`;
     } else if (m.type === 'file') {
         const ext = (m.fileName || '').split('.').pop().toLowerCase();
         const icon = { pdf: 'fa-file-pdf', doc: 'fa-file-word', docx: 'fa-file-word', xls: 'fa-file-excel', xlsx: 'fa-file-excel', mp3: 'fa-file-audio', mp4: 'fa-file-video' }[ext] || 'fa-file';
@@ -11366,7 +11365,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261225-2345';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261226-0000';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
