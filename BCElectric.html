@@ -1378,9 +1378,9 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
         .chat-call.a { background:linear-gradient(135deg,#22c55e,#16a34a) !important; }
         .chat-call.v { background:linear-gradient(135deg,#3b82f6,#1d4ed8) !important; }
         .chat-wrap { position:relative; flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
-        #chatModal .chat-container { flex:1 1 auto; height:auto; min-height:0; margin:0; border:none; border-radius:0; padding:14px 12px 10px; gap:8px;
-            background-color:var(--bg2); background-image:radial-gradient(rgba(30,58,138,.06) 1px, transparent 1.2px); background-size:18px 18px; }
-        .chat-bottom { flex:0 0 auto; padding:8px 10px calc(10px + env(safe-area-inset-bottom)); background:var(--bg2); border-top:none; }
+        #chatModal .chat-container { flex:1 1 auto; height:auto; min-height:0; margin:0; border:none; border-radius:0; padding:14px 12px 10px; gap:8px; background:transparent; }
+        #chatModal > .modal-sheet { background-color:var(--bg2); background-image:radial-gradient(rgba(30,58,138,.06) 1px, transparent 1.2px); background-size:18px 18px; }
+        .chat-bottom { flex:0 0 auto; padding:8px 10px calc(10px + env(safe-area-inset-bottom)); background:transparent; border:none; box-shadow:none; }
         #chatModal #replyStrip { margin:0 2px 8px; }
         .chat-fab { position:absolute; bottom:12px; inset-inline-end:14px; width:38px; height:38px; border-radius:50%; border:1px solid var(--border-light); background:var(--card); color:var(--accent,#3b82f6); box-shadow:0 4px 14px rgba(0,0,0,.16); cursor:pointer; display:none; align-items:center; justify-content:center; z-index:2; }
         .chat-fab.show { display:flex; }
@@ -1407,8 +1407,8 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
         #chatModal .chat-message:is(:has(.chat-img),:has(.vidmsg)):not(:has(.img-cap)) .rx-row { bottom:-4px !important; inset-inline-start:8px !important; }
         @media (max-width:430px) { .chat-hd { gap:5px; padding:10px 8px 9px; } .chat-hd .chat-hd-btn { width:33px; height:33px; font-size:.82rem; } .chat-av { flex-basis:38px; height:38px; } }
         body.dark-mode .chat-hd { background:var(--card); border-color:var(--border); }
-        body.dark-mode .chat-bottom { background:var(--bg2); }
-        body.dark-mode #chatModal .chat-container { background-image:radial-gradient(rgba(255,255,255,.035) 1px, transparent 1.2px); }
+        body.dark-mode .chat-bottom { background:transparent; }
+        body.dark-mode #chatModal > .modal-sheet { background-image:radial-gradient(rgba(255,255,255,.035) 1px, transparent 1.2px); }
         .chat-hd-btn { flex:0 0 auto; width:36px; height:36px; border-radius:50%; border:1px solid var(--border-light); background:var(--bg2); color:var(--text-mid,#64748b); cursor:pointer; font-size:.88rem; display:inline-flex; align-items:center; justify-content:center; }
         #chatSearchBar { display:none; align-items:center; gap:4px; margin:8px 12px 0; flex:0 0 auto; padding:4px 8px; border-radius:50px; background:var(--card); border:1.5px solid var(--border); }
         #chatSearchBar input { flex:1; min-width:0; border:none; outline:none; background:transparent; color:var(--text); font-family:inherit; font-size:.86rem; padding:7px 6px; }
@@ -10227,10 +10227,33 @@ function hlText(raw) {
 }
 
 // ─── فتح المحادثات ───
+// مجموعة بإرسال معطَّل: الموظف يقرأ فقط (المدير يرسل دائمًا)
+function chatBlocked(quiet) {
+    const g = _chatCtx ? _groups[_chatCtx.gid] : null;
+    const b = !isAdmin && g && g.noSend;
+    if (b && !quiet) showToast(dt('cx_nosend_bar'), 'warning');
+    return !!b;
+}
+function chatLockSync() {
+    const bot = document.querySelector('#chatModal .chat-bottom'); if (!bot) return;
+    const area = bot.querySelector('.chat-input-area'), blk = chatBlocked(true);
+    let bar = $id('noSendBar');
+    if (blk) {
+        if (!bar) { bar = document.createElement('div'); bar.id = 'noSendBar'; bar.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 14px;border-radius:18px;background:var(--card);color:var(--text-secondary);font-size:.8rem;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.12);'; bot.appendChild(bar); }
+        bar.innerHTML = '<i class="fas fa-comment-slash" style="color:#ef4444;"></i> ' + dt('cx_nosend_bar');
+        if (area) area.style.display = 'none';
+        ['composePrev', 'replyStrip', 'pasteBox'].forEach(i => { const e = $id(i); if (e) e.style.display = 'none'; });
+    } else {
+        if (bar) bar.remove();
+        if (area) area.style.display = '';
+    }
+}
+Object.assign(DT, { cx_nosend: ['تعطيل إرسال الموظفين', 'Disable employee sending', 'Désactiver l\'envoi des employés'], cx_nosend_sub: ['يقرؤون فقط ولا يرسلون', 'Read-only for employees', 'Lecture seule pour les employés'], cx_nosend_bar: ['عطّل المدير الإرسال في هذه المجموعة', 'Management disabled sending in this group', 'La direction a désactivé l\'envoi dans ce groupe'] });
 function chatResetUI() {
     clearReply(); try { composePrevClear(); pasteClear(); } catch (e) {}
     _chatQ = ''; _chatHits = []; _chatHitI = -1; _chatShown = CHAT_PAGE; _chatForceBottom = true;
     const b = $id('chatSearchBar'), i = $id('chatSearchInp'); if (b) b.style.display = 'none'; if (i) i.value = '';
+    try { chatLockSync(); } catch (e) {}
 }
 // تثبيت العرض عند آخر رسالة أثناء فتح الدردشة: تأخر وصول الرسائل/الصور لا يرفع الصفحة
 (function () {
@@ -10650,6 +10673,7 @@ function chatNotify(message, fileKind, now) {
     return database.ref('notifications').push(Object.assign({ type: 'group_message', groupId: gid, groupName: g.name || '', senderId: sk, senderName: myLabel(), forAdmin: !isAdmin, forEmployees: rec }, base));
 }
 async function sendFile(input, caption) {
+    if (chatBlocked()) { try { input.value = ''; } catch (e) {} return; }
     const files = Array.from(input.files || []);
     if (!files.length) return;
     input.value = '';
@@ -10872,12 +10896,14 @@ function actToggle(ev) { ev && ev.preventDefault(); const a = actArea(); if (a) 
 if (window.visualViewport) window.visualViewport.addEventListener('resize', () => setTimeout(actSync, 60));
 window.addEventListener('resize', () => setTimeout(actSync, 60));
 async function sendPasted() {
+    if (chatBlocked()) return;
     const inp = $id('chatInput'), caption = (inp && inp.value || '').trim(), files = _pasteFiles.slice();
     _pasteFiles = []; if (inp) inp.value = ''; pasteRender(); try { typingStop(); composePrevClear(); } catch (e) {}
     await sendFile({ files, value: '' }, caption);
     files.forEach(f => { try { URL.revokeObjectURL(f._url); } catch (e) {} });
 }
 function sendMessage() {
+    if (chatBlocked()) return;
     if (_pasteFiles.length) { sendPasted(); return; }
     const txt = $id('chatInput')?.value.trim();
     if (!txt) return;
@@ -10897,7 +10923,7 @@ function startGroupsListener() {
         refreshEmpChatBadge(); refreshChatHubBadge();
         if ($id('chatHubModal')) chatHubRender();
         if (_chatCtx && _groups[_chatCtx.gid]) {
-            chatHdFill();
+            chatHdFill(); try { chatLockSync(); } catch (e) {}
         }
     });
 }
@@ -11189,6 +11215,7 @@ function openGroupEditor(gid, preset) {
             <button type="button" class="btn btn-outline btn-sm" id="geAll">${dt('cx_all')}</button>
         </div>
         <div class="ch-list" id="geList" style="max-height:40vh;"></div>
+        <label class="cs-row" style="cursor:pointer;margin-top:10px;"><div class="cs-ic" style="background:#ef444422;color:#ef4444;"><i class="fas fa-comment-slash"></i></div><div class="ch-tx"><b>${dt('cx_nosend')}</b><span>${dt('cx_nosend_sub')}</span></div><input type="checkbox" id="geNoSend" ${g && g.noSend ? 'checked' : ''}></label>
         <div style="display:flex;gap:8px;margin-top:12px;">
             ${g ? `<button class="btn btn-outline" id="geDel" style="color:var(--danger);border-color:var(--danger);"><i class="fas fa-trash"></i></button>` : ''}
             <button class="btn btn-outline" style="flex:1;" id="geCancel">${t('cancel') || 'إلغاء'}</button>
@@ -11207,8 +11234,9 @@ function openGroupEditor(gid, preset) {
         const name = $id('geName').value.trim(), members = {};
         o.querySelectorAll('.ge-ck:checked').forEach(c => { members[String(c.value)] = c.dataset.nm; });
         if (!name || !Object.keys(members).length) { showToast(dt('cx_need_name'), 'warning'); return; }
-        if (g) database.ref('groups/' + gid).update({ name, members });
-        else { const id = 'g' + Date.now().toString(36); database.ref('groups/' + id).set({ name, members, createdAt: Date.now(), createdBy: 'admin' }); if (preset) setTimeout(() => { try { openGroupChat(id); } catch (e) {} }, 700); }
+        const noSend = $id('geNoSend').checked ? true : null;
+        if (g) database.ref('groups/' + gid).update({ name, members, noSend });
+        else { const id = 'g' + Date.now().toString(36); database.ref('groups/' + id).set({ name, members, noSend, createdAt: Date.now(), createdBy: 'admin' }); if (preset) setTimeout(() => { try { openGroupChat(id); } catch (e) {} }, 700); }
         o.remove(); playSnd('send');
     };
     if (g) $id('geDel').onclick = () => {
@@ -11296,11 +11324,11 @@ function cwBuild(th) {
     const bar = dark ? cwMix(wall, '#000000', 0.22) : cwMix(wall, '#ffffff', 0.6);
     const ink = dark ? '#f1f5f9' : '#0f172a', ink2 = dark ? '#94a3b8' : '#64748b', brd = dark ? 'rgba(255,255,255,.12)' : 'rgba(15,23,42,.10)';
     return `#chatModal{--card:${bar};--bg:${bar};--bg2:${dark ? cwMix(wall, '#ffffff', 0.10) : cwMix(wall, '#ffffff', 0.35)};--text:${ink};--text-secondary:${ink2};--text-mid:${ink2};--border-light:${brd};--border:${brd};color:${ink};}
-#chatModal .modal-sheet,#chatModal .chat-hd{background:${bar} !important;color:${ink};}
+#chatModal .chat-hd{background:${bar} !important;color:${ink};}
 #chatModal .chat-hd{border-color:${brd} !important;}
-#chatModal .chat-bottom{background:${wall} !important;border:none !important;}
 #chatModal .chat-input-area{background:${dark ? cwMix(wall, '#ffffff', 0.10) : '#ffffff'} !important;}
-#chatModal .chat-container{background-color:${wall} !important;background-image:${bg} !important;background-size:${th.p ? '144px 144px,' : ''}cover !important;background-attachment:local !important;}
+#chatModal > .modal-sheet{background-color:${wall} !important;background-image:${bg} !important;background-size:${th.p ? '144px 144px,' : ''}cover !important;}
+#chatModal .chat-container,#chatModal .chat-bottom{background:transparent !important;border:none !important;}
 #chatModal .chat-message.emp{background:linear-gradient(135deg,${out},${out2}) !important;color:#fff !important;box-shadow:0 3px 10px ${cwMix(out, '#000000', 0.4)}55 !important;}
 #chatModal .chat-message.admin{background:${inBg} !important;color:${inInk} !important;box-shadow:0 2px 8px rgba(0,0,0,${dark ? '.4' : '.12'}) !important;border:1px solid ${dark ? 'rgba(255,255,255,.10)' : 'rgba(15,23,42,.10)'} !important;}
 #chatModal .chat-message.admin a{color:${dark ? '#7dd3fc' : '#1d4ed8'};}
@@ -11493,7 +11521,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261226-0230';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261226-0300';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -11581,6 +11609,7 @@ function voiceUI(rec) {
     document.getElementById('voiceLbl').textContent = rec ? t('voice_recording') : '';
 }
 async function voiceStart() {
+    if (chatBlocked()) return;
     if (_vr) return;
     if (!window.MediaRecorder || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { showToast(t('voice_unsupported'), 'warning'); return; }
     let stream;
@@ -11673,9 +11702,11 @@ const IMG_URL_RE = /\.(jpe?g|png|gif|webp|bmp|avif|svg)(\?[^#]*)?(#.*)?$/i;
 const VID_URL_RE = /\.(mp4|mov|webm|m4v|3gp|mkv|ogv|m3u8|mpd)(\?[^#]*)?(#.*)?$/i;
 
 // تحميل مشغّلات HLS/DASH عند الحاجة فقط (المتصفحات/WebView لا تشغّل m3u8 وmpd مباشرة)
+const BC_BLANK_POSTER = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const _scrP = {};
 function bcLoadScript(src) { return _scrP[src] || (_scrP[src] = new Promise((res, rej) => { const e = document.createElement('script'); e.src = src; e.onload = res; e.onerror = () => { delete _scrP[src]; rej(new Error('load')); }; document.head.appendChild(e); })); }
 async function bcSetVideoSrc(vd, url) {
+    vd.poster = BC_BLANK_POSTER;
     try { if (vd._hls) { vd._hls.destroy(); vd._hls = null; } if (vd._dash) { vd._dash.reset(); vd._dash = null; } } catch (e) {}
     const clean = String(url).split('#')[0].split('?')[0].toLowerCase();
     try {
