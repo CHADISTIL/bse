@@ -10121,7 +10121,7 @@ function showMessageMenu(m) {
     document.getElementById('msgMenu')?.remove();
     const items = [];
     if (m.type !== 'call' && m.id) items.push(`<button class="btn btn-outline btn-block" style="margin-bottom:8px;" id="msgMenuReply"><i class="fas fa-reply"></i> ${dt('cx_reply')}</button>`);
-    if (m.type !== 'image' && m.type !== 'file' && m.type !== 'audio' && m.text && (isAdmin || !VID_URL_RE.test(bcFirstTok(String(m.text))))) items.push(`<button class="btn btn-outline btn-block" style="margin-bottom:8px;" id="msgMenuCopy"><i class="fas fa-copy"></i> ${t('copy_text')}</button>`);
+    if (m.type !== 'image' && m.type !== 'file' && (m.type !== 'audio' || (m._lnk && isAdmin)) && m.text && (isAdmin || !VID_URL_RE.test(bcFirstTok(String(m.text))))) items.push(`<button class="btn btn-outline btn-block" style="margin-bottom:8px;" id="msgMenuCopy"><i class="fas fa-copy"></i> ${t('copy_text')}</button>`);
     if (canEditMsg(m)) items.push(`<button class="btn btn-outline btn-block" style="margin-bottom:8px;" id="msgMenuEdit"><i class="fas fa-pen"></i> ${t('msg_edit')}</button>`);
     if (isAdmin) items.push(`<button class="btn btn-danger btn-block" style="margin-bottom:8px;" id="msgMenuDel"><i class="fas fa-trash"></i> ${t('delete') || 'حذف'}</button>`);
     const _me = rxKey(), _mine = m.reactions && m.reactions[_me];
@@ -10219,7 +10219,7 @@ function msgSnippet(m) {
     if (m.type === 'audio') return t('voice_msg') + ' ' + voiceFmt(m.duration);
     const tx = String(m.text || ''), mu = tx.match(/^\s*(https?:\/\/[^\s<>"']+)\s*$/i);
     if (mu) { try { const u = trimUrl(mu[1]), h = new URL(u).hostname.replace(/^www\./, ''), N = NTX[currentLang] || NTX.ar;
-        if (VID_URL_RE.test(u)) return N.video; if (IMG_URL_RE.test(u)) return N.photo; if (/(^|\.)(youtube\.com|youtu\.be)$/.test(h)) return N.yt;
+        if (VID_URL_RE.test(u)) return N.video; if (AUD_URL_RE.test(u)) return t('voice_msg'); if (IMG_URL_RE.test(u)) return N.photo; if (/(^|\.)(youtube\.com|youtu\.be)$/.test(h)) return N.yt;
         return (h === 'play.google.com' && /\/store\/apps\/details/.test(u)) ? N.appx : N.link(h); } catch (e) {} }
     return tx.slice(0, 90);
 }
@@ -10477,6 +10477,7 @@ function chatSenderAvatar(m) {
 }
 function chatBubble(m, cont, last) {
     if (m.type === 'call') return renderCallLogItem(m);
+    { const _al = audioLinkOf(m); if (_al) m = Object.assign({}, m, { type: 'audio', fileData: _al, duration: 0, _lnk: 1 }); }
     const div = document.createElement('div');
     div.className = `chat-message ${m.sender === 'employee' ? 'emp' : 'admin'}`;
     div.dataset.mid = m.id || '';
@@ -10535,6 +10536,7 @@ function chatBubble(m, cont, last) {
     const rxh = reactionChips(m);
     if (rxh) { div.insertAdjacentHTML('beforeend', rxh); div.classList.add('has-rx'); div.querySelectorAll('.rx-chip').forEach(c => { c.onclick = ev => { ev.stopPropagation(); showReactors(m, c.dataset.rx); }; c.addEventListener('touchstart', ev => ev.stopPropagation(), { passive: true }); }); }
     const vm = div.querySelector('.vmsg'); if (vm) voiceBind(vm);
+    if (vm && m._lnk) { try { const pa = new Audio(); pa.preload = 'metadata'; pa.onloadedmetadata = () => { if (isFinite(pa.duration)) { const tt = vm.querySelector('.vt'); if (tt && tt.textContent === voiceFmt(0)) tt.textContent = voiceFmt(pa.duration); } }; pa.src = m.fileData; } catch (e) {} }
     const im = div.querySelector('.chat-img');
     if (im) { im.src = m.fileData; im.onclick = () => { if (div._lp) return; openImageViewer(m.fileData, m.fileName); }; }
     const vidm = div.querySelector('.vidmsg'); if (vidm) vidBind(vidm, m);
@@ -10725,7 +10727,7 @@ function composePrevUpdate() {
     const inp = $id('chatInput'), box = $id('composePrev'); if (!inp || !box) return;
     const u = bcFirstTok(String(inp.value || ''));
     if (!u) { composePrevClear(); return; }
-    if (u === _cpDismissed || VID_URL_RE.test(u) || IMG_URL_RE.test(u)) { composePrevClear(true); return; }
+    if (u === _cpDismissed || VID_URL_RE.test(u) || AUD_URL_RE.test(u) || IMG_URL_RE.test(u)) { composePrevClear(true); return; }
     if (u === _cpUrl) return;
     _cpUrl = u; clearTimeout(_cpTm);
     _cpTm = setTimeout(async () => {
@@ -11533,7 +11535,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261226-0345';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261226-0400';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -11710,6 +11712,12 @@ function fmtPhone(p) {
     if (m) return '+213 ' + m[1] + ' ' + m[2] + ' ' + m[3] + ' ' + m[4] + ' ' + m[5];
     return p;
 }
+const AUD_URL_RE = /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|weba|amr)(\?[^#]*)?(#.*)?$/i;
+function audioLinkOf(m) {
+    if (!m || (m.type && m.type !== 'text') || !m.text) return '';
+    const mu = String(m.text).match(/^\s*(https?:\/\/[^\s<>"']+)\s*$/i);
+    return (mu && AUD_URL_RE.test(mu[1])) ? mu[1] : '';
+}
 const IMG_URL_RE = /\.(jpe?g|png|gif|webp|bmp|avif|svg)(\?[^#]*)?(#.*)?$/i;
 const VID_URL_RE = /\.(mp4|mov|webm|m4v|3gp|mkv|ogv|m3u8|mpd)(\?[^#]*)?(#.*)?$/i;
 
@@ -11771,6 +11779,7 @@ async function linkNotifText(txt) {
     try { host = new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return txt; }
     let label;
     if (VID_URL_RE.test(u)) label = N.video;
+    else if (AUD_URL_RE.test(u)) label = t('voice_msg');
     else if (IMG_URL_RE.test(u)) label = N.photo;
     else if (/(^|\.)(youtube\.com|youtu\.be)$/.test(host)) label = N.yt;
     else if (host === 'play.google.com' && /\/store\/apps\/details/.test(u)) {
