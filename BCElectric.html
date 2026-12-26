@@ -278,8 +278,9 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
         .lpv.app .apb{display:flex;align-items:center;justify-content:space-between;margin-top:11px;gap:10px}
         .lpv.app .apb em{font-style:normal;font-size:.7rem;font-weight:700;opacity:.85}
         .lpv.app .apb u{flex:1;text-decoration:none;text-align:center;border-radius:20px;padding:8px 12px;font-size:.78rem;font-weight:800;color:#fff;background:linear-gradient(135deg,#0f9d58,#34a853);display:flex;align-items:center;justify-content:center;gap:7px}
-        .vidmsg{position:relative;width:280px;max-width:100%;border-radius:14px;overflow:hidden;background:#0b1220;margin-bottom:4px;direction:ltr;-webkit-touch-callout:none}
-        .vidmsg video{display:block;width:100%;height:auto;min-height:130px;max-height:300px;object-fit:contain;background:#0b1220}
+        .vidmsg{position:relative;width:280px;max-width:100%;border-radius:14px;overflow:hidden;background:transparent;margin-bottom:4px;direction:ltr;-webkit-touch-callout:none}
+        .vidmsg video{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:300px;object-fit:cover;background:rgba(148,163,184,.22)}
+        .vidmsg.vm-ready video{background:transparent}
         .vidmsg .vbig{position:absolute;left:50%;top:calc(50% - 16px);transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#fff;background:linear-gradient(135deg,var(--primary-mid,#1e3a8a),var(--primary-light,#2563eb));box-shadow:0 6px 18px rgba(0,0,0,.4);transition:opacity .2s,transform .15s}
         .vidmsg .vbig i{margin-left:3px}
         .vidmsg.playing .vbig{opacity:0;pointer-events:none}
@@ -1379,6 +1380,12 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
         .chat-call.v { background:linear-gradient(135deg,#3b82f6,#1d4ed8) !important; }
         .chat-wrap { position:relative; flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
         #chatModal .chat-container { flex:1 1 auto; height:auto; min-height:0; margin:0; border:none; border-radius:0; padding:14px 12px 10px; gap:8px; background:transparent; }
+        #chatModal > .modal-sheet { position:relative; }
+        #chatModal .chat-bottom { position:absolute; left:0; right:0; bottom:0; z-index:6; pointer-events:none; }
+        #chatModal .chat-bottom > * { pointer-events:auto; }
+        #chatModal .chat-container { padding-bottom:calc(var(--cbH,74px) + 10px) !important; }
+        #chatModal #chatToBottom { bottom:calc(var(--cbH,74px) + 12px); }
+        #chatModal #typingRow { bottom:calc(var(--cbH,74px) + 10px); }
         #chatModal > .modal-sheet { background-color:var(--bg2); background-image:radial-gradient(rgba(30,58,138,.06) 1px, transparent 1.2px); background-size:18px 18px; }
         .chat-bottom { flex:0 0 auto; padding:8px 10px calc(10px + env(safe-area-inset-bottom)); background:transparent; border:none; box-shadow:none; }
         #chatModal #replyStrip { margin:0 2px 8px; }
@@ -2743,7 +2750,7 @@ function playSnd(n) {
     document.addEventListener('pointerdown', unlock, true); document.addEventListener('keydown', unlock, true);
 })();
 function showToast(msg, type='success', title='', duration=3200) {
-    if (type === 'danger' || type === 'warning') playSnd('popup');
+    if (type === 'danger' || type === 'warning' || type === 'info') playSnd('popup');
     const icons = { success:'fa-check-circle', warning:'fa-exclamation-triangle', danger:'fa-times-circle', info:'fa-info-circle', purple:'fa-star' };
     const container = document.getElementById('toastContainer');
     const el = document.createElement('div');
@@ -2793,8 +2800,6 @@ function showAppDialog({ icon, iconBg, title, msg, type='confirm', placeholder='
 }
 function closeAppDialog() { document.getElementById('appDialogOverlay').classList.remove('show'); }
 
-// صوت تنبيه لكل نافذة تُنشأ ديناميكيًا (إشعارات، تأكيدات، حالة الحساب…)
-try { new MutationObserver(ms => { for (const mu of ms) for (const n of mu.addedNodes) { if (n.nodeType === 1 && n.classList && n.classList.contains('modal') && n.id !== 'chatModal') { playSnd('popup'); return; } } }).observe(document.body, { childList: true }); } catch (e) {}
 
 // ═══════════════════════════════════════════════════════════════
 // FIREBASE INIT & GLOBALS
@@ -4867,7 +4872,7 @@ function renderSuspStatus() {
 function showSuspendedNotice(emp) {
     if (!emp) return;
     closeSuspNotice();
-    _suspEmp = emp;
+    _suspEmp = emp; playSnd('popup');
     if (emp.fired) {
         const f = document.createElement('div');
         f.className = 'modal modal-center'; f.id = 'suspendedModal'; f.style.display = 'flex'; f.style.zIndex = '4000';
@@ -5144,7 +5149,7 @@ function checkNegativePoints(emp) {
         return `<tr><td>${d}</td><td>${st}</td><td>${r.rating || '-'}</td><td class="${pts >= 0 ? 'score-positive' : 'score-negative'}">${pts >= 0 ? '+' : ''}${pts}</td></tr>`;
     }).join('');
     const m = document.createElement('div');
-    m.className = 'modal modal-center'; m.id = 'negPointsModal'; m.style.display = 'flex';
+    m.className = 'modal modal-center'; m.id = 'negPointsModal'; m.style.display = 'flex'; playSnd('popup');
     m.innerHTML = `<div class="modal-dialog">
         <div style="text-align:center; margin-bottom:16px;">
             <div style="width:64px; height:64px; background:linear-gradient(135deg,#b91c1c,var(--danger)); border-radius:var(--r-xl); display:flex; align-items:center; justify-content:center; margin:0 auto 12px; box-shadow:var(--sh-lg);">
@@ -10249,7 +10254,13 @@ function chatLockSync() {
     }
 }
 Object.assign(DT, { cx_nosend: ['تعطيل إرسال الموظفين', 'Disable employee sending', 'Désactiver l\'envoi des employés'], cx_nosend_sub: ['يقرؤون فقط ولا يرسلون', 'Read-only for employees', 'Lecture seule pour les employés'], cx_nosend_bar: ['عطّل المدير الإرسال في هذه المجموعة', 'Management disabled sending in this group', 'La direction a désactivé l\'envoi dans ce groupe'] });
+function chatBottomWatch() {
+    const b = document.querySelector('#chatModal .chat-bottom'), m = $id('chatModal'); if (!b || !m || b._cw) return; b._cw = 1;
+    const set = () => { const h = b.offsetHeight; if (h) m.style.setProperty('--cbH', h + 'px'); };
+    try { new ResizeObserver(set).observe(b); } catch (e) {} set();
+}
 function chatResetUI() {
+    try { chatBottomWatch(); } catch (e) {}
     clearReply(); try { composePrevClear(); pasteClear(); } catch (e) {}
     _chatQ = ''; _chatHits = []; _chatHitI = -1; _chatShown = CHAT_PAGE; _chatForceBottom = true;
     const b = $id('chatSearchBar'), i = $id('chatSearchInp'); if (b) b.style.display = 'none'; if (i) i.value = '';
@@ -11521,7 +11532,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261226-0300';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261226-0330';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -11707,6 +11718,11 @@ const _scrP = {};
 function bcLoadScript(src) { return _scrP[src] || (_scrP[src] = new Promise((res, rej) => { const e = document.createElement('script'); e.src = src; e.onload = res; e.onerror = () => { delete _scrP[src]; rej(new Error('load')); }; document.head.appendChild(e); })); }
 async function bcSetVideoSrc(vd, url) {
     vd.poster = BC_BLANK_POSTER;
+    if (!vd._vmw) { vd._vmw = 1; vd.addEventListener('loadedmetadata', () => {
+        const box = vd.closest && vd.closest('.vidmsg'); if (!box || !vd.videoWidth || !vd.videoHeight) return;
+        const ar = vd.videoWidth / vd.videoHeight, h = Math.min(300, 280 / ar), w = Math.min(280, h * ar);
+        vd.style.aspectRatio = vd.videoWidth + '/' + vd.videoHeight; vd.style.objectFit = 'contain'; box.style.width = Math.round(w) + 'px'; box.classList.add('vm-ready');
+    }); }
     try { if (vd._hls) { vd._hls.destroy(); vd._hls = null; } if (vd._dash) { vd._dash.reset(); vd._dash = null; } } catch (e) {}
     const clean = String(url).split('#')[0].split('?')[0].toLowerCase();
     try {
@@ -11718,7 +11734,7 @@ async function bcSetVideoSrc(vd, url) {
             if (window.dashjs) { const d = dashjs.MediaPlayer().create(); vd._dash = d; d.initialize(vd, url, false); return; }
         }
     } catch (e) {}
-    vd.src = url;
+    vd.src = (/^https?:/i.test(url) && url.indexOf('#') < 0) ? url + '#t=0.1' : url;   // يعرض أول لقطة كمعاينة بدل خلفية فارغة
 }
 function trimUrl(u) { return u.replace(/[).,;!?،؛\]]+$/, ''); }
 // سلسلة بدائل أيقونة الموقع: /favicon.ico ثم أيقونة الصفحة عبر الـ Worker ثم الإخفاء
