@@ -1358,6 +1358,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
         .chat-message.flash { animation:msgFlash 1.4s ease; }
         @keyframes msgFlash { 0%,60% { box-shadow:0 0 0 3px var(--accent,#3b82f6); } 100% { box-shadow:none; } }
         .swp-ico { position:absolute; left:-40px; top:50%; transform:translateY(-50%) scale(.6); width:30px; height:30px; border-radius:50%; background:var(--accent-glow,#dbeafe); color:var(--accent,#3b82f6); display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity .12s,transform .12s; font-size:.8rem; pointer-events:none; }
+        .chat-message.swl .swp-ico { left:auto; right:-40px; }
         .chat-message.swp .swp-ico { opacity:1; transform:translateY(-50%) scale(1); }
         mark.shl { background:#fde047; color:#111; border-radius:3px; padding:0 1px; }
         .chat-message.shit-cur { box-shadow:0 0 0 2px #f59e0b; }
@@ -10338,23 +10339,25 @@ function chatScrollToMsg(id) {
     el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
     setTimeout(() => el.classList.remove('flash'), 1500);
 }
-// سحب الرسالة إلى اليمين → رد
+// سحب الرسالة نحو المساحة الشاغرة → رد (رسالة على اليمين تُسحب لليسار، وعلى اليسار تُسحب لليمين)
 function attachSwipeReply(el, m) {
-    let sx = 0, sy = 0, dx = 0, on = false, decided = false;
+    let sx = 0, sy = 0, dx = 0, on = false, decided = false, dir = 1;
     el.addEventListener('touchstart', e => {
         if (e.touches.length !== 1) return;
         sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; on = true; decided = false; el.style.transition = 'none';
+        try { const lst = $id('chatMessagesList'), r = el.getBoundingClientRect(), c = lst.getBoundingClientRect(); dir = (r.left + r.width / 2) > (c.left + c.width / 2) ? -1 : 1; } catch (er) { dir = 1; }
+        el.classList.toggle('swl', dir < 0);
     }, { passive: true });
     el.addEventListener('touchmove', e => {
         if (!on) return;
-        const x = e.touches[0].clientX - sx, y = e.touches[0].clientY - sy;
+        const x = (e.touches[0].clientX - sx) * dir, y = e.touches[0].clientY - sy;
         if (!decided) {
             if (Math.abs(x) < 10 && Math.abs(y) < 10) return;
             decided = true;
             if (x <= 0 || Math.abs(y) > Math.abs(x) * 1.2) { on = false; return; }
         }
         dx = Math.max(0, Math.min(x, 90));
-        el.style.transform = `translateX(${dx}px)`;
+        el.style.transform = `translateX(${dx * dir}px)`;
         el.classList.toggle('swp', dx >= 60);
     }, { passive: true });
     const end = () => {
@@ -11535,7 +11538,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261226-0400';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261227-1545';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
