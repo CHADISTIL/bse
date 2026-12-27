@@ -1357,7 +1357,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
         .chat-message .rq span { display:block; opacity:.8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .chat-message.flash { animation:msgFlash 1.4s ease; }
         @keyframes msgFlash { 0%,60% { box-shadow:0 0 0 3px var(--accent,#3b82f6); } 100% { box-shadow:none; } }
-        .swp-ico { position:absolute; left:-42px; top:50%; --sp:0; transform:translateY(-50%) scale(calc(.55 + .45 * var(--sp))); width:30px; height:30px; border-radius:50%; background:var(--card); color:var(--accent,#3b82f6); border:1.5px solid color-mix(in srgb, var(--accent,#3b82f6) 35%, transparent); box-shadow:0 2px 8px rgba(0,0,0,.18); display:flex; align-items:center; justify-content:center; opacity:var(--sp); transition:background .12s, color .12s; font-size:.78rem; pointer-events:none; }
+        .swp-ico { position:absolute; left:-42px; top:50%; transform:translateY(-50%) scale(calc(.55 + .45 * var(--sp,0))); width:30px; height:30px; border-radius:50%; background:var(--card); color:var(--accent,#3b82f6); border:1.5px solid color-mix(in srgb, var(--accent,#3b82f6) 35%, transparent); box-shadow:0 2px 8px rgba(0,0,0,.18); display:flex; align-items:center; justify-content:center; opacity:var(--sp,0); transition:background .12s, color .12s; font-size:.78rem; pointer-events:none; }
         .chat-message.swl .swp-ico { left:auto; right:-42px; }
         .chat-message.oth .swp-ico { left:-78px; }
         .chat-message.oth.swl .swp-ico { left:auto; right:-78px; }
@@ -11541,7 +11541,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261227-2355';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261228-0015';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
