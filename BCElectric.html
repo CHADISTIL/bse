@@ -32,6 +32,8 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://faddi-410e9-default-rtdb.firebaseio.com" crossorigin>
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
@@ -10620,11 +10622,18 @@ function loadMessages() {
     try { if (_chatRef) _chatRef.off(); } catch (e) {}
     _chatRef = database.ref(chatPath());
     _chatInit = false; _chatKnown = new Set(); _chatMs = []; _chatShown = CHAT_PAGE; _chatForceBottom = true;
-    const ctx = _chatCtx;
+    const ctx = _chatCtx, cpath = chatPath(), ckey = 'chc:' + cpath;
+    let full = false;
+    const toArr = val => Object.keys(val || {}).map(k => { const m = val[k]; if (m && typeof m === 'object' && !m.id) m.id = k; return m; }).filter(m => m && typeof m === 'object').sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+    // 1) رسم فوري من آخر نسخة محفوظة على الجهاز
+    try { const c = JSON.parse(localStorage.getItem(ckey) || 'null'); if (Array.isArray(c) && c.length) { _chatMs = c; chatRender(); } } catch (e) {}
+    // 2) جلب سريع لآخر الرسائل فقط (المفتاح يبدأ بالوقت فيُرتَّب زمنيًا دون فهرس) بالتوازي مع التحميل الكامل
+    try { _chatRef.limitToLast(CHAT_PAGE + 10).once('value').then(s => { if (full || ctx !== _chatCtx) return; const a = toArr(s.val()); if (a.length) { _chatMs = a; chatRender(); } }).catch(() => {}); } catch (e) {}
     _chatRef.on('value', s => {
         if (ctx !== _chatCtx) return;                         // تغيّرت المحادثة أثناء الانتظار
-        const val = s.val() || {};
-        _chatMs = Object.keys(val).map(k => { const m = val[k]; if (m && typeof m === 'object' && !m.id) m.id = k; return m; }).filter(m => m && typeof m === 'object').sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+        full = true;
+        _chatMs = toArr(s.val());
+        try { const keep = _chatMs.slice(-40).map(m => (m && typeof m.fileData === 'string' && m.fileData.startsWith('data:')) ? Object.assign({}, m, { fileData: '' }) : m); clearTimeout(window._chcT); window._chcT = setTimeout(() => { try { localStorage.setItem(ckey, JSON.stringify(keep)); } catch (e) {} }, 600); } catch (e) {}
         chatRender();
         // صوت الاستلام لكل رسالة جديدة من الطرف الآخر أثناء فتح المحادثة
         try {
@@ -11541,7 +11550,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261228-0015';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261228-1030';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
