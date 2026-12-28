@@ -1,0 +1,11 @@
+name: trtest
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          B=https://bc-electric-push.jawrab.workers.dev/translate
+          curl -s "$B?from=en&to=ar&q=Please%20send%20me%20the%20invoice%20tomorrow%20morning"; echo
+          curl -s "$B?from=fr&to=ar&q=Bonjour%2C%20je%20passe%20demain%20pour%20changer%20le%20disjoncteur"; echo
+          curl -s "$B?from=ar&to=fr&q=%D9%87%D9%84%20%D9%88%D8%B5%D9%84%D8%AA%20%D8%A7%D9%84%D9%82%D8%B7%D8%B9%20%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9%D8%9F"; echo
