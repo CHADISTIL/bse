@@ -10135,11 +10135,11 @@ function openEditMessage(m) {
 }
 function showMessageMenu(m) {
     document.getElementById('msgMenu')?.remove();
-    const _isPinned = !!(_chatCtx && _groups[_chatCtx.gid] && _groups[_chatCtx.gid].pinned && _groups[_chatCtx.gid].pinned.id === m.id);
+    const _pd = chatPinData(), _isPinned = !!(_pd && _pd.id === m.id);
     const items = [];
     if (m.type !== 'call' && m.id) items.push(`<button class="btn btn-outline btn-block" style="margin-bottom:8px;" id="msgMenuReply"><i class="fas fa-reply"></i> ${dt('cx_reply')}</button>`);
     if (m.type !== 'image' && m.type !== 'file' && (m.type !== 'audio' || (m._lnk && isAdmin)) && m.text && (isAdmin || !VID_URL_RE.test(bcFirstTok(String(m.text))))) items.push(`<button class="btn btn-outline btn-block" style="margin-bottom:8px;" id="msgMenuCopy"><i class="fas fa-copy"></i> ${t('copy_text')}</button>`);
-    if (isAdmin && _chatCtx && m.id && m.type !== 'call') { items.push(`<button class="btn btn-outline btn-block" style="margin-bottom:8px;" id="msgMenuPin"><i class="fas fa-thumbtack"></i> ${_isPinned ? dt('pin_off') : dt('pin_msg')}</button>`); }
+    if (isAdmin && m.id && m.type !== 'call') { items.push(`<button class="btn btn-outline btn-block" style="margin-bottom:8px;" id="msgMenuPin"><i class="fas fa-thumbtack"></i> ${_isPinned ? dt('pin_off') : dt('pin_msg')}</button>`); }
     if (canEditMsg(m)) items.push(`<button class="btn btn-outline btn-block" style="margin-bottom:8px;" id="msgMenuEdit"><i class="fas fa-pen"></i> ${t('msg_edit')}</button>`);
     if (isAdmin) items.push(`<button class="btn btn-danger btn-block" style="margin-bottom:8px;" id="msgMenuDel"><i class="fas fa-trash"></i> ${t('delete') || 'حذف'}</button>`);
     const _me = rxKey(), _mine = m.reactions && m.reactions[_me];
@@ -10344,20 +10344,25 @@ Object.assign(DT, {
 });
 
 // ═══ رسالة مثبتة في المجموعة ═══
+function chatPinData() {
+    if (_chatCtx) { const g = _groups[_chatCtx.gid]; return g && g.pinned; }
+    const id = chatEmpId(); if (id == null) return null;
+    const e = (employees || []).find(x => String(x.id) === String(id)); return e && e.pinned;
+}
 function chatPinSync() {
-    let bar = $id('pinBar'); const g = _chatCtx ? _groups[_chatCtx.gid] : null, p = g && g.pinned;
-    if (!p || !p.id) { if (bar) bar.remove(); return; }
+    let bar = $id('pinBar'); const p = chatPinData();
+    const open = $id('chatModal') && $id('chatModal').style.display !== 'none';
+    if (!p || !p.id || !open) { if (bar) bar.remove(); return; }
     if (!bar) { bar = document.createElement('div'); bar.id = 'pinBar'; const sb = $id('chatSearchBar'); sb.parentNode.insertBefore(bar, sb); }
     bar.innerHTML = `<i class="fas fa-thumbtack pin-ic"></i><div class="pin-tx"><b>${dt('pin_lbl')}</b><span>${puEsc(p.text || '')}</span></div>${isAdmin ? '<button type="button" class="pin-x" aria-label="unpin"><i class="fas fa-times"></i></button>' : ''}`;
     bar.onclick = ev => { if (ev.target.closest('.pin-x')) { chatPin(null); return; } chatScrollToMsg(p.id); };
 }
 function chatPin(m) {
-    if (!isAdmin || !_chatCtx) return;
-    const ref = database.ref('groups/' + _chatCtx.gid + '/pinned');
+    if (!isAdmin) return;
+    const ref = database.ref(_chatCtx ? 'groups/' + _chatCtx.gid + '/pinned' : 'employees/' + chatEmpId() + '/pinned');
     if (!m) { ref.remove(); return; }
     ref.set({ id: m.id, text: String(msgSnippet(m) || '').slice(0, 140), ts: Date.now() });
 }
-
 function chatResetUI() {
     try { chatBottomWatch(); } catch (e) {}
     try { cwApply(); } catch (e) {}
@@ -11648,7 +11653,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261228-1115';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261228-1200';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -14170,6 +14175,7 @@ database.ref('employees').on('value', snap => {
     const firstLive = !_empLive; _empLive = true;
     employees = snap.val() ? Object.values(snap.val()) : [];
     saveEmployeesCache();
+    try { if (!_chatCtx) chatPinSync(); } catch (e) {}
     if (currentEmpId) {
         const nd = employees.find(e => e.id === currentEmpId);
         if (nd && !nd.hidden) {
