@@ -7,3 +7,7 @@ keep_vars = true
 
 [triggers]
 crons = ["* * * * *"]
+
+# ترجمة الرسائل (Workers AI، ضمن الحصة المجانية)
+[ai]
+binding = "AI"

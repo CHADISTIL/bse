@@ -82,6 +82,40 @@ export default {
     }
 
     // معاينة الروابط (عنوان/وصف/صورة) من وسوم Open Graph، مع بطاقة خاصة لمتجر Google Play
+    if (request.method === 'GET' && url.pathname === '/translate') {
+      const h = Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }, corsHeaders(origin), { 'Access-Control-Allow-Origin': '*' });
+      const fail = (st, e) => new Response(JSON.stringify({ ok: false, error: e }), { status: st, headers: Object.assign({}, h, { 'Cache-Control': 'no-store' }) });
+      const q = String(url.searchParams.get('q') || '').trim().slice(0, 600);
+      const from = url.searchParams.get('from'), to = url.searchParams.get('to');
+      const LG = { ar: 1, en: 1, fr: 1 };
+      if (!q || !LG[from] || !LG[to] || from === to) return fail(400, 'bad request');
+      // حد بسيط لحماية الحصة المجانية: 40 طلبًا في الدقيقة للعنوان الواحد
+      try {
+        const ip = request.headers.get('CF-Connecting-IP') || 'x';
+        const k = await rlKey('tr', ip, Math.floor(Date.now() / 60000));
+        const st = await rlRead(k); st.n = (st.n || 0) + 1;
+        await caches.default.put(_rlReq(k), new Response(JSON.stringify(st), { headers: { 'Cache-Control': 'max-age=120' } }));
+        if (st.n > 40) return fail(429, 'slow down');
+      } catch (e) {}
+      let out = '';
+      try {
+        if (env.AI) {
+          const r = await env.AI.run('@cf/meta/m2m100-1.2b', { text: q, source_lang: from, target_lang: to });
+          out = String((r && (r.translated_text || r.translation)) || '').trim();
+        }
+      } catch (e) { console.error('[translate ai]', e); }
+      if (!out) {
+        try {
+          const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q) + '&langpair=' + from + '|' + to);
+          const j = await r.json();
+          const t = j && j.responseData && j.responseData.translatedText;
+          if (t && !/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(t)) out = String(t).trim();
+        } catch (e) { console.error('[translate mm]', e); }
+      }
+      if (!out) return fail(502, 'unavailable');
+      return new Response(JSON.stringify({ ok: true, text: out }), { status: 200, headers: h });
+    }
+
     if (request.method === 'GET' && url.pathname === '/link-preview') {
       const h = Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' }, corsHeaders(origin), { 'Access-Control-Allow-Origin': '*' });
       const bad = () => new Response('{}', { status: 200, headers: Object.assign({}, h, { 'Cache-Control': 'no-store' }) });

@@ -1359,6 +1359,17 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
         .chat-message .rq span { display:block; opacity:.8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .chat-message.flash { animation:msgFlash 1.4s ease; }
         @keyframes msgFlash { 0%,60% { box-shadow:0 0 0 3px var(--accent,#3b82f6); } 100% { box-shadow:none; } }
+        .trw { margin-top:5px; }
+        .trbtn { background:none; border:none; padding:2px 0; font:inherit; font-size:.68rem; font-weight:800; color:var(--accent,#3b82f6); cursor:pointer; opacity:.9; }
+        #chatModal .chat-message.emp .trbtn { color:#e0e7ff; }
+        .trout { margin:6px 0 3px; padding:6px 9px; border-radius:10px; background:rgba(127,127,127,.14); font-size:.85rem; line-height:1.6; }
+        .trcap { display:block; font-size:.62rem; font-weight:800; opacity:.7; margin-bottom:2px; }
+        #pinBar { flex:0 0 auto; display:flex; align-items:center; gap:10px; padding:8px 12px; background:var(--card); border-bottom:1px solid var(--border-light); cursor:pointer; }
+        #pinBar .pin-ic { color:var(--accent,#3b82f6); font-size:.95rem; transform:rotate(35deg); }
+        #pinBar .pin-tx { flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.4; }
+        #pinBar .pin-tx b { font-size:.68rem; color:var(--accent,#3b82f6); }
+        #pinBar .pin-tx span { font-size:.8rem; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        #pinBar .pin-x { width:28px; height:28px; border-radius:50%; border:none; background:var(--bg2); color:var(--text-secondary); cursor:pointer; }
         .swp-ico { position:absolute; left:-42px; top:50%; transform:translateY(-50%) scale(calc(.55 + .45 * var(--sp,0))); width:30px; height:30px; border-radius:50%; background:var(--card); color:var(--accent,#3b82f6); border:1.5px solid color-mix(in srgb, var(--accent,#3b82f6) 35%, transparent); box-shadow:0 2px 8px rgba(0,0,0,.18); display:flex; align-items:center; justify-content:center; opacity:var(--sp,0); transition:background .12s, color .12s; font-size:.78rem; pointer-events:none; }
         .chat-message.swl .swp-ico { left:auto; right:-42px; }
         .chat-message.oth .swp-ico { left:-78px; }
@@ -10124,9 +10135,11 @@ function openEditMessage(m) {
 }
 function showMessageMenu(m) {
     document.getElementById('msgMenu')?.remove();
+    const _isPinned = !!(_chatCtx && _groups[_chatCtx.gid] && _groups[_chatCtx.gid].pinned && _groups[_chatCtx.gid].pinned.id === m.id);
     const items = [];
     if (m.type !== 'call' && m.id) items.push(`<button class="btn btn-outline btn-block" style="margin-bottom:8px;" id="msgMenuReply"><i class="fas fa-reply"></i> ${dt('cx_reply')}</button>`);
     if (m.type !== 'image' && m.type !== 'file' && (m.type !== 'audio' || (m._lnk && isAdmin)) && m.text && (isAdmin || !VID_URL_RE.test(bcFirstTok(String(m.text))))) items.push(`<button class="btn btn-outline btn-block" style="margin-bottom:8px;" id="msgMenuCopy"><i class="fas fa-copy"></i> ${t('copy_text')}</button>`);
+    if (isAdmin && _chatCtx && m.id && m.type !== 'call') { items.push(`<button class="btn btn-outline btn-block" style="margin-bottom:8px;" id="msgMenuPin"><i class="fas fa-thumbtack"></i> ${_isPinned ? dt('pin_off') : dt('pin_msg')}</button>`); }
     if (canEditMsg(m)) items.push(`<button class="btn btn-outline btn-block" style="margin-bottom:8px;" id="msgMenuEdit"><i class="fas fa-pen"></i> ${t('msg_edit')}</button>`);
     if (isAdmin) items.push(`<button class="btn btn-danger btn-block" style="margin-bottom:8px;" id="msgMenuDel"><i class="fas fa-trash"></i> ${t('delete') || 'حذف'}</button>`);
     const _me = rxKey(), _mine = m.reactions && m.reactions[_me];
@@ -10146,6 +10159,7 @@ function showMessageMenu(m) {
     const rpb = document.getElementById('msgMenuReply'); if (rpb) rpb.onclick = () => { o.remove(); startReply(m); };
     const cp = document.getElementById('msgMenuCopy');
     if (cp) cp.onclick = () => { try { navigator.clipboard.writeText(m.text); showToast(t('copied'), 'success'); } catch (e) {} o.remove(); };
+    const pnb = document.getElementById('msgMenuPin'); if (pnb) pnb.onclick = () => { o.remove(); chatPin(_isPinned ? null : m); };
     const ed = document.getElementById('msgMenuEdit');
     if (ed) ed.onclick = () => { o.remove(); openEditMessage(m); };
     const dl = document.getElementById('msgMenuDel');
@@ -10263,6 +10277,87 @@ function chatBottomWatch() {
     const set = () => { const h = b.offsetHeight; if (h) m.style.setProperty('--cbH', h + 'px'); };
     try { new ResizeObserver(set).observe(b); } catch (e) {} set();
 }
+// ═══ ترجمة الرسائل (عربي · English · Français) ═══
+const TR_FR = new Set('le la les des du un une est et en que qui pas pour avec dans sur au aux ce cette mais ou où je tu il elle nous vous ils elles mon ma mes ton ta tes son sa ses bonjour merci salut oui non avez ont suis sommes très plus comme tout tous fait faire être avoir svp stp demain aujourd hui bien alors donc ici'.split(' '));
+const TR_EN = new Set('the is are was were and or but not for with this that these those you your yours we our they their he she it its my me i am do does did have has had will would can could should to of in on at by from as be been to there here what when where why how please thanks thank hello hi ok yes no tomorrow today good very more all any just also now'.split(' '));
+function trDetect(txt) {
+    let t = String(txt || '').replace(/https?:\/\/\S+/gi, ' ').replace(/[0-9_@#:;,.!?¡¿"'()\[\]{}<>\/\\|+=*&%$^~`-]+/g, ' ');
+    const ar = (t.match(/[\u0600-\u06FF]/g) || []).length, lat = (t.match(/[A-Za-zÀ-ÿ]/g) || []).length;
+    if (ar + lat < 3) return null;
+    if (ar > lat) return 'ar';
+    const w = t.toLowerCase().split(/\s+/).filter(Boolean);
+    if (w.length < 2) return null;
+    let f = 0, e = 0; w.forEach(x => { if (TR_FR.has(x)) f++; if (TR_EN.has(x)) e++; });
+    if (/[àâçéèêëîïôûùüœ]/i.test(t)) f += 1;
+    if (f < 1 && e < 1) return null;
+    if (f === e) return null;
+    return f > e ? 'fr' : 'en';
+}
+const TR_NAMES = { ar: ['العربية', 'Arabic', 'Arabe'], en: ['الإنجليزية', 'English', 'Anglais'], fr: ['الفرنسية', 'French', 'Français'] };
+const _trMem = {}, _trShown = {};
+function trLangIdx() { return currentLang === 'en' ? 1 : currentLang === 'fr' ? 2 : 0; }
+function trKey(txt, from, to) { let h = 5381; for (let i = 0; i < txt.length; i++) h = ((h << 5) + h + txt.charCodeAt(i)) | 0; return 'tr:' + from + to + ':' + (h >>> 0).toString(36) + ':' + txt.length; }
+async function trFetch(txt, from, to) {
+    const k = trKey(txt, from, to);
+    if (_trMem[k]) return _trMem[k];
+    try { const c = localStorage.getItem(k); if (c) return (_trMem[k] = c); } catch (e) {}
+    const r = await fetch(BC_WORKER + '/translate?from=' + from + '&to=' + to + '&q=' + encodeURIComponent(txt.slice(0, 600)));
+    const j = await r.json();
+    if (!j || !j.ok || !j.text) throw new Error('tr');
+    _trMem[k] = j.text;
+    try { localStorage.setItem(k, j.text); } catch (e) { try { Object.keys(localStorage).filter(x => x.startsWith('tr:')).slice(0, 40).forEach(x => localStorage.removeItem(x)); } catch (e2) {} }
+    return j.text;
+}
+function trPlain(m) { return String(m.text || '').trim(); }
+// يضيف زر الترجمة إلى الفقاعة إن كانت لغة الرسالة غير لغة التطبيق
+function trDecorate(div, m) {
+    try {
+        if ((m.type && m.type !== 'text') || !m.text || m._lnk) return;
+        const txt = trPlain(m), from = trDetect(txt), to = currentLang;
+        if (!from || from === to || !TR_NAMES[to]) return;
+        const sm = div.querySelector('small'); if (!sm) return;
+        const wrap = document.createElement('div'); wrap.className = 'trw';
+        div.insertBefore(wrap, sm);
+        const paint = () => {
+            const shown = _trShown[m.id];
+            wrap.innerHTML = (shown && shown !== 'loading' ? `<div class="trout"><span class="trcap"><i class="fas fa-language"></i> ${dt('tr_from')} ${TR_NAMES[from][trLangIdx()]}</span>${linkifyHtml(shown)}</div>` : '') +
+                `<button type="button" class="trbtn">${shown === 'loading' ? '<i class="fas fa-spinner fa-spin"></i>' : '<i class="fas fa-language"></i> ' + (shown ? dt('tr_hide') : dt('tr_btn'))}</button>`;
+            wrap.querySelector('.trbtn').onclick = async ev => {
+                ev.stopPropagation(); if (div._lp) return;
+                if (_trShown[m.id] && _trShown[m.id] !== 'loading') { delete _trShown[m.id]; paint(); return; }
+                if (_trShown[m.id] === 'loading') return;
+                _trShown[m.id] = 'loading'; paint();
+                try { _trShown[m.id] = await trFetch(txt, from, to); } catch (e) { delete _trShown[m.id]; showToast(dt('tr_fail'), 'warning'); }
+                paint();
+            };
+        };
+        paint();
+        if (!isMine(m) && trAutoOn() && !_trShown[m.id] && (Date.now() - (m.timestamp || 0)) < 864e5) wrap.querySelector('.trbtn').click();
+    } catch (e) {}
+}
+function trAutoOn() { try { return localStorage.getItem('trAuto') === '1'; } catch (e) { return false; } }
+Object.assign(DT, {
+    tr_btn: ['ترجمة', 'Translate', 'Traduire'], tr_hide: ['إخفاء الترجمة', 'Hide translation', 'Masquer la traduction'],
+    tr_from: ['ترجمة من', 'Translated from', 'Traduit de'], tr_fail: ['تعذّرت الترجمة الآن', 'Translation unavailable now', 'Traduction indisponible'],
+    tr_auto: ['ترجمة تلقائية', 'Auto-translate', 'Traduction auto'], tr_auto_sub: ['ترجم الرسائل الواردة بلغة أخرى تلقائيًا', 'Translate incoming messages in other languages', 'Traduire les messages reçus automatiquement'],
+    pin_msg: ['تثبيت الرسالة', 'Pin message', 'Épingler'], pin_off: ['إلغاء التثبيت', 'Unpin', 'Désépingler'], pin_lbl: ['رسالة مثبتة', 'Pinned message', 'Message épinglé']
+});
+
+// ═══ رسالة مثبتة في المجموعة ═══
+function chatPinSync() {
+    let bar = $id('pinBar'); const g = _chatCtx ? _groups[_chatCtx.gid] : null, p = g && g.pinned;
+    if (!p || !p.id) { if (bar) bar.remove(); return; }
+    if (!bar) { bar = document.createElement('div'); bar.id = 'pinBar'; const sb = $id('chatSearchBar'); sb.parentNode.insertBefore(bar, sb); }
+    bar.innerHTML = `<i class="fas fa-thumbtack pin-ic"></i><div class="pin-tx"><b>${dt('pin_lbl')}</b><span>${puEsc(p.text || '')}</span></div>${isAdmin ? '<button type="button" class="pin-x" aria-label="unpin"><i class="fas fa-times"></i></button>' : ''}`;
+    bar.onclick = ev => { if (ev.target.closest('.pin-x')) { chatPin(null); return; } chatScrollToMsg(p.id); };
+}
+function chatPin(m) {
+    if (!isAdmin || !_chatCtx) return;
+    const ref = database.ref('groups/' + _chatCtx.gid + '/pinned');
+    if (!m) { ref.remove(); return; }
+    ref.set({ id: m.id, text: String(msgSnippet(m) || '').slice(0, 140), ts: Date.now() });
+}
+
 function chatResetUI() {
     try { chatBottomWatch(); } catch (e) {}
     try { cwApply(); } catch (e) {}
@@ -10270,6 +10365,7 @@ function chatResetUI() {
     _chatQ = ''; _chatHits = []; _chatHitI = -1; _chatShown = CHAT_PAGE; _chatForceBottom = true;
     const b = $id('chatSearchBar'), i = $id('chatSearchInp'); if (b) b.style.display = 'none'; if (i) i.value = '';
     try { chatLockSync(); } catch (e) {}
+    try { chatPinSync(); } catch (e) {}
 }
 // تثبيت العرض عند آخر رسالة أثناء فتح الدردشة: تأخر وصول الرسائل/الصور لا يرفع الصفحة
 (function () {
@@ -10548,7 +10644,7 @@ function chatBubble(m, cont, last) {
     const im = div.querySelector('.chat-img');
     if (im) { im.src = m.fileData; im.onclick = () => { if (div._lp) return; openImageViewer(m.fileData, m.fileName); }; }
     const vidm = div.querySelector('.vidmsg'); if (vidm) vidBind(vidm, m);
-    if (!m.type || m.type === 'text') { try { chatLinkExtras(div, m); } catch (e) {} }
+    if (!m.type || m.type === 'text') { try { chatLinkExtras(div, m); } catch (e) {} trDecorate(div, m); }
     const cfile = div.querySelector('.chat-file');
     if (cfile) {
         cfile.onclick = ev => { if (div._lp) return; if (ev.target.closest('.cf-dl')) { bcDownload(m.fileData, m.fileName || 'file'); return; } bcDownload(m.fileData, m.fileName || 'file'); };
@@ -10951,7 +11047,7 @@ function startGroupsListener() {
         refreshEmpChatBadge(); refreshChatHubBadge();
         if ($id('chatHubModal')) chatHubRender();
         if (_chatCtx && _groups[_chatCtx.gid]) {
-            chatHdFill(); try { chatLockSync(); } catch (e) {}
+            chatHdFill(); try { chatLockSync(); chatPinSync(); } catch (e) {}
         }
     });
 }
@@ -11423,6 +11519,7 @@ function openChatSettings() {
             ${csRow('fa-images', '#0ea5e9', dt('cx_media'), dt('cx_media_sub', { n: mn }), 'csMedia')}
             ${csRow('fa-magnifying-glass', '#f59e0b', dt('cx_search'), '', 'csSearch')}
             ${csRow('fa-palette', '#db2777', dt('cw_title'), dt('cw_sub'), 'csTheme')}
+            ${csRow('fa-language', '#0ea5e9', dt('tr_auto'), dt('tr_auto_sub') + ' · ' + (trAutoOn() ? 'ON' : 'OFF'), 'csTrAuto')}
             ${csRow('fa-microphone-lines', '#ef4444', dt('rec_log'), dt('rec_log_sub'), 'csRec')}
             <label class="cs-row" style="cursor:pointer;"><div class="cs-ic" style="background:#ef444422;color:#ef4444;"><i class="fas fa-circle-dot"></i></div><div class="ch-tx"><b>${dt('rec_auto')}</b><small style="display:block;font-size:.68rem;color:var(--text-secondary);">${dt('rec_auto_sub')}</small></div><input type="checkbox" id="csAutoRec" ${recAutoOn() ? 'checked' : ''}></label>
             ${csRow('fa-comments', '#7c3aed', dt('cx_hub_title'), isAdmin ? dt('cx_hub_sub_admin') : dt('cx_hub_sub'), 'csHub')}
@@ -11440,6 +11537,7 @@ function openChatSettings() {
     $id('csHub').onclick = () => openChatHub();
     $id('csRec').onclick = () => { o.remove(); openRecLog(); };
     $id('csTheme').onclick = () => openChatThemes();
+    $id('csTrAuto').onclick = () => { try { localStorage.setItem('trAuto', trAutoOn() ? '0' : '1'); } catch (e) {} showToast(dt('tr_auto') + ': ' + (trAutoOn() ? 'ON' : 'OFF'), 'info'); o.remove(); chatRender(); };
     $id('csAutoRec').onchange = ev => { try { if (ev.target.checked) localStorage.setItem('autoRec', '1'); else localStorage.removeItem('autoRec'); } catch (e) {} };
     if ($id('csClear')) $id('csClear').onclick = () => { o.remove(); clearChatHistory(); };
     if ($id('csEdit')) $id('csEdit').onclick = () => openGroupEditor(_chatCtx.gid);
@@ -11550,7 +11648,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261228-1030';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261228-1115';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
