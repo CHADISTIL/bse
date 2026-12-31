@@ -1084,7 +1084,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
             background:linear-gradient(135deg,var(--primary-mid),var(--primary-light));
             border-radius:var(--r-lg); padding:15px 18px;
             color:white; display:flex; align-items:center;
-            justify-content:space-between; margin:14px 0;
+            justify-content:space-between; margin:14px 0; flex-wrap:wrap;
             box-shadow:var(--sh-md);
         }
         .daily-rate-box .rate-label { font-size:0.8rem; opacity:0.85; }
@@ -1978,6 +1978,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
                 <div class="rate-label"><i class="fas fa-money-bill-wave"></i> <span data-i18n="daily_wage">الأجر اليومي</span></div>
             </div>
             <div class="rate-value"><strong id="dailyRateValue">0</strong> <span style="font-size:0.9rem;">دج</span></div>
+            <div id="rateSub" style="flex-basis:100%;display:flex;gap:8px;margin-top:10px;"></div>
         </div>
         <div class="profile-actions">
             <div class="profile-action-item" onclick="openImageModal()"><i class="fas fa-user-edit"></i><span data-i18n="my_file">ملفي</span></div>
@@ -2397,7 +2398,8 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
             <div class="form-row"><input type="text" id="empName" class="input" data-ph="emp_name_placeholder" placeholder="الاسم الكامل"></div>
             <div class="form-row"><input type="text" id="empRole" class="input" data-ph="emp_role_placeholder" placeholder="المسمى الوظيفي"></div>
             <div class="form-row"><input type="tel" id="empPhone" class="input" data-ph="emp_phone_placeholder" placeholder="رقم الهاتف"></div>
-            <div class="form-row"><input type="number" id="empRate" class="input" data-ph="emp_rate_placeholder" placeholder="الأجر اليومي (دج)"></div>
+            <div class="form-row"><input type="number" id="empRate" class="input" data-ph="emp_rate_placeholder" placeholder="الأجر اليومي (دج)" oninput="empRatesHint()"></div>
+            <div class="form-row" style="display:flex;gap:8px;"><div style="flex:1;"><label style="font-size:.7rem;color:var(--text-secondary);font-weight:700;" id="empHalfLbl"></label><input type="number" id="empHalfRate" class="input" min="0"></div><div style="flex:1;"><label style="font-size:.7rem;color:var(--text-secondary);font-weight:700;" id="empOtLbl"></label><input type="number" id="empOtRate" class="input" min="0"></div></div>
             <div class="form-row"><input type="password" id="empPin" class="input" data-ph="emp_pin_placeholder" placeholder="رمز الدخول (4 إلى 6 أرقام)" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-numpin></div>
             <div style="display:flex; gap:8px; margin-top:8px;">
                 <button class="btn btn-primary" style="flex:2;" onclick="saveEmployee()" data-i18n="save">حفظ</button>
@@ -3011,7 +3013,7 @@ const localization = {
         how_to_earn_points:"كيفية جمع النقاط",select_date:"اختر التاريخ",attendance_status:"الحالة",
         points_guide_attendance:"الحضور والغياب",points_guide_attendance_desc:"دوام كامل: +1 نقطة | نصف يوم: +0.5 نقطة | غياب: -1 نقطة",
         points_guide_rating:"تقييم الأداء اليومي",points_guide_rating_desc:"5 نجوم: +1 نقطة | 4 نجوم: +0.5 نقطة",
-        points_guide_overtime:"الساعات الإضافية",points_guide_overtime_desc:"ساعة = 1 نقطة | ساعتان = 2 نقطة | 3+ = 3 نقاط",
+        points_guide_overtime:"الساعات الإضافية",points_guide_overtime_desc:"ساعة = 1 نقطة | ساعتان = 2 نقطة | 3+ = 3 نقاط (لا تُحتسب إذا كان الحضور نصف يوم)",
         points_guide_weekly:"مكافأة الحضور المتتالي",points_guide_weekly_desc:"7 أيام حضور متتالية (بما فيها الاستثنائي): +3 نقاط — العطلة لا تكسر السلسلة",
         points_guide_low_rating:"خصم التقييم المنخفض",points_guide_low_rating_desc:"تقييم أقل من 3 نجوم × 7 أيام: خصم 10 نقاط",
         points_guide_negative:"تحذير: الرصيد السالب",points_guide_negative_desc:"إذا أصبح مجموع نقاطك أقل من صفر، سيُطلب منك اختيار تخفيض الأجر أو إنهاء الخدمة.",
@@ -3363,7 +3365,7 @@ localization.en = {
     raise_request_label:"Raise Request",request_value:"Value",
     request_note:"Note (optional)",send_request_btn:"Send Request",
     points_guide_weekly:"Consecutive Attendance Bonus",points_guide_weekly_desc:"7 consecutive days (incl. exceptional): +3 points — holidays do not break the streak",
-    points_guide_overtime:"Overtime Hours",points_guide_overtime_desc:"1h = 1 point | 2h = 2 points | 3h+ = 3 points",
+    points_guide_overtime:"Overtime Hours",points_guide_overtime_desc:"1h = 1 point | 2h = 2 points | 3h+ = 3 points (not counted on a half day)",
     points_guide_attendance:"Attendance & Absence",points_guide_attendance_desc:"Full day: +1 point | Absence: -1 point",
     points_guide_rating:"Daily Performance Rating",points_guide_rating_desc:"5 stars: +1 point | 4 stars: +0.5 points",
     points_guide_low_rating:"Low Rating Deduction",points_guide_low_rating_desc:"Rating below 3 stars × 7 days: -10 points",
@@ -3505,7 +3507,7 @@ localization.en = {
     points_guide_rating:"Daily Performance Rating",
     points_guide_rating_desc:"5 stars: +1 point | 4 stars: +0.5 point",
     points_guide_overtime:"Overtime Hours",
-    points_guide_overtime_desc:"1 hour = 1 point | 2 hours = 2 points | 3+ = 3 points",
+    points_guide_overtime_desc:"1 hour = 1 point | 2 hours = 2 points | 3+ = 3 points (not counted on a half day)",
     points_guide_weekly_desc:"7 consecutive days (incl. special work): +3 points — holidays do not break the streak",
     points_guide_low_rating:"Low Rating Penalty",
     points_guide_low_rating_desc:"Rating below 3 stars for 7 consecutive days: -10 points",
@@ -3976,7 +3978,7 @@ localization.fr = { ...localization.en,
     points_guide_rating:"Note de performance quotidienne",
     points_guide_rating_desc:"5 étoiles : +1 point | 4 étoiles : +0,5 point",
     points_guide_overtime:"Heures supplémentaires",
-    points_guide_overtime_desc:"1 heure = 1 point | 2 heures = 2 points | 3+ = 3 points",
+    points_guide_overtime_desc:"1 heure = 1 point | 2 heures = 2 points | 3+ = 3 points (non comptées en demi-journée)",
     points_guide_weekly:"Bonus de présence consécutive",
     points_guide_weekly_desc:"7 jours consécutifs (y compris spéciaux) : +3 points — les congés ne coupent pas la série",
     points_guide_low_rating:"Pénalité faible note",
@@ -5075,6 +5077,10 @@ function calculateAverageRating(employee, currentDate) {
     return Math.min(5, Math.max(1, Math.round(avg * 2) / 2));
 }
 
+// أجر نصف اليوم وأجر الساعة الإضافية: تلقائيان (نصف الأجر اليومي، وثُمنه) ما لم تحدد الإدارة قيمة يدوية
+Object.assign(DT, { wg_half: ['أجر نصف يوم', 'Half-day wage', 'Demi-journée'], wg_ot: ['الساعة الإضافية', 'Overtime hour', 'Heure supp.'], wg_cur: ['دج', 'DZD', 'DA'] });
+function empHalfRate(emp) { const v = Number(emp && emp.halfRate); return v > 0 ? v : (Number(emp && emp.dailyRate) || 0) / 2; }
+function empOtRate(emp) { const v = Number(emp && emp.otRate); return v > 0 ? v : (Number(emp && emp.dailyRate) || 0) / 8; }
 function calculatePointsForDay(status, rating) {
     let p = 0;
     // العمل الاستثنائي لا يعطي نقاط يومية (ليس يوم عمل عادي)
@@ -5104,7 +5110,7 @@ async function updateEmployeePoints(empId) {
         if (d.startsWith(monthPrefix)) {
             const r = att[d];
             let pts = (r.s === 'special' || r.isSpecialWork) ? 0 : calculatePointsForDay(r.s, r.rating || 0);
-            if (r.ot) {
+            if (r.ot && r.s !== '0.5') {
                 if (r.ot >= 3) pts += 3;
                 else if (r.ot >= 2) pts += 2;
                 else if (r.ot >= 1) pts += 1;
@@ -5159,7 +5165,7 @@ function checkNegativePoints(emp) {
     const rows = Object.keys(att).filter(d => d.startsWith(pk)).sort().reverse().map(d => {
         const r = att[d]; if (!r || r.s === undefined) return '';
         const isSp = r.s === 'special' || r.isSpecialWork;
-        const pts = (isSp ? 0 : calculatePointsForDay(r.s, r.rating || 0)) + (r.ot ? (r.ot >= 3 ? 3 : r.ot >= 2 ? 2 : r.ot >= 1 ? 1 : 0) : 0);
+        const pts = (isSp ? 0 : calculatePointsForDay(r.s, r.rating || 0)) + (r.ot && r.s !== '0.5' ? (r.ot >= 3 ? 3 : r.ot >= 2 ? 2 : r.ot >= 1 ? 1 : 0) : 0);
         const st = isSp ? t('special_work') : r.s === '1' ? t('full_day') : r.s === '0.5' ? t('half_day') : r.s === 'h' ? t('holiday') : t('absent');
         return `<tr><td>${d}</td><td>${st}</td><td>${r.rating || '-'}</td><td class="${pts >= 0 ? 'score-positive' : 'score-negative'}">${pts >= 0 ? '+' : ''}${pts}</td></tr>`;
     }).join('');
@@ -6030,7 +6036,7 @@ function calcMonthPoints(emp, monthKey) {
     dates.forEach(d => {
         const r = att[d]; if (!r) return;
         let pts = (r.s === 'special' || r.isSpecialWork) ? 0 : calculatePointsForDay(r.s, r.rating || 0);
-        if (r.ot) pts += r.ot >= 3 ? 3 : r.ot >= 2 ? 2 : r.ot >= 1 ? 1 : 0;
+        if (r.ot && r.s !== '0.5') pts += r.ot >= 3 ? 3 : r.ot >= 2 ? 2 : r.ot >= 1 ? 1 : 0;
         total += pts;
     });
     let streak = 0;
@@ -6662,9 +6668,9 @@ function calculateRemainingDebt(emp) {
             } else {
                 const rate = emp.dailyRate || 0;
                 if (r.s === '1') earned += rate;
-                else if (r.s === '0.5') earned += rate / 2;
+                else if (r.s === '0.5') earned += empHalfRate(emp);
             }
-            if (r.ot) earned += r.ot * ((emp.dailyRate || 0) / 8);
+            if (r.ot) earned += r.ot * empOtRate(emp);
         }
         if (r.ex) exp += r.ex;
         if (r.isPayment || r.type === 'payment') { if (!r.isBonus) paid += r.amount || r.pay || 0; }
@@ -6825,8 +6831,8 @@ function computePayslip(emp, monthKey, kind) {
                 else v = Math.round(totalRate / Math.max(workers.length, 1));
                 o.sp++; o.spAmt += v;
             } else if (r.s === '1') { o.days += 1; o.daysAmt += rate; }
-            else if (r.s === '0.5') { o.days += 0.5; o.daysAmt += rate / 2; }
-            if (r.ot) { o.otH += r.ot; o.otAmt += r.ot * (rate / 8); }
+            else if (r.s === '0.5') { o.days += 0.5; o.daysAmt += empHalfRate(emp); }
+            if (r.ot) { o.otH += r.ot; o.otAmt += r.ot * empOtRate(emp); }
         }
         if (r.ex) o.expenses.push({ d: r.date || d, note: r.notes || '', amt: r.ex });
         if (r.pay && !r.isPayment) o.payments.push({ d, kind: 'tPay', note: r.notes || '', amt: r.pay });
@@ -6841,7 +6847,7 @@ function computePayslip(emp, monthKey, kind) {
     const add = v => { if (v > 0) o.posPts += v; else o.negPts += -v; };
     dated.forEach(([, r]) => {
         let pts = (r.s === 'special' || r.isSpecialWork) ? 0 : calculatePointsForDay(r.s, r.rating || 0);
-        if (r.ot) pts += r.ot >= 3 ? 3 : r.ot >= 2 ? 2 : r.ot >= 1 ? 1 : 0;
+        if (r.ot && r.s !== '0.5') pts += r.ot >= 3 ? 3 : r.ot >= 2 ? 2 : r.ot >= 1 ? 1 : 0;
         add(pts);
     });
     let streak = 0, low = 0;
@@ -6986,7 +6992,7 @@ tr.tot td{background:#eef3fb;font-weight:800;color:#0b1736;border-top:2px solid 
 <table><tr><th>${L.cItem}</th><th class="c">${L.cQty}</th><th class="c">${L.cRate}</th><th class="e">${L.cSub} (${cur})</th></tr>
 <tr><td>${L.rDays}</td><td class="c">${qty(p.days, L.uDay)}</td><td class="c">${num(rate)}</td><td class="e">${num(p.daysAmt)}</td></tr>
 <tr><td>${L.rSpecial}</td><td class="c">${qty(p.sp, L.uDay)}</td><td class="c">${num(p.sp ? p.spAmt / p.sp : 0)}</td><td class="e">${num(p.spAmt)}</td></tr>
-<tr><td>${L.rOT}</td><td class="c">${qty(p.otH, L.uHour)}</td><td class="c">${num(rate / 8)}</td><td class="e">${num(p.otAmt)}</td></tr>
+<tr><td>${L.rOT}</td><td class="c">${qty(p.otH, L.uHour)}</td><td class="c">${num(empOtRate(emp))}</td><td class="e">${num(p.otAmt)}</td></tr>
 <tr class="tot"><td colspan="3">${L.totEarn}</td><td class="e">${num(p.earned)}</td></tr></table>
 <h3><i>2</i>${L.s2}</h3>
 <table><tr><th class="c" style="width:13%">${L.cDate}</th><th>${L.cType}</th><th>${L.cNote}</th><th class="e" style="width:18%">${L.cAmt} (${cur})</th></tr>
@@ -7425,6 +7431,7 @@ function updateEmployeeProfile() {
     document.getElementById('profileName').innerText = currentEmpData.name;
     document.getElementById('profileRoleText').innerText = currentEmpData.role || t('employee');
     document.getElementById('dailyRateValue').innerText = currentEmpData.dailyRate;
+    { const rs = document.getElementById('rateSub'), fm = v => String(Math.round(v * 100) / 100); if (rs) rs.innerHTML = `<div style="flex:1;background:rgba(255,255,255,.14);border-radius:12px;padding:7px 10px;"><div style="font-size:.66rem;opacity:.85;"><i class="fas fa-adjust"></i> ${dt('wg_half')}</div><b style="font-size:.95rem;">${fm(empHalfRate(currentEmpData))}</b> <small>${dt('wg_cur')}</small></div><div style="flex:1;background:rgba(255,255,255,.14);border-radius:12px;padding:7px 10px;"><div style="font-size:.66rem;opacity:.85;"><i class="fas fa-clock"></i> ${dt('wg_ot')}</div><b style="font-size:.95rem;">${fm(empOtRate(currentEmpData))}</b> <small>${dt('wg_cur')}</small></div>`; }
     const tr = currentEmpData.attendance?.[today];
     const td = document.getElementById('todayRating');
     if (tr?.rating > 0) { td.innerHTML = t('attendance_recorded_today', { rating: tr.rating }); td.style.display = 'block'; }
@@ -7632,7 +7639,7 @@ function renderDirectHistory() {
                 if (!d.startsWith(currentMonthKey)) return;
                 if (r.s === 'special' || r.isSpecialWork) return;
                 pts += calculatePointsForDay(r.s, r.rating || 0);
-                if (r.ot) pts += r.ot >= 3 ? 3 : r.ot >= 2 ? 2 : 1;
+                if (r.ot && r.s !== '0.5') pts += r.ot >= 3 ? 3 : r.ot >= 2 ? 2 : 1;
             });
             return Math.round(pts * 10) / 10;
         }
@@ -8674,7 +8681,7 @@ function showFullScreenAnalytics() {
             if (!d.startsWith(currentMonthKey)) return;
             if (r.s === 'special' || r.isSpecialWork) return;
             pts += calculatePointsForDay(r.s, r.rating || 0);
-            if (r.ot) pts += r.ot >= 3 ? 3 : r.ot >= 2 ? 2 : 1;
+            if (r.ot && r.s !== '0.5') pts += r.ot >= 3 ? 3 : r.ot >= 2 ? 2 : 1;
         });
         // مكافأة الحضور المتتالي 7 أيام
         let streak = 0;
@@ -9246,7 +9253,7 @@ function openEmpModal() {
     document.getElementById('empModalTitle').innerText = t('add_employee');
     document.getElementById('editId').value = '';
     window._empPhotoUrl = null; { const im = document.getElementById('empPhotoPrev'); if (im) im.src = im.getAttribute('data-def') || im.src; }
-    ['empName','empRole','empPhone','empRate','empPin'].forEach(id => document.getElementById(id).value = '');
+    ['empName','empRole','empPhone','empRate','empPin','empHalfRate','empOtRate'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; }); empRatesHint();
     document.getElementById('deleteBtn').style.display = 'none';
     document.getElementById('hideBtn').style.display = 'none';
     document.getElementById('empModal').style.display = 'flex';
@@ -9259,6 +9266,7 @@ function editEmployee(id) {
     document.getElementById('empRole').value = e.role||'';
     document.getElementById('empPhone').value = e.phone||'';
     document.getElementById('empRate').value = e.dailyRate;
+    $id('empHalfRate').value = e.halfRate || ''; $id('empOtRate').value = e.otRate || ''; empRatesHint();
     window._empPhotoUrl = null; { const im = document.getElementById('empPhotoPrev'); if (im) im.src = e.img || `https://ui-avatars.com/api/?background=1e2b5a&color=fff&name=${encodeURIComponent(e.name || '')}`; }
     document.getElementById('empPin').value = '';
     database.ref('secrets/emp/' + e.id).once('value').then(sn => { const v = sn.val(); const el = document.getElementById('empPin'); if (el && String(document.getElementById('editId').value) === String(e.id)) el.value = v != null ? v : (e.empCode || ''); }).catch(() => {});
@@ -9266,12 +9274,17 @@ function editEmployee(id) {
     document.getElementById('hideBtn').style.display = 'block';
     document.getElementById('empModal').style.display = 'flex';
 }
+function empRatesHint() {
+    const r = parseFloat($id('empRate')?.value || 0) || 0, L = { ar: ['أجر نصف اليوم (فارغ = تلقائي)', 'أجر الساعة الإضافية (فارغ = تلقائي)'], en: ['Half-day wage (empty = auto)', 'Overtime hour wage (empty = auto)'], fr: ['Salaire demi-journée (vide = auto)', 'Salaire heure supp. (vide = auto)'] }[currentLang] || [];
+    if ($id('empHalfLbl')) { $id('empHalfLbl').textContent = L[0]; $id('empHalfRate').placeholder = r ? String(Math.round(r / 2 * 100) / 100) : ''; }
+    if ($id('empOtLbl')) { $id('empOtLbl').textContent = L[1]; $id('empOtRate').placeholder = r ? String(Math.round(r / 8 * 100) / 100) : ''; }
+}
 function saveEmployee() {
     const id = document.getElementById('editId')?.value || Date.now();
     const name = document.getElementById('empName')?.value;
     if (!name) { showToast(t('alert_name_required'), 'warning'); return; }
     { const _pv = (document.getElementById('empPin')?.value || '').trim(); if (_pv && !bcPinOk(_pv)) { showToast(({ ar: 'الرمز يجب أن يكون من 4 إلى 6 أرقام فقط', en: 'PIN must be 4 to 6 digits only', fr: 'Le code doit contenir 4 à 6 chiffres' })[currentLang] || 'PIN must be 4 to 6 digits', 'warning'); return; } }
-    database.ref(`employees/${id}`).update({ id: parseInt(id), name, role: document.getElementById('empRole')?.value||'', phone: document.getElementById('empPhone')?.value||'', dailyRate: parseFloat(document.getElementById('empRate')?.value||0)||0, startDate: today, points: 0, ...(window._empPhotoUrl ? { img: window._empPhotoUrl } : {}) });
+    database.ref(`employees/${id}`).update({ id: parseInt(id), name, role: document.getElementById('empRole')?.value||'', phone: document.getElementById('empPhone')?.value||'', dailyRate: parseFloat(document.getElementById('empRate')?.value||0)||0, halfRate: (parseFloat($id('empHalfRate')?.value) > 0 ? parseFloat($id('empHalfRate').value) : null), otRate: (parseFloat($id('empOtRate')?.value) > 0 ? parseFloat($id('empOtRate').value) : null), startDate: today, points: 0, ...(window._empPhotoUrl ? { img: window._empPhotoUrl } : {}) });
     { const isEdit = !!document.getElementById('editId')?.value; const pv = (document.getElementById('empPin')?.value || '').trim();
       if (pv) database.ref('secrets/emp/' + id).set(pv); else if (!isEdit) database.ref('secrets/emp/' + id).set('1234'); }
     closeModal('empModal');
@@ -11653,7 +11666,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261228-1200';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261231-0310';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -14571,7 +14584,7 @@ function scheduleMonthEndWarning(emp) {
     Object.entries(att).forEach(([dt, r]) => {
         if (!dt.startsWith(currentMonthKey)) return;
         currentPoints += calculatePointsForDay(r.s, r.rating || 0);
-        if (r.ot) currentPoints += r.ot >= 3 ? 3 : r.ot >= 2 ? 2 : 1;
+        if (r.ot && r.s !== '0.5') currentPoints += r.ot >= 3 ? 3 : r.ot >= 2 ? 2 : 1;
     });
     // إذا كانت النقاط سالبة في نهاية الشهر، أرسل تحذيراً
     if (currentPoints < 0) {
