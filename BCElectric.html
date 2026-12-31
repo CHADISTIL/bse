@@ -1978,7 +1978,7 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
                 <div class="rate-label"><i class="fas fa-money-bill-wave"></i> <span data-i18n="daily_wage">الأجر اليومي</span></div>
             </div>
             <div class="rate-value"><strong id="dailyRateValue">0</strong> <span style="font-size:0.9rem;">دج</span></div>
-            <div id="rateSub" style="flex-basis:100%;display:flex;gap:8px;margin-top:10px;"></div>
+            <div id="rateSub" style="flex-basis:100%;display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.2);"></div>
         </div>
         <div class="profile-actions">
             <div class="profile-action-item" onclick="openImageModal()"><i class="fas fa-user-edit"></i><span data-i18n="my_file">ملفي</span></div>
@@ -2399,7 +2399,11 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
             <div class="form-row"><input type="text" id="empRole" class="input" data-ph="emp_role_placeholder" placeholder="المسمى الوظيفي"></div>
             <div class="form-row"><input type="tel" id="empPhone" class="input" data-ph="emp_phone_placeholder" placeholder="رقم الهاتف"></div>
             <div class="form-row"><input type="number" id="empRate" class="input" data-ph="emp_rate_placeholder" placeholder="الأجر اليومي (دج)" oninput="empRatesHint()"></div>
-            <div class="form-row" style="display:flex;gap:8px;"><div style="flex:1;"><label style="font-size:.7rem;color:var(--text-secondary);font-weight:700;" id="empHalfLbl"></label><input type="number" id="empHalfRate" class="input" min="0"></div><div style="flex:1;"><label style="font-size:.7rem;color:var(--text-secondary);font-weight:700;" id="empOtLbl"></label><input type="number" id="empOtRate" class="input" min="0"></div></div>
+            <div class="form-row" style="border:1.5px solid var(--border-light);border-radius:14px;padding:10px 12px;background:var(--bg2);">
+                <div style="font-size:.72rem;font-weight:800;color:var(--text);margin-bottom:8px;"><i class="fas fa-sliders" style="color:var(--accent);"></i> <span id="empWgTitle"></span></div>
+                <div style="display:flex;gap:8px;"><div style="flex:1;"><label style="display:block;font-size:.66rem;color:var(--text-secondary);font-weight:700;margin-bottom:4px;" id="empHalfLbl"></label><input type="number" id="empHalfRate" class="input" min="0"></div><div style="flex:1;"><label style="display:block;font-size:.66rem;color:var(--text-secondary);font-weight:700;margin-bottom:4px;" id="empOtLbl"></label><input type="number" id="empOtRate" class="input" min="0"></div></div>
+                <div style="font-size:.64rem;color:var(--text-secondary);margin-top:7px;" id="empWgHint"></div>
+            </div>
             <div class="form-row"><input type="password" id="empPin" class="input" data-ph="emp_pin_placeholder" placeholder="رمز الدخول (4 إلى 6 أرقام)" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-numpin></div>
             <div style="display:flex; gap:8px; margin-top:8px;">
                 <button class="btn btn-primary" style="flex:2;" onclick="saveEmployee()" data-i18n="save">حفظ</button>
@@ -5078,7 +5082,7 @@ function calculateAverageRating(employee, currentDate) {
 }
 
 // أجر نصف اليوم وأجر الساعة الإضافية: تلقائيان (نصف الأجر اليومي، وثُمنه) ما لم تحدد الإدارة قيمة يدوية
-Object.assign(DT, { wg_half: ['أجر نصف يوم', 'Half-day wage', 'Demi-journée'], wg_ot: ['الساعة الإضافية', 'Overtime hour', 'Heure supp.'], wg_cur: ['دج', 'DZD', 'DA'] });
+Object.assign(DT, { pt_days: ['يوم مسجّل هذا الشهر', 'days recorded this month', 'jours enregistrés ce mois'], pt_ot_half: ['الساعات المشطوبة لا تمنح نقاطًا (نصف يوم)', 'Struck-through hours earn no points (half day)', 'Heures barrées : aucun point (demi-journée)'], wg_full: ['اليوم الكامل', 'Full day', 'Journée'], wg_auto: ['اتركهما فارغين للحساب التلقائي', 'Leave empty for automatic calculation', 'Laisser vide pour le calcul automatique'], wg_special: ['أجور خاصة (اختياري)', 'Special wages (optional)', 'Salaires spécifiques (facultatif)'], wg_half: ['أجر نصف يوم', 'Half-day wage', 'Demi-journée'], wg_ot: ['الساعة الإضافية', 'Overtime hour', 'Heure supp.'], wg_cur: ['دج', 'DZD', 'DA'] });
 function empHalfRate(emp) { const v = Number(emp && emp.halfRate); return v > 0 ? v : (Number(emp && emp.dailyRate) || 0) / 2; }
 function empOtRate(emp) { const v = Number(emp && emp.otRate); return v > 0 ? v : (Number(emp && emp.dailyRate) || 0) / 8; }
 function calculatePointsForDay(status, rating) {
@@ -6805,8 +6809,10 @@ function computePayslip(emp, monthKey, kind) {
     // kind 'closed': كل ما سُجّل في تلك الدفعة (دون ربطها بشهر) — kind 'open': سجلات شهر واحد
     const isClosed = kind === 'closed';
     const all = isClosed ? ((emp.closedAccounts && emp.closedAccounts[monthKey] && emp.closedAccounts[monthKey].attendanceRecords) || {}) : getAllAtt(emp);
-    const rate = emp.dailyRate || 0;
-    const o = { days: 0, daysAmt: 0, sp: 0, spAmt: 0, otH: 0, otAmt: 0, payments: [], expenses: [], bonus: 0,
+    const _cl = isClosed ? (emp.closedAccounts && emp.closedAccounts[monthKey]) : null;
+    const R = (_cl && _cl.rates) ? { dailyRate: _cl.rates.d, halfRate: _cl.rates.h, otRate: _cl.rates.o } : emp;
+    const rate = R.dailyRate || 0;
+    const o = { R, days: 0, daysAmt: 0, sp: 0, spAmt: 0, otH: 0, otAmt: 0, payments: [], expenses: [], bonus: 0,
         posPts: 0, negPts: 0, ratingSum: 0, ratingN: 0, present: 0, counted: 0, from: '', to: '' };
     const dated = [];
     Object.entries(all).forEach(([key, r]) => {
@@ -6831,8 +6837,8 @@ function computePayslip(emp, monthKey, kind) {
                 else v = Math.round(totalRate / Math.max(workers.length, 1));
                 o.sp++; o.spAmt += v;
             } else if (r.s === '1') { o.days += 1; o.daysAmt += rate; }
-            else if (r.s === '0.5') { o.days += 0.5; o.daysAmt += empHalfRate(emp); }
-            if (r.ot) { o.otH += r.ot; o.otAmt += r.ot * empOtRate(emp); }
+            else if (r.s === '0.5') { o.days += 0.5; o.daysAmt += empHalfRate(R); }
+            if (r.ot) { o.otH += r.ot; o.otAmt += r.ot * empOtRate(R); }
         }
         if (r.ex) o.expenses.push({ d: r.date || d, note: r.notes || '', amt: r.ex });
         if (r.pay && !r.isPayment) o.payments.push({ d, kind: 'tPay', note: r.notes || '', amt: r.pay });
@@ -6872,7 +6878,7 @@ function computePayslip(emp, monthKey, kind) {
 function buildPayslipHTML(emp, monthKey, lang, kind) {
     window._psLang = lang || currentLang || 'ar';
     const isC = kind === 'closed';
-    const L = psL(), p = computePayslip(emp, monthKey, kind), rate = emp.dailyRate || 0, cur = L.currency;
+    const L = psL(), p = computePayslip(emp, monthKey, kind), rate = (p.R && p.R.dailyRate) || 0, cur = L.currency;
     const num = v => `<span class="n">${psFmt(v)}</span>`;
     const neg$ = v => `<span class="n">-${psFmt(v)}</span>`, pos$ = v => `<span class="n">+${psFmt(v)}</span>`;
     const qty = (v, u) => `<span class="n">${psFmt(v).replace(/\.00$/, '')}</span> ${(u === L.uDay && v <= 1) ? L.uDay1 : u}`;
@@ -6992,7 +6998,7 @@ tr.tot td{background:#eef3fb;font-weight:800;color:#0b1736;border-top:2px solid 
 <table><tr><th>${L.cItem}</th><th class="c">${L.cQty}</th><th class="c">${L.cRate}</th><th class="e">${L.cSub} (${cur})</th></tr>
 <tr><td>${L.rDays}</td><td class="c">${qty(p.days, L.uDay)}</td><td class="c">${num(rate)}</td><td class="e">${num(p.daysAmt)}</td></tr>
 <tr><td>${L.rSpecial}</td><td class="c">${qty(p.sp, L.uDay)}</td><td class="c">${num(p.sp ? p.spAmt / p.sp : 0)}</td><td class="e">${num(p.spAmt)}</td></tr>
-<tr><td>${L.rOT}</td><td class="c">${qty(p.otH, L.uHour)}</td><td class="c">${num(empOtRate(emp))}</td><td class="e">${num(p.otAmt)}</td></tr>
+<tr><td>${L.rOT}</td><td class="c">${qty(p.otH, L.uHour)}</td><td class="c">${num(empOtRate(p.R))}</td><td class="e">${num(p.otAmt)}</td></tr>
 <tr class="tot"><td colspan="3">${L.totEarn}</td><td class="e">${num(p.earned)}</td></tr></table>
 <h3><i>2</i>${L.s2}</h3>
 <table><tr><th class="c" style="width:13%">${L.cDate}</th><th>${L.cType}</th><th>${L.cNote}</th><th class="e" style="width:18%">${L.cAmt} (${cur})</th></tr>
@@ -7246,6 +7252,7 @@ function closeMonthlyAccount(empId, amount) {
         type: 'closed_month', month: m, seq, closingDate: today, closingTime: new Date().toLocaleTimeString('en-GB').slice(0, 5),
         totalEarned: d.earned, totalPaid: d.paid, totalExpenses: d.expenses,
         remainingDebt: d.remaining, paymentAmount: amount || 0,
+        rates: { d: Number(emp.dailyRate) || 0, h: empHalfRate(emp), o: empOtRate(emp) },   // أسعار وقت الإغلاق: تغيير الأجور لاحقًا لا يمسّ الحسابات المغلقة
         attendanceRecords: { ...emp.attendance }
     };
     database.ref(`employees/${empId}/closedAccounts/${ckey}`).set(_rec).then(() => {
@@ -7431,7 +7438,9 @@ function updateEmployeeProfile() {
     document.getElementById('profileName').innerText = currentEmpData.name;
     document.getElementById('profileRoleText').innerText = currentEmpData.role || t('employee');
     document.getElementById('dailyRateValue').innerText = currentEmpData.dailyRate;
-    { const rs = document.getElementById('rateSub'), fm = v => String(Math.round(v * 100) / 100); if (rs) rs.innerHTML = `<div style="flex:1;background:rgba(255,255,255,.14);border-radius:12px;padding:7px 10px;"><div style="font-size:.66rem;opacity:.85;"><i class="fas fa-adjust"></i> ${dt('wg_half')}</div><b style="font-size:.95rem;">${fm(empHalfRate(currentEmpData))}</b> <small>${dt('wg_cur')}</small></div><div style="flex:1;background:rgba(255,255,255,.14);border-radius:12px;padding:7px 10px;"><div style="font-size:.66rem;opacity:.85;"><i class="fas fa-clock"></i> ${dt('wg_ot')}</div><b style="font-size:.95rem;">${fm(empOtRate(currentEmpData))}</b> <small>${dt('wg_cur')}</small></div>`; }
+    { const rs = document.getElementById('rateSub'), fm = v => String(Math.round(v * 100) / 100);
+      const tile = (ic, lbl, v) => `<div style="flex:1;min-width:0;display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:8px 10px;"><span style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.72rem;"><i class="fas ${ic}"></i></span><span style="min-width:0;line-height:1.3;"><span style="display:block;font-size:.64rem;opacity:.85;white-space:nowrap;">${lbl}</span><b style="font-size:.95rem;">${fm(v)}</b> <small style="font-size:.62rem;opacity:.85;">${dt('wg_cur')}</small></span></div>`;
+      if (rs) rs.innerHTML = tile('fa-adjust', dt('wg_half'), empHalfRate(currentEmpData)) + tile('fa-clock', dt('wg_ot'), empOtRate(currentEmpData)); }
     const tr = currentEmpData.attendance?.[today];
     const td = document.getElementById('todayRating');
     if (tr?.rating > 0) { td.innerHTML = t('attendance_recorded_today', { rating: tr.rating }); td.style.display = 'block'; }
@@ -9275,9 +9284,12 @@ function editEmployee(id) {
     document.getElementById('empModal').style.display = 'flex';
 }
 function empRatesHint() {
-    const r = parseFloat($id('empRate')?.value || 0) || 0, L = { ar: ['أجر نصف اليوم (فارغ = تلقائي)', 'أجر الساعة الإضافية (فارغ = تلقائي)'], en: ['Half-day wage (empty = auto)', 'Overtime hour wage (empty = auto)'], fr: ['Salaire demi-journée (vide = auto)', 'Salaire heure supp. (vide = auto)'] }[currentLang] || [];
-    if ($id('empHalfLbl')) { $id('empHalfLbl').textContent = L[0]; $id('empHalfRate').placeholder = r ? String(Math.round(r / 2 * 100) / 100) : ''; }
-    if ($id('empOtLbl')) { $id('empOtLbl').textContent = L[1]; $id('empOtRate').placeholder = r ? String(Math.round(r / 8 * 100) / 100) : ''; }
+    const r = parseFloat($id('empRate')?.value || 0) || 0;
+    if (!$id('empHalfLbl')) return;
+    $id('empWgTitle').textContent = dt('wg_special'); $id('empWgHint').textContent = dt('wg_auto');
+    $id('empHalfLbl').textContent = dt('wg_half'); $id('empOtLbl').textContent = dt('wg_ot');
+    $id('empHalfRate').placeholder = r ? String(Math.round(r / 2 * 100) / 100) : '';
+    $id('empOtRate').placeholder = r ? String(Math.round(r / 8 * 100) / 100) : '';
 }
 function saveEmployee() {
     const id = document.getElementById('editId')?.value || Date.now();
@@ -9712,7 +9724,7 @@ function showRewardsModal() {
     const raisedThisMonth = emp.raiseRequestedMonth === currentMonthKey;
     const eligible = pts >= 50 && !raisedThisMonth;
     const history = emp.pointsHistory || [];
-    const recent = history.slice(-10).reverse();
+    const recent = history.slice().reverse();
     const monthName = getCurrentMonthName();
     
     const guideRows = [
@@ -9729,15 +9741,17 @@ function showRewardsModal() {
     const historyHtml = recent.length ? `
         <div style="margin-top:18px;">
             <div class="section-header"><h3><i class="fas fa-history" style="font-size:0.85rem;color:var(--accent);margin-left:4px;"></i> ${t('points_history')} — ${monthName}</h3></div>
-            <div style="background:var(--bg2); border-radius:var(--r-lg); overflow:hidden; border:1.5px solid var(--border-light);">
+            <div style="background:var(--bg2); border-radius:var(--r-lg); overflow:hidden; border:1.5px solid var(--border-light); max-height:48vh; overflow-y:auto;">
                 <table class="score-table">
-                    <tr><th>${t('table_date')}</th><th>${t('table_status')}</th><th>${t('table_rating')}</th><th>${t('table_points')}</th></tr>
-                    ${recent.filter(r => r.status !== '0' && r.status !== 'h').map(r=>{
-                        const s = r.status==='1'?t('full_day'):r.status==='0.5'?t('half_day'):r.status==='special'?t('special_work'):t('full_day');
-                        return `<tr><td style="font-size:0.7rem;">${r.date}</td><td>${s}</td><td>${r.rating||'-'}</td><td class="${r.points>=0?'score-positive':'score-negative'}">${r.points>=0?'+':''}${r.points}</td></tr>`;
+                    <tr style="position:sticky;top:0;background:var(--bg2);z-index:1;"><th>${t('table_date')}</th><th>${t('table_status')}</th><th>${t('table_rating')}</th><th>${t('overtime_hours')}</th><th>${t('table_points')}</th></tr>
+                    ${recent.map(r=>{
+                        const s = r.status==='1'?t('full_day'):r.status==='0.5'?t('half_day'):r.status==='special'?t('special_work'):r.status==='h'?t('holiday'):r.status==='0'?t('absent'):t('full_day');
+                        const otTxt = r.ot ? (r.status==='0.5' ? `<span style="text-decoration:line-through;opacity:.55;">${r.ot}h</span>` : r.ot+'h') : '-';
+                        return `<tr><td style="font-size:0.7rem;">${r.date}</td><td>${s}</td><td>${r.rating||'-'}</td><td style="font-size:0.75rem;">${otTxt}</td><td class="${r.points>=0?'score-positive':'score-negative'}">${r.points>=0?'+':''}${r.points}</td></tr>`;
                     }).join('')}
                 </table>
             </div>
+            <div style="font-size:0.66rem;color:var(--text-secondary);margin-top:6px;text-align:center;">${recent.length} ${dt('pt_days')}${recent.some(r => r.ot && r.status === '0.5') ? ' · ' + dt('pt_ot_half') : ''}</div>
         </div>` : '';
 
     // احسب مكافأة الشهر السابق (من سجل الحضور)
@@ -11666,7 +11680,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261231-0310';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261231-0345';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
