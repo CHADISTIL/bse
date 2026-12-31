@@ -7262,6 +7262,7 @@ function closeMonthlyAccount(empId, amount) {
             month: m, amount: amount || 0, remainingDebt: d.remaining,
             date: today, time: new Date().toLocaleTimeString('en-GB'), read: false, timestamp: Date.now(), forEmployee: true
         });
+        postEmpCard(empId, { kind: 'close', key: ckey, earned: d.earned, exp: d.expenses, paid: d.paid, rem: d.remaining, date: today });
         logAudit('month_closed', empId, m);
         showToast(t('alert_month_closed',{month:m}), 'purple', t('alert_month_closed_title'));
         if (currentEmpId == empId) renderDirectHistory();
@@ -8402,6 +8403,7 @@ function _doAddAttendance(id) {
             const pDiv = document.getElementById(`selectedParticipants-${id}`);
             if (pDiv) pDiv.innerHTML = '';
         }
+        if (ex > 0) postEmpCard(id, { kind: 'exp', amt: ex, date });
         database.ref('notifications').push({ type: 'attendance_recorded', employeeId: id, employeeName: emp.name, status, overtime: ot, expense: ex, ratingNote: note, date, time: new Date().toLocaleTimeString('en-GB'), read: false, timestamp: Date.now(), forEmployee: true });
         showToast(t('alert_attendance_saved',{date,ratingNote:note}), 'success', t('alert_attendance_saved_title'));
         ['ot', 'exp', 'rating'].forEach(f => { const el = document.getElementById(`${f}-${id}`); if (el) el.value = '0'; });
@@ -8555,6 +8557,7 @@ function recordFullPayment(empId, amount) {
                     read: false, timestamp: Date.now(), forEmployee: true
                 });
                 logAudit('payment_full', empId, total);
+                let _closing = false;
                 showToast(`${t('payment_recorded')} ${total} ${t('amount')}`, 'success', t('alert_payment_recorded_title'));
                 
                 // السؤال عن إقفال الشهر
@@ -8564,7 +8567,8 @@ function recordFullPayment(empId, amount) {
                     title:t('close_monthly_account'),
                     msg:t('alert_close_month_confirm'),
                     confirmClass:'btn-purple',
-                    onConfirm:()=>{ closeMonthlyAccount(empId, total); },
+                    onConfirm:()=>{ _closing = true; closeMonthlyAccount(empId, total); },
+                    onCancel:()=>{ postEmpCard(empId, { kind: 'pay', amt: total, full: true, date: today }); },
                     cancelText:`<i class="fas fa-times"></i> ${t('cancel')}`
                 });
                 
@@ -8612,6 +8616,7 @@ window.submitPartialPayment = function(empId) {
             amount: amt, date: today, time: new Date().toLocaleTimeString('en-GB'),
             read: false, timestamp: Date.now(), forEmployee: true
         });
+        postEmpCard(empId, { kind: 'pay', amt, full: false, date: today });
         logAudit('payment_recorded', empId, amt);
         showToast(t('alert_partial_payment_recorded'), 'success', t('alert_payment_recorded_title'));
         closeAppDialog();
@@ -10220,6 +10225,93 @@ function fmtCallDur(s) {
     const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60, p = n => String(n).padStart(2, '0');
     return h ? `${h}:${p(m)}:${p(x)}` : `${p(m)}:${p(x)}`;
 }
+// ═══════════════════════════════════════════════════════════════
+// بطاقات الإدارة التلقائية في المحادثة (تحديث القواعد · دفعة · مصروف · إغلاق حساب)
+// ═══════════════════════════════════════════════════════════════
+const CARD_T = {
+    ar: { pdf: 'عرض كشف الحساب PDF', close: 'تم إغلاق حسابك', pay: 'تم تسجيل دفعة', payP: 'دفعة جزئية', payF: 'تسديد كامل', exp: 'تم تسجيل مصروف', rules: 'تحديث في نظام الحساب',
+        earned: 'المستحقات', expenses: 'المصروفات', paid: 'المدفوع', rem: 'المتبقي', amt: 'المبلغ', date: 'التاريخ', type: 'النوع', cur: 'دج' },
+    en: { pdf: 'View account statement (PDF)', close: 'Your account was closed', pay: 'Payment recorded', payP: 'Partial payment', payF: 'Full settlement', exp: 'Expense recorded', rules: 'Pay & points system update',
+        earned: 'Earned', expenses: 'Expenses', paid: 'Paid', rem: 'Remaining', amt: 'Amount', date: 'Date', type: 'Type', cur: 'DZD' },
+    fr: { pdf: 'Voir le relevé (PDF)', close: 'Votre compte a été clôturé', pay: 'Paiement enregistré', payP: 'Paiement partiel', payF: 'Règlement complet', exp: 'Dépense enregistrée', rules: 'Mise à jour du système de paie',
+        earned: 'Dû', expenses: 'Dépenses', paid: 'Payé', rem: 'Reste', amt: 'Montant', date: 'Date', type: 'Type', cur: 'DZD' }
+};
+// إشعارات تغيّر القواعد الحسّاسة (الأجر / الساعات / النقاط). تُرسل مرة واحدة فقط لكل موظف عند فتح الإدارة للتطبيق.
+// لإضافة إشعار جديد: أضف عنصرًا بمعرّف جديد (لا تُرسل التغييرات الشكلية).
+const RULE_NOTICES = [{
+    id: 'ot-half-20261231', icon: 'fa-clock', c1: '#4338ca', c2: '#7c3aed',
+    ar: { title: 'تغيير في احتساب الساعات الإضافية', lines: [
+        ['fa-adjust', 'إذا كان حضورك نصف يوم فالساعات الإضافية لا تمنحك نقاطًا.'],
+        ['fa-equals', 'مثال: نصف يوم + ساعة إضافية = نصف نقطة فقط.'],
+        ['fa-coins', 'أجر نصف اليوم وأجر ساعة الإضافي يظهران الآن في صفحتك مع الأجر اليومي.'],
+        ['fa-lock', 'أي تغيير في الأجور يسري على الحساب المفتوح فقط، والحسابات المغلقة تبقى كما هي.']] },
+    en: { title: 'Overtime calculation changed', lines: [
+        ['fa-adjust', 'On a half-day, overtime hours no longer earn points.'],
+        ['fa-equals', 'Example: half day + 1 overtime hour = 0.5 point only.'],
+        ['fa-coins', 'Your half-day wage and overtime-hour wage now show on your page next to the daily wage.'],
+        ['fa-lock', 'Wage changes apply to the open account only; closed accounts stay as they were.']] },
+    fr: { title: 'Calcul des heures supplémentaires modifié', lines: [
+        ['fa-adjust', 'En demi-journée, les heures supplémentaires ne donnent plus de points.'],
+        ['fa-equals', 'Exemple : demi-journée + 1 h sup = 0,5 point seulement.'],
+        ['fa-coins', 'Votre salaire demi-journée et celui de l\'heure sup s\'affichent à côté du salaire journalier.'],
+        ['fa-lock', 'Un changement de salaire ne vaut que pour le compte ouvert ; les comptes clôturés restent inchangés.']] }
+}];
+function postEmpCard(empId, card) {
+    try {
+        const now = Date.now(), mid = `msg-card-${now}${Math.floor(Math.random() * 900 + 100)}`;
+        const title = card.kind === 'rules' ? ((RULE_NOTICES.find(n => n.id === card.nid) || {}).ar || {}).title || CARD_T.ar.rules : CARD_T.ar[card.kind] || CARD_T.ar.pay;
+        card.eid = empId;
+        database.ref(`employees/${empId}/messages/${mid}`).set({ id: mid, type: 'card', card, text: title, sender: 'admin', time: new Date(now).toLocaleTimeString('en-GB'), timestamp: now, read: false });
+        database.ref('notifications').push({ type: 'new_message', employeeId: empId, forEmployee: true, forAdmin: false, message: title, sender: 'admin', date: today, time: new Date(now).toLocaleTimeString('en-GB'), read: false, timestamp: now });
+    } catch (e) { console.warn('card', e); }
+}
+function renderCardItem(m) {
+    const c = m.card || {}, L = CARD_T[currentLang] || CARD_T.ar, nf = v => Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    let title = '', icon = 'fa-bell', c1 = '#1e40af', c2 = '#3b82f6', rows = [], lines = null, pay = null;
+    if (c.kind === 'rules') {
+        const n = RULE_NOTICES.find(x => x.id === c.nid); if (!n) return document.createElement('div');
+        const tx = n[currentLang] || n.ar; title = tx.title; lines = tx.lines; icon = n.icon; c1 = n.c1; c2 = n.c2;
+    } else if (c.kind === 'close') {
+        title = L.close; icon = 'fa-lock'; c1 = '#5b21b6'; c2 = '#8b5cf6';
+        rows = [[L.earned, nf(c.earned) + ' ' + L.cur], [L.expenses, nf(c.exp) + ' ' + L.cur], [L.paid, nf(c.paid) + ' ' + L.cur], [L.rem, nf(c.rem) + ' ' + L.cur, c.rem > 0 ? '#dc2626' : '#059669'], [L.date, c.date || '']];
+        pay = { key: c.key, kind: 'closed' };
+    } else if (c.kind === 'pay') {
+        title = L.pay; icon = 'fa-hand-holding-usd'; c1 = '#047857'; c2 = '#10b981';
+        rows = [[L.type, c.full ? L.payF : L.payP], [L.amt, nf(c.amt) + ' ' + L.cur, '#059669'], [L.date, c.date || '']];
+        pay = { key: String(c.date || today).slice(0, 7), kind: 'open' };
+    } else {
+        title = L.exp; icon = 'fa-receipt'; c1 = '#b45309'; c2 = '#f59e0b';
+        rows = [[L.amt, nf(c.amt) + ' ' + L.cur, '#b45309'], [L.date, c.date || '']];
+        pay = { key: String(c.date || today).slice(0, 7), kind: 'open' };
+    }
+    const body = lines ? lines.map(l => `<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border-light);"><span style="width:26px;height:26px;border-radius:8px;background:${c1}1a;color:${c1};display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.72rem;"><i class="fas ${l[0]}"></i></span><span style="font-size:.8rem;line-height:1.6;color:var(--text);">${puEsc(l[1])}</span></div>`).join('')
+        : rows.map(r => `<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-light);font-size:.82rem;"><span style="color:var(--text-secondary);">${puEsc(r[0])}</span><strong style="${r[2] ? 'color:' + r[2] : ''}">${puEsc(String(r[1]))}</strong></div>`).join('');
+    const btn = pay ? `<button onclick="showPayslip('${puEsc(String(c.eid || chatEmpId()))}','${puEsc(pay.key)}','${pay.kind}')" style="margin-top:12px;width:100%;border:0;border-radius:12px;padding:11px;font-weight:800;font-size:.82rem;color:#fff;background:linear-gradient(135deg,${c1},${c2});cursor:pointer;"><i class="fas fa-file-pdf" style="margin-inline-end:6px;"></i>${L.pdf}</button>` : '';
+    const el = document.createElement('div');
+    el.dataset.mid = m.id || '';
+    el.style.cssText = 'margin:14px auto;width:min(92%,340px);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;';
+    el.innerHTML = `<div style="background:var(--bg2);border-radius:20px;overflow:hidden;box-shadow:0 6px 22px rgba(0,0,0,.14);border:1px solid var(--border-light);">
+        <div style="background:linear-gradient(135deg,${c1},${c2});color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;">
+            <span style="width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0;"><i class="fas ${icon}"></i></span>
+            <span style="min-width:0;"><span style="display:block;font-weight:900;font-size:.95rem;line-height:1.35;">${puEsc(title)}</span><span style="display:block;font-size:.62rem;opacity:.85;margin-top:2px;">BC Electric</span></span>
+        </div>
+        <div style="padding:6px 16px 14px;">${body}${btn}</div></div>
+        <div style="font-size:.6rem;opacity:.6;margin-top:4px;text-align:center;">${fmtMsgDate(m)}</div>`;
+    attachLongPress(el, () => showMessageMenu(m));
+    return el;
+}
+// إرسال إشعارات القواعد الجديدة لجميع الموظفين (مرة واحدة، يحجزها أول مدير يفتح التطبيق)
+function sendRuleNotices() {
+    if (!isAdmin || window._rnDone || !employees.length) return;
+    window._rnDone = true;
+    RULE_NOTICES.forEach(n => {
+        database.ref(`settings/ruleNotices/${n.id}`).transaction(v => v ? undefined : { ts: Date.now(), by: isDirector ? 'director' : 'supervisor' }, (err, ok) => {
+            if (err || !ok) return;
+            employees.filter(e => !e.hidden && !e.fired).forEach(e => postEmpCard(e.id, { kind: 'rules', nid: n.id }));
+        });
+    });
+}
+
 function renderCallLogItem(m) {
     const L = CALLLOG[currentLang] || CALLLOG.ar;
     const me = isAdmin ? 'admin' : 'employee';
@@ -10614,6 +10706,7 @@ function chatSenderAvatar(m) {
 }
 function chatBubble(m, cont, last) {
     if (m.type === 'call') return renderCallLogItem(m);
+    if (m.type === 'card') return renderCardItem(m);
     { const _al = audioLinkOf(m); if (_al) m = Object.assign({}, m, { type: 'audio', fileData: _al, duration: 0, _lnk: 1 }); }
     const div = document.createElement('div');
     div.className = `chat-message ${m.sender === 'employee' ? 'emp' : 'admin'}`;
@@ -11681,7 +11774,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261231-0450';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261231-0520';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -14211,6 +14304,7 @@ database.ref('employees').on('value', snap => {
             if (!isAdmin && document.getElementById('employeeProfilePage').style.display === 'block') { updateEmployeeProfile(); renderDirectHistory(); }
         } else if ((!nd || nd.hidden) && !isAdmin) { const _wasHidden = nd && nd.hidden; logout(); if (_wasHidden) showSuspendedNotice(nd); } // محذوف: خروج صامت · مخفي: تظهر نافذة تعليق الخدمات
     }
+    try { if (isAdmin) sendRuleNotices(); } catch (e) {}
     // مزامنة النقاط المخزّنة مع القواعد الحالية (مرة لكل قيمة) — لتشمل السجلات القديمة أيضًا
     try {
         window._ptsFix = window._ptsFix || {};
