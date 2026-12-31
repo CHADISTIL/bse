@@ -9720,7 +9720,11 @@ function showRewardsModal() {
     const pts = emp.points || 0;
     const raisedThisMonth = emp.raiseRequestedMonth === currentMonthKey;
     const eligible = pts >= 50 && !raisedThisMonth;
-    const history = emp.pointsHistory || [];
+    const history = []; { const _a = getAllAtt(emp);
+        Object.keys(_a).sort().filter(d => d.startsWith(currentMonthKey)).forEach(d => { const r = _a[d]; if (!r || r.s === undefined) return;
+            let p = (r.s === 'special' || r.isSpecialWork) ? 0 : calculatePointsForDay(r.s, r.rating || 0);
+            if (r.ot && r.s !== '0.5') p += r.ot >= 3 ? 3 : r.ot >= 2 ? 2 : r.ot >= 1 ? 1 : 0;
+            history.push({ date: d, status: (r.isSpecialWork ? 'special' : r.s), rating: r.rating || 0, ot: r.ot || 0, points: p }); }); }
     const recent = history.slice(-10).reverse();
     const monthName = getCurrentMonthName();
     
@@ -9740,11 +9744,11 @@ function showRewardsModal() {
             <div class="section-header"><h3><i class="fas fa-history" style="font-size:0.85rem;color:var(--accent);margin-left:4px;"></i> ${t('points_history')} — ${monthName}</h3></div>
             <div style="background:var(--bg2); border-radius:var(--r-lg); overflow:hidden; border:1.5px solid var(--border-light);">
                 <table class="score-table">
-                    <tr><th>${t('table_date')}</th><th>${t('table_status')}</th><th>${t('table_rating')}</th><th>${t('overtime_hours')}</th><th>${t('table_points')}</th></tr>
+                    <tr><th>${t('table_date')}</th><th>${t('table_status')}</th><th>${t('table_rating')}</th><th>${t('table_points')}</th></tr>
                     ${recent.map(r=>{
                         const s = r.status==='1'?t('full_day'):r.status==='0.5'?t('half_day'):r.status==='special'?t('special_work'):r.status==='h'?t('holiday'):r.status==='0'?t('absent'):t('full_day');
-                        const otTxt = r.ot ? (r.status==='0.5' ? `<span style="text-decoration:line-through;opacity:.55;">${r.ot}h</span>` : r.ot+'h') : '-';
-                        return `<tr><td style="font-size:0.7rem;">${r.date}</td><td>${s}</td><td>${r.rating||'-'}</td><td style="font-size:0.75rem;">${otTxt}</td><td class="${r.points>=0?'score-positive':'score-negative'}">${r.points>=0?'+':''}${r.points}</td></tr>`;
+                        const otTxt = r.ot && r.status!=='0' && r.status!=='h' ? ` <small style="white-space:nowrap;${r.status==='0.5' ? 'text-decoration:line-through;opacity:.55;' : 'color:var(--info);font-weight:700;'}">+${r.ot}h</small>` : '';
+                        return `<tr><td style="font-size:0.7rem;">${r.date}</td><td>${s}${otTxt}</td><td>${r.rating||'-'}</td><td class="${r.points>=0?'score-positive':'score-negative'}">${r.points>=0?'+':''}${r.points}</td></tr>`;
                     }).join('')}
                 </table>
             </div>
@@ -11677,7 +11681,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261231-0430';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261231-0450';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -14207,6 +14211,15 @@ database.ref('employees').on('value', snap => {
             if (!isAdmin && document.getElementById('employeeProfilePage').style.display === 'block') { updateEmployeeProfile(); renderDirectHistory(); }
         } else if ((!nd || nd.hidden) && !isAdmin) { const _wasHidden = nd && nd.hidden; logout(); if (_wasHidden) showSuspendedNotice(nd); } // محذوف: خروج صامت · مخفي: تظهر نافذة تعليق الخدمات
     }
+    // مزامنة النقاط المخزّنة مع القواعد الحالية (مرة لكل قيمة) — لتشمل السجلات القديمة أيضًا
+    try {
+        window._ptsFix = window._ptsFix || {};
+        const _mine = isAdmin ? employees.filter(e => !e.hidden) : employees.filter(e => e.id === currentEmpId);
+        _mine.forEach(e => {
+            const k = e.id + '|' + currentMonthKey + '|' + (e.points || 0);
+            if (e.attendance && (e.points || 0) !== calcMonthPoints(e, currentMonthKey) && !window._ptsFix[k]) { window._ptsFix[k] = 1; updateEmployeePoints(e.id); }
+        });
+    } catch (e) {}
     // أول وصول للبيانات الحقيقية: ارسم فوراً. بعده: اجمع التغييرات المتقاربة في رسمة واحدة
     const paint = () => { if (isAdmin) renderUI(); updateNotificationBadge(); updateStats(); };
     clearTimeout(_empRenderTimer);
