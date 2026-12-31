@@ -9741,9 +9741,9 @@ function showRewardsModal() {
     const historyHtml = recent.length ? `
         <div style="margin-top:18px;">
             <div class="section-header"><h3><i class="fas fa-history" style="font-size:0.85rem;color:var(--accent);margin-left:4px;"></i> ${t('points_history')} — ${monthName}</h3></div>
-            <div style="background:var(--bg2); border-radius:var(--r-lg); overflow:hidden; border:1.5px solid var(--border-light); max-height:48vh; overflow-y:auto;">
+            <div style="background:var(--bg2); border-radius:var(--r-lg); overflow:hidden; border:1.5px solid var(--border-light);">
                 <table class="score-table">
-                    <tr style="position:sticky;top:0;background:var(--bg2);z-index:1;"><th>${t('table_date')}</th><th>${t('table_status')}</th><th>${t('table_rating')}</th><th>${t('overtime_hours')}</th><th>${t('table_points')}</th></tr>
+                    <tr><th>${t('table_date')}</th><th>${t('table_status')}</th><th>${t('table_rating')}</th><th>${t('overtime_hours')}</th><th>${t('table_points')}</th></tr>
                     ${recent.map(r=>{
                         const s = r.status==='1'?t('full_day'):r.status==='0.5'?t('half_day'):r.status==='special'?t('special_work'):r.status==='h'?t('holiday'):r.status==='0'?t('absent'):t('full_day');
                         const otTxt = r.ot ? (r.status==='0.5' ? `<span style="text-decoration:line-through;opacity:.55;">${r.ot}h</span>` : r.ot+'h') : '-';
@@ -9751,7 +9751,8 @@ function showRewardsModal() {
                     }).join('')}
                 </table>
             </div>
-            <div style="font-size:0.66rem;color:var(--text-secondary);margin-top:6px;text-align:center;">${recent.length} ${dt('pt_days')}${recent.some(r => r.ot && r.status === '0.5') ? ' · ' + dt('pt_ot_half') : ''}</div>
+            <div style="font-size:0.66rem;color:var(--text-secondary);margin-top:6px;text-align:center;">${recent.length} ${dt('pt_days')}</div>
+            ${recent.some(r => r.ot && r.status === '0.5') ? `<div style="font-size:0.66rem;color:var(--text-secondary);margin-top:3px;text-align:center;">${dt('pt_ot_half')}</div>` : ''}
         </div>` : '';
 
     // احسب مكافأة الشهر السابق (من سجل الحضور)
@@ -11680,7 +11681,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261231-0345';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261231-0400';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
