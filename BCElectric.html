@@ -7272,6 +7272,7 @@ function closeMonthlyAccount(empId, amount) {
 
 // إشعار الموظف عند دخوله بأن حسابه أُغلق وسُدّدت مستحقاته (مرة واحدة لكل إغلاق على هذا الجهاز)
 function checkEmpAccountClosed() {
+    return;   // استُبدلت النافذة المنبثقة برسالة في صندوق المحادثة مع الإدارة
     if (isAdmin || !currentEmpData || !currentEmpId) return;
     const pg = document.getElementById('employeeProfilePage');
     if (!pg || pg.style.display !== 'block' || document.getElementById('accClosedModal') || document.getElementById('payslipView')) return;
@@ -11774,7 +11775,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261231-0520';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20261231-0535';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
