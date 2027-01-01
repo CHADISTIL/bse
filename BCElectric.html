@@ -10820,6 +10820,7 @@ function chatRender() {
         { const eb = chatBubble(m, cont, last); eb._sig = JSON.stringify(m); d.appendChild(eb); }
         prev = m;
     });
+    if (window._chatSync && shown.length) { const sy = document.createElement('div'); sy.className = 'chat-sync'; sy.style.cssText = 'text-align:center;padding:8px;color:var(--text-secondary);font-size:.7rem;opacity:.8;'; sy.innerHTML = '<i class="fas fa-sync-alt fa-spin" style="margin-inline-end:6px;"></i>' + ({ ar: 'جاري تحديث الرسائل...', en: 'Updating messages...', fr: 'Mise à jour des messages...' }[currentLang] || 'جاري تحديث الرسائل...'); d.appendChild(sy); }
     chatSearchUI();
     if (_chatAnchor) {
         // تحميل رسائل أقدم: نُبقي الرسالة التي كان المستخدم يقرؤها في مكانها
@@ -10846,7 +10847,7 @@ function loadMessages() {
     _chatRef = database.ref(chatPath());
     _chatInit = false; _chatKnown = new Set(); _chatMs = []; _chatShown = CHAT_PAGE; _chatForceBottom = true;
     const ctx = _chatCtx, cpath = chatPath(), ckey = 'chc:' + cpath;
-    let full = false;
+    let full = false; window._chatSync = true;
     const toArr = val => Object.keys(val || {}).map(k => { const m = val[k]; if (m && typeof m === 'object' && !m.id) m.id = k; return m; }).filter(m => m && typeof m === 'object').sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
     // 1) رسم فوري من آخر نسخة محفوظة على الجهاز
     try { const c = JSON.parse(localStorage.getItem(ckey) || 'null'); if (Array.isArray(c) && c.length) { _chatMs = c; chatRender(); } } catch (e) {}
@@ -10854,7 +10855,7 @@ function loadMessages() {
     try { _chatRef.limitToLast(CHAT_PAGE + 10).once('value').then(s => { if (full || ctx !== _chatCtx) return; const a = toArr(s.val()); if (a.length) { _chatMs = a; chatRender(); } }).catch(() => {}); } catch (e) {}
     _chatRef.on('value', s => {
         if (ctx !== _chatCtx) return;                         // تغيّرت المحادثة أثناء الانتظار
-        full = true;
+        full = true; window._chatSync = false;
         _chatMs = toArr(s.val());
         try { const keep = _chatMs.slice(-40).map(m => (m && typeof m.fileData === 'string' && m.fileData.startsWith('data:')) ? Object.assign({}, m, { fileData: '' }) : m); clearTimeout(window._chcT); window._chcT = setTimeout(() => { try { localStorage.setItem(ckey, JSON.stringify(keep)); } catch (e) {} }, 600); } catch (e) {}
         chatRender();
@@ -11775,7 +11776,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20261231-0535';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20270101-1100';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
