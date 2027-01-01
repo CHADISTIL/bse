@@ -1502,6 +1502,21 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
         .score-negative { color:var(--danger); font-weight:700; }
 
         /* ═══ LOADING ═══ */
+
+        #bcSplash { position:fixed; inset:0; z-index:9000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px;
+            background:radial-gradient(circle at 25% 20%,rgba(99,102,241,.55),transparent 55%),radial-gradient(circle at 80% 85%,rgba(14,165,233,.45),transparent 55%),#0b1433;
+            transition:opacity .45s ease; }
+        #bcSplash::before { content:''; position:absolute; inset:0; background:rgba(255,255,255,.04); backdrop-filter:blur(26px) saturate(140%); -webkit-backdrop-filter:blur(26px) saturate(140%); }
+        #bcSplash.out { opacity:0; pointer-events:none; }
+        body.bubble #bcSplash { display:none; }
+        #bcSplash .sp-ic { position:relative; width:112px; height:112px; border-radius:30px; display:flex; align-items:center; justify-content:center;
+            background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.08)); border:1px solid rgba(255,255,255,.35);
+            box-shadow:0 18px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.4); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); animation:spPulse 2.2s ease-in-out infinite; }
+        #bcSplash .sp-ic img { width:76px; height:76px; border-radius:20px; object-fit:cover; }
+        #bcSplash .sp-bar { position:relative; width:92px; height:4px; border-radius:4px; background:rgba(255,255,255,.18); overflow:hidden; }
+        #bcSplash .sp-bar::after { content:''; position:absolute; inset:0 auto 0 0; width:40%; border-radius:4px; background:linear-gradient(90deg,transparent,#fff,transparent); animation:spBar 1.2s ease-in-out infinite; }
+        @keyframes spPulse { 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.05); } }
+        @keyframes spBar { 0%{ transform:translateX(-120%); } 100%{ transform:translateX(320%); } }
         .loading-overlay {
             position:fixed; inset:0; background:rgba(5,15,40,0.88);
             backdrop-filter:blur(10px); z-index:9999; display:none;
@@ -1917,6 +1932,13 @@ window._preload = new URLSearchParams(location.search).get('preload') === '1' ||
     </style>
 </head>
 <body>
+<div id="bcSplash"><div class="sp-ic"><img src="icon-192.png" alt=""></div><div class="sp-bar"></div></div>
+<script>
+(function(){ var d=false; window.bcSplashHide=function(){ if(d) return; d=true; var e=document.getElementById('bcSplash'); if(!e) return; e.classList.add('out'); setTimeout(function(){ try{e.remove();}catch(x){} },600); };
+  setTimeout(window.bcSplashHide, 8000);
+  document.addEventListener('DOMContentLoaded', function(){ var o=document.getElementById('loadingOverlay'); if(o) new MutationObserver(function(){ if(o.style.display==='flex') window.bcSplashHide(); }).observe(o,{attributes:true,attributeFilter:['style']}); });
+})();
+</script>
 <div class="app-container" id="appContainer">
 
     <!-- ▌ WELCOME ▐ -->
@@ -11776,7 +11798,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20270101-1100';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20270101-1330';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
@@ -14296,6 +14318,7 @@ function loadEmployeesCache() {
 }
 database.ref('employees').on('value', snap => {
     const firstLive = !_empLive; _empLive = true;
+    try { window.bcSplashHide && bcSplashHide(); } catch (e) {}
     employees = snap.val() ? Object.values(snap.val()) : [];
     saveEmployeesCache();
     try { if (!_chatCtx) chatPinSync(); } catch (e) {}
