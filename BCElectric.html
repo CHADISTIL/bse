@@ -1,13 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<style>html,body{background:#0b1433}
+<style>
         #bcSplash { position:fixed; inset:0; z-index:9000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px;
             background:radial-gradient(circle at 25% 20%,rgba(99,102,241,.55),transparent 55%),radial-gradient(circle at 80% 85%,rgba(14,165,233,.45),transparent 55%),#0b1433;
             transition:opacity .45s ease; }
         #bcSplash::before { content:''; position:absolute; inset:0; background:rgba(255,255,255,.04); backdrop-filter:blur(26px) saturate(140%); -webkit-backdrop-filter:blur(26px) saturate(140%); }
         #bcSplash.out { opacity:0; pointer-events:none; }
-        body.bubble #bcSplash { display:none; }
         #bcSplash .sp-ic { position:relative; width:112px; height:112px; border-radius:30px; display:flex; align-items:center; justify-content:center;
             background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.08)); border:1px solid rgba(255,255,255,.35);
             box-shadow:0 18px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.4); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); animation:spPulse 2.2s ease-in-out infinite; }
@@ -17,7 +16,7 @@
         @keyframes spPulse { 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.05); } }
         @keyframes spBar { 0%{ transform:translateX(-120%); } 100%{ transform:translateX(320%); } }
 </style>
-<script>(function(){try{if(/[?&](wsync|preload)=1/.test(location.search))return;var e=document.createElement("div");e.id="bcSplash";e.innerHTML='<div class="sp-ic"><img src="icon-192.png" alt=""></div><div class="sp-bar"></div>';document.documentElement.appendChild(e);}catch(x){}})();</script>
+<script>(function(){try{if(!/[?&]bubble=1/.test(location.search)||/[?&](wsync|preload)=1/.test(location.search))return;var e=document.createElement("div");e.id="bcSplash";e.innerHTML='<div class="sp-ic"><img src="icon-192.png" alt=""></div><div class="sp-bar"></div>';document.documentElement.appendChild(e);}catch(x){}})();</script>
 <script>
 window._wsync = new URLSearchParams(location.search).get('wsync') === '1';   // مزامنة عناصر الشاشة الرئيسية في الخلفية: لا حضور ولا أصوات
 window._preload = new URLSearchParams(location.search).get('preload') === '1' || window._wsync;   // صفحة مجهّزة في الخلفية أثناء الرنين: بلا أصوات ولا نوافذ
@@ -11800,7 +11799,7 @@ window.openVideoViewer = function (url, name, startAt) {
 
 
 // ═══ تحديث التطبيق: زر يظهر فور توفر نسخة أحدث ═══
-const APP_VERSION = '20270101-1345';   // يُغيَّر مع كل إصدار جديد من الملف
+const APP_VERSION = '20270102-1510';   // يُغيَّر مع كل إصدار جديد من الملف
 let _updShown = false;
 function showUpdateBanner() {
     if (_updShown || document.getElementById('updBanner')) return; _updShown = true;
